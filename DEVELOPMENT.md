@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V5.1.206**.
+- Current documented release: **Zin V5.1.207**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,12 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## Course test visibility — V5.1.207, 1 December 2026
+
+The owner explicitly authorised publishing PR #276 after disclosure that browser/device acceptance remains outstanding. The current Course topic now shows a compact test-status strip, readiness or retention date, and direct Test/Practise actions when eligible. Explanations and the latest result remain in closed disclosures. Test rechecks eligibility and retains proof preparation; Practice retains its vocabulary briefing; saved-test resume bypasses the practice briefing. Shared-allowance copy distinguishes mastery’s twenty questions from retention’s ten.
+
+The full 698-test implementation suite and 60 focused checks pass. Release-source tests, GitHub checks and Pages deployment are verified separately. No learner-data, daily-limit, proof-standard, scheduler, persistence, schema, authentication, audio/speech implementation, provider, service or cost changes. No new runtime asset/dependency. Cache: `dutch-v5.1.207-20261201-test-visibility`. Installed-iPhone/PWA/Mac layout and action-flow acceptance remain outstanding; no genuine study session is used for release verification. Rollback is V5.1.206 main `7627a43`, preserving F4 recovery content, storage codecs, keyboard and Flashcard fixes, learner history and both Flashcards paths.
 
 ## F4 proof-capacity recovery — V5.1.206, 1 December 2026
 
@@ -716,3 +722,19 @@ Three focused regressions check forty distinct additions without collisions, voc
 No scheduler, daily allowance, proof threshold, learning evidence policy, learner history, persistence, schema, authentication, provider, protected function, service or running-cost changes. DESIGN.md and README need no product-direction change. No merge, deployment or version/cache bump. Real iPhone/PWA cache/version and test-offer acceptance remain outstanding; no real study session was opened. Release requires explicit owner approval. Rollback only this additive content, its test and note, preserving existing history, storage codec/readers and both Flashcards routes. An app cache/version release must accompany any later deployment so installed clients receive the content.
 
 Validation: all 685 tests pass on the isolated V5.1.205-source candidate; all 636 tests pass in the preserved older primary checkout. Three focused F4 regressions pass, including both directions for all forty additions and the fifty-question recovery sequence. Exact diff and git diff --check pass. The isolated content/test/documentation change is committed on codex/f4-proof-capacity-recovery; no remote merge or deployment occurred.
+
+
+
+## Course test visibility — local candidate, 1 December 2026
+
+The owner approved the preferred compact status strip and direct Test/Practise approach after the F4 capacity investigation. [DAB-211](https://linear.app/dabutchart/issue/DAB-211) tracks this continuation of the earlier unreleased direct-action proposal. The isolated branch codex/course-test-visibility at /tmp/zin-test-visibility starts from verified V5.1.206 source (main 7627a437125ffd63836d334adc93e0c3b656d44d); a clean local Git checkpoint precedes this work. The older primary checkout and its unrelated changes are untouched.
+
+Runtime files: src/ui/course-overview.js, src/ui/course-overview.css, src/ui/app.js, src/ui/learning-session-refinements.js. The current Course topic and its detail show a short test-status strip: mastery/retake ready with count, retention due today with count, the waiting retention date, next-day availability, preparation, content unavailable, or test in progress. Eligibility explanations sit in closed Test details. The previous topic's waiting retention date remains visible while the successor is current. Ready states expose direct primary Test and secondary Practise instead buttons, with a short shared-daily-budget warning and 48px targets. Test rechecks current eligibility and enters existing proof preparation. Explicit Practice retains the daily vocabulary briefing and bypasses the redundant choice gate; active-proof resume skips the practice briefing. Legacy entry routes retain the existing test choice gate, with corrected ten-question retention-budget copy. Latest-test results default collapsed; retained explanations about saved successor practice remain available in a closed disclosure. No exposure of proof sentences is added.
+
+Regression coverage: new tests/course-test-visibility.test.js and updated course-path, mastery-offer-readiness, mastery-readiness, practice-briefing-start and learning-experience-refinements tests. It checks first mastery/retake labels, waiting dates, due retention at ten questions left, insufficient daily capacity, completed-day closure, next-day rollover, exhausted content without a false tomorrow promise, proof resume, read-only rendering, live eligibility recheck, an unanswered practice question replaced safely by proof, direct routes, briefing preservation, save-error visibility and retry. Existing F2 recovery explanations remain tested, including preservation of saved next-topic practice. DESIGN.md records the explicitly approved controls; README and production release state remain unchanged.
+
+No engine/scheduler, daily-20, new-card, evidence/scoring, proof standards, learner-history, persistence/sync, schema, authentication, audio/speech, protected-function, provider, dependency, service or running-cost change. No production learner data was read for this UI task or written. Existing modules/styles are already cached; no new runtime asset, version/cache bump, merge or deployment. Production stays V5.1.206. Rollback this candidate by reverting its four UI files, scoped tests and design/development notes, retaining all study history, current storage codecs, F4 capacity fix and both Flashcards routes.
+
+The local HTTP preview server was denied permission to bind a socket. No attempt to bypass that restriction was made. Browser rendering and real iPhone/PWA/Mac acceptance remain outstanding. Before release, check short/wide phone layouts, date and unavailable states, Test/Practise actions and warning, first-day briefing continuation, active-proof resume/reload, save failures, complete-day closure and next-day availability using synthetic progress only. Verify audio/speech paths and installed-cache pickup as relevant after a separately approved release. These are outstanding checks, not completed device acceptance. No separate deployment approval for this UI change has been given.
+
+Validation: all 698 tests pass; the focused Course/readiness/retention/briefing/recovery suite passes 60/60. JavaScript syntax and git diff --check pass. Exact scoped diff reviewed; browser/device layout and end-to-end rendering remain unverified because preview hosting is blocked. No merge/deployment.

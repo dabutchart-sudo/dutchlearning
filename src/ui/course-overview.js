@@ -65,6 +65,31 @@ export function testTiming(state,content,id,today,offer=dailyProofOffer(state,co
  return {mastery,retention};
 }
 
+export function courseTestStatus(state,content,id,today,offer){
+ const p=state.progress[id],active=offer?.id===id?offer:null;
+ const type=state.proof?.concept===id?state.proof.type:p.retentionDue?'retention':'mastery';
+ const retake=type==='mastery'&&p.proofHistory?.some(report=>report.type==='mastery');
+ const name=type==='retention'?'Retention test':retake?'Mastery retake':'Mastery test';
+ const needed=type==='retention'?10:20;
+ if(state.proof?.concept===id)return {label:`${name} in progress`,meta:`${needed} questions`,tone:'ready',detail:'Resume your saved test.'};
+ if(active?.canStartToday&&remainingToday(state,today)>=needed)return {label:type==='retention'?'Retention test due today':`${name} ready`,meta:`${needed} questions`,tone:'ready',detail:type==='mastery'?'Availability does not predict a pass. Start before practice to keep all 20 questions available.':'The delayed check uses 10 of today’s 20 questions.'};
+ const timing=testTiming(state,content,id,today,offer)[type];
+ if(timing.when==='In progress')return {label:`${name} in progress`,meta:`${needed} questions`,tone:'ready',detail:timing.detail};
+ if(/more fresh test sentences|fewer than ten compatible/i.test(timing.detail))return {label:'Test temporarily unavailable',meta:name,tone:'unavailable',detail:timing.detail};
+ if(timing.when.startsWith('From '))return {label:name,meta:'Tomorrow, before practice',tone:'waiting',detail:timing.detail};
+ if(p.retentionDue&&today<p.retentionDue)return {label:'Retention test',meta:new Date(p.retentionDue+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),tone:'waiting',detail:timing.detail};
+ return {label:type==='retention'?'Preparing for retention':'Preparing for mastery',meta:'Not ready yet',tone:'preparing',detail:timing.detail};
+}
+function testStatusStrip(state,content,id,today,offer){
+ const status=courseTestStatus(state,content,id,today,offer);
+ return `<section class="course-test-status is-${status.tone}" aria-label="${esc(id)} test status"><strong>${esc(status.label)}</strong><span>${esc(status.meta)}</span><details><summary>Test details</summary><p>${esc(status.detail)}</p></details></section>`;
+}
+function directTestActions(state,id,offer){
+ const retake=offer.type==='mastery'&&state.progress[id].proofHistory?.some(report=>report.type==='mastery');
+ const label=offer.type==='retention'?'Start retention test':retake?'Start mastery retake':'Start mastery test';
+ const warning=offer.type==='mastery'?'Practice first means testing tomorrow.':`Keep 10 daily questions for the test (${offer.remaining} left).`;
+ return `<div class="course-path-actions course-test-actions"><button type="button" class="primary" data-course-test="${esc(id)}">${label}</button><button type="button" class="secondary" data-course-practice="${esc(id)}" aria-describedby="practice-test-note-${esc(id)}">Practise instead</button><small id="practice-test-note-${esc(id)}">${esc(warning)}</small></div>`;
+}
 function testTimingCard(state,content,id,today,offer){
  const timing=testTiming(state,content,id,today,offer);
  const outline=courseOutline(state,content,{today});
@@ -121,13 +146,13 @@ function courseCompleteNotice(outline){
  if(outline.current)return '';
  return `<article class="card course-panel course-complete-notice"><span class="eyebrow">Course complete so far</span><h3>All available topics retained</h3><p class="course-caption">More A1 topics are planned. Retained topics remain available below.</p></article>`;
 }
-function pathNode(c,daily,offer){
+function pathNode(c,daily,offer,state,content,today){
  const locked=!c.available&&!c.retained;
  const reason=locked?`<small class="course-locked-reason">${c.lockReason?esc(c.lockReason):c.journey.label==='Paused'?'Pass earlier retention to continue':'Pass '+esc((c.prerequisites||[]).join(' and '))+' mastery first'}</small>`:'';
  const outcome=courseOutcome(c.id);
  const ready=c.current&&!daily.done&&offer?.canStartToday&&(!offer.id||offer.id===c.id);
- const startLabel=ready?'Choose test or practice':c.status==='lesson'?'Start learning':'Continue learning';
- const currentNote=!c.current?'':daily.done?'Learning complete for today.':ready?offer.type==='mastery'?'A full mastery test is available today, or you can keep practising. Availability does not predict a pass.':'A delayed retention test is available today, or you can keep practising.':c.status==='lesson'?'Begins with the lesson.':'';
+ const startLabel=state.proof?'Resume test':c.status==='lesson'?'Start learning':'Continue learning';
+ const currentNote=!c.current?'':daily.done?'Learning complete for today.':c.status==='lesson'?'Begins with the lesson.':'';
  return `<li class="course-path-node ${c.current?'is-current':''} ${c.retained?'is-retained':''} ${locked?'is-locked':''}" ${c.current?'data-course-current="true" aria-current="step"':''}>
   <div class="course-node-wrap"><span class="course-node" aria-hidden="true">${c.retained?'✓':c.current?'●':''}</span></div>
   <div class="course-path-card">
@@ -138,7 +163,8 @@ function pathNode(c,daily,offer){
     ${currentNote?`<small class="course-stage-note">${esc(currentNote)}</small>`:''}
     ${reason}
    </div>
-   ${c.current&&!daily.done?`<div class="course-path-actions"><button type="button" class="primary" data-course-start="${esc(c.id)}" aria-label="${esc(startLabel)}: ${esc(c.id)} · ${esc(c.title)}">${esc(startLabel)}</button></div>`:''}
+   ${c.current?testStatusStrip(state,content,c.id,today,offer):''}
+   ${ready?directTestActions(state,c.id,offer):c.current&&!daily.done?`<div class="course-path-actions"><button type="button" class="primary" data-course-start="${esc(c.id)}" aria-label="${esc(startLabel)}: ${esc(c.id)} · ${esc(c.title)}">${esc(startLabel)}</button></div>`:''}
   </div>
  </li>`;
 }
@@ -158,14 +184,15 @@ function retentionPriorityCard(outline,daily,offer){
  const availability=offer?.id===current.id&&!offer.canStartToday?`<p>${esc(offer.reason)}</p>`:'';
  return `<article class="card course-panel course-retention-priority"><div class="eyebrow">WHY ${esc(current.id)} TODAY?</div><h3>A delayed check before moving on</h3><p>${esc(history)}${esc(current.id)}’s retention check is due from ${esc(dateLabel(current.retentionDue))}. ${esc(priority)}</p><p>The written check uses 10 of today’s 20 questions.${esc(saved)}${esc(resume)}</p>${availability}</article>`;
 }
-function pathView(outline,daily,offer,recap){
+function pathView(outline,daily,offer,recap,state,content,today){
  const waiting=outline.topics.find(c=>c.status==='retention-wait'&&!c.current);
+ const priority=retentionPriorityCard(outline,daily,offer);
  return `<section class="course-path" data-course-path>
   ${courseCompleteNotice(outline)}
-  ${retentionPriorityCard(outline,daily,offer)}
-  ${waiting?`<article class="card course-panel course-waiting-path"><strong>${esc(waiting.id)} retention is still due</strong><p>You can study ${esc(outline.current?.id||'the next topic')} while you wait. The delayed test can open from ${esc(waiting.retentionDue)} when ten fresh sentences and ten daily questions are available. This topic is not retained yet.</p><button type="button" data-course-concept="${esc(waiting.id)}">See retention timing</button></article>`:''}
+  ${priority?`<details class="course-retention-context"><summary>Why retention comes first</summary>${priority}</details>`:''}
+  ${waiting?`<article class="card course-panel course-waiting-path"><strong>${esc(waiting.id)} retention is still due</strong>${testStatusStrip(state,content,waiting.id,today,offer)}<button type="button" data-course-concept="${esc(waiting.id)}">See retention timing</button></article>`:''}
   ${recapCard(recap)}
-  ${outline.levels.map(level=>{const topics=outline.topics.filter(c=>c.level===level),copy=unitCopy(level);return `<section class="course-unit"><header class="course-unit-banner ${level==='Foundation'?'is-foundation':'is-a1'}"><span>${esc(copy.eyebrow)}</span><h3>${esc(copy.title)}</h3><small>${topics.filter(c=>c.retained).length} / ${topics.length} retained</small></header><ol class="course-path-list">${topics.map(c=>pathNode(c,daily,offer)).join('')}</ol></section>`;}).join('')}
+  ${outline.levels.map(level=>{const topics=outline.topics.filter(c=>c.level===level),copy=unitCopy(level);return `<section class="course-unit"><header class="course-unit-banner ${level==='Foundation'?'is-foundation':'is-a1'}"><span>${esc(copy.eyebrow)}</span><h3>${esc(copy.title)}</h3><small>${topics.filter(c=>c.retained).length} / ${topics.length} retained</small></header><ol class="course-path-list">${topics.map(c=>pathNode(c,daily,offer,state,content,today)).join('')}</ol></section>`;}).join('')}
   ${outline.planned.length?`<section class="course-unit"><header class="course-unit-banner is-planned"><span>Still to come</span><h3>Completing A1</h3><small>${outline.planned.length} planned</small></header><ol class="course-path-list">${outline.planned.map(plannedNode).join('')}</ol></section>`:''}
   <section class="course-future"><span class="eyebrow">Later</span><h3>A2 · Beyond the basics</h3><p>A2.1 is on the course path and stays closed until the A1 checkpoint is passed. A2.2–A2.8 are still planned. Finishing Zin’s course is not an official CEFR qualification.</p></section>
  </section>`;
@@ -176,7 +203,7 @@ export function coursePage(state,content,{today,pane='path',days=30,cohort='inde
  const view=paneName(pane);
  const dailyCount=state.daily?.date===today?state.daily.count||0:0;
  const daily={done:dailyCount>=20};
- return `<section class="course-dashboard" data-course-overview ${view==='path'?'data-course-home':'data-course-evidence'}><header class="course-heading">${view==='path'?'<div class="eyebrow">Your course</div><h2 class="sr-only" tabindex="-1">Course</h2>':'<div><div class="eyebrow">Your evidence</div><h2 tabindex="-1">How your answers are changing</h2><p>The numbers behind your Learning answers, when you want them.</p></div>'}</header>${view==='path'?pathView(outline,daily,offer,dailyRecap(state,content,today)):progressView(outline,progress,days,content,state,today)}</section>`;
+ return `<section class="course-dashboard" data-course-overview ${view==='path'?'data-course-home':'data-course-evidence'}><header class="course-heading">${view==='path'?'<div class="eyebrow">Your course</div><h2 class="sr-only" tabindex="-1">Course</h2>':'<div><div class="eyebrow">Your evidence</div><h2 tabindex="-1">How your answers are changing</h2><p>The numbers behind your Learning answers, when you want them.</p></div>'}</header>${view==='path'?pathView(outline,daily,offer,dailyRecap(state,content,today),state,content,today):progressView(outline,progress,days,content,state,today)}</section>`;
 }
 export function topicPage(state,content,id,{today=dayKey(),proofHTML='',dailyCount=0,dailyDone=false,offer}={}){
  const c=courseOutline(state,content,{today}).topics.find(c=>c.id===id);if(!c)return '';
@@ -184,7 +211,9 @@ export function topicPage(state,content,id,{today=dayKey(),proofHTML='',dailyCou
  // Only display lesson/practice examples, never an unseen proof question.
  const example=content.sentences.find(s=>s.concept===id&&s.pool==='practice'&&s.nl===c.example)||content.sentences.find(s=>s.concept===id&&s.pool==='practice');
  const startLabel=state.pending&&['practice','maintenance'].includes(state.pending.phase)?'Continue current question':dailyCount?'Continue today’s practice':'Start today’s practice';
- const currentStart=c.current&&c.available&&!c.retained?(dailyDone?'<p class="course-caption">Today’s 20 questions are complete. Come back tomorrow, or practise a finished topic.</p>':`<button type="button" id="start-course" class="primary">${esc(startLabel)}</button>`):'';
+ const ready=c.current&&!dailyDone&&offer?.id===id&&offer.canStartToday;
+ const strip=c.current?testStatusStrip(state,content,id,today,offer):'';
+ const currentStart=c.current&&c.available&&!c.retained?strip+(dailyDone?'<p class="course-caption">Today’s 20 questions are complete. Come back tomorrow, or practise a finished topic.</p>':ready?directTestActions(state,id,offer):`<button type="button" id="start-course" class="primary">${esc(state.proof?'Resume test':startLabel)}</button>`):'';
  const extraStart=c.retained?`${button('extra-course','Practise this area')}<p class="course-caption">Five extra questions. This is not a second daily session and does not use today’s 20.</p>`:'';
  const testVisible=['proof-ready','retention-ready'].includes(c.status);
  const practiceDetail=c.checkpoint?'<p class="course-caption">This check does not add a new practice target. It uses situations from topics you have already retained.</p>':`<label class="course-practice-label" for="topic-practice">${Math.min(c.attempts,c.required)} of ${c.required} required practice answers</label><progress id="topic-practice" max="${c.required}" value="${Math.min(c.attempts,c.required)}"></progress>`;

@@ -121,7 +121,7 @@ test('a ready test choice appears before the daily practice vocabulary briefing'
  const ui=readFileSync(new URL('../src/ui/learning-session-refinements.js',import.meta.url),'utf8');
  assert.match(ui,/activeConcept,dailyProofOffer,teachConcept,markWordsTaught/);
  assert.match(ui,/proofReady=!!dailyProofOffer\(state,content,new Date\(\)\)\?\.canStartToday/);
- assert.match(ui,/closest\?\.\('#gate-practice'\)/);
+ assert.match(ui,/closest\?\.\('#gate-practice,\[data-course-practice\]'\)/);
  assert.match(ui,/proofReady:true,practiceChosen:true/);
  assert.match(ui,/showBriefing\(conceptId,\{onContinue:\(\)=>practice\.click\(\)\}\)/);
 });

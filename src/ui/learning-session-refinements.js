@@ -95,9 +95,9 @@ function observe(){
 function interceptClicks(){
  document.addEventListener('click',event=>{
   if(inSandbox())return;
-  const practice=event.target.closest?.('#gate-practice');
+  const practice=event.target.closest?.('#gate-practice,[data-course-practice]');
   if(practice){
-   const state=currentState();if(!state)return;
+   const state=currentState();if(!state||state.proof)return;
    const date=dayKey(new Date()),conceptId=activeConcept(state,content,date);
    if(briefingNeeded(state,date,conceptId,{proofReady:true,practiceChosen:true})){
     // The detached button keeps app.js's direct listener and cannot re-enter this document handler.
@@ -107,7 +107,7 @@ function interceptClicks(){
   }
   const start=event.target.closest?.('#start,#start-course,[data-course-start]');
   if(start){
-   const state=currentState();if(!state)return;
+   const state=currentState();if(!state||state.proof)return;
    const date=dayKey(new Date()),conceptId=activeConcept(state,content,date);
    const proofReady=!!dailyProofOffer(state,content,new Date())?.canStartToday;
    if(briefingNeeded(state,date,conceptId,{proofReady})){
