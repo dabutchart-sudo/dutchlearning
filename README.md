@@ -4,7 +4,7 @@ Zin is a personal, mobile-first Dutch-learning PWA for one learner. Its long-ter
 
 ## Current production position
 
-Production is Zin V5.1.205 on GitHub Pages:
+Production is Zin V5.1.206 on GitHub Pages:
 
 - Course is the home screen and shows the syllabus, current position, and an explanation of each topic’s learning state.
 - Progress shows separate recorded evidence for recall, construction, reading, listening, writing, speaking, and interaction.
@@ -86,3 +86,4 @@ npm test
 ```
 
 Substantial work uses focused branches and pull requests. Documentation-only changes must not be presented as implemented application behaviour. Mobile/PWA and real-device verification remain required where relevant.
+

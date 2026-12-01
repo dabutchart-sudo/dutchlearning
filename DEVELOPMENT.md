@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V5.1.205**.
+- Current documented release: **Zin V5.1.206**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,12 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## F4 proof-capacity recovery — V5.1.206, 1 December 2026
+
+The owner explicitly authorised publishing the tested DAB-239 candidate. Forty additive F4 proof sentences restore the current learner’s unseen pool from ten to fifty using earlier nouns and existing describing-with-zijn patterns. Original sentence IDs, exposure history and test results remain intact. The finite daily allowance, proof standards, scheduler, persistence, schema, authentication, provider and costs are unchanged. No new runtime asset or service. Cache: `dutch-v5.1.206-20261201-f4-proof-recovery`.
+
+The three focused regressions and complete 685-test candidate suite pass; release-source validation and deployment are verified separately. Read-only replay permits mastery on 2 December and keeps 1 December closed. Real iPhone/PWA cache/version and offer acceptance remain outstanding. Rollback is V5.1.205 main `64a68b6`, retaining all storage codec/readers, keyboard fixes, Flashcard word guard and both Flashcards routes. No learner-data write or history reset is required. This is finite additional capacity, not an unlimited question supply.
 
 ## Flashcard target-word guard — V5.1.205, 26 November 2026
 
@@ -694,3 +700,19 @@ Validation: 678/678 tests pass on the isolated release source; 633/633 pass in t
 ## Proposed Flashcard example-quality audit — DAB-214
 
 [DAB-214](https://linear.app/dabutchart/issue/DAB-214) remains Backlog. It calls for a read-only audit and an owner-reviewed quality-gate proposal covering target-word use, grammar/naturalness, intended sense, English translation, saved originals/caches, uncertainty fallback and validation evidence. Additional AI review is a possible supplement only, with owner-approved daily/monthly caps before paid work. Reviewed-only normal examples, protected-generator changes and data/cache-model changes remain proposals, not implemented or approved policy. `DESIGN.md` is unchanged.
+
+
+
+## F4 unseen-proof recovery — local candidate, 1 December 2026
+
+[DAB-239](https://linear.app/dabutchart/issue/DAB-239) records the owner's missing-test report and request for resolution. A read-only production check found 1,460 saved attempts matching the separate attempt log by ID, with none missing in either direction. F4 passed mastery on 23 November, then failed retention 9/10 on 27 November. Its saved status is proof-ready, but 70 of 80 original proof sentences are exposed. Ten unseen sentences cannot supply the required twenty-question mastery retest. Practice cannot replenish that pool.
+
+The isolated candidate is based on V5.1.205 main, reconstructed from local origin/main V5.1.202 plus all twelve changed/added current-main files read through GitHub. Comparison confirms the learning engine and original F4 content have not changed. A clean baseline checkpoint and codex/f4-proof-capacity-recovery branch are in /tmp/zin-f4-recovery. The older primary checkout and its unrelated local edits remain preserved. The focused change touches src/content/a1-proof-capacity.js, tests/f4-proof-recovery.test.js and this note only.
+
+Forty additive proof-only sentences recombine the earlier F2 nouns de vrouw, de jongen and de hond with existing F4 adjectives. They retain subject + zijn + adjective, use natural human/animal descriptions, and add no grammar or vocabulary beyond the existing teaching. All original sentences and IDs are unchanged. No new asset is needed: the existing capacity module is already in the offline cache. The learner's current exposure ledger leaves fifty unseen F4 questions after the addition. A replay on a read-only projection of the saved state opens the mastery offer on 2 December, while 1 December stays closed at twenty answers. Completed practice plus existing taught-word records cover every token of all forty additions; moe has a saved taughtAt of 1 December. No production state was uploaded or modified.
+
+Three focused regressions check forty distinct additions without collisions, vocabulary from earlier/current practice, unchanged original F4 rows, correct finite-verb metadata, scoring of every addition in both written directions, and a synthetic exhausted state completing failed mastery, next-day passing mastery and delayed passing retention with fifty unique unseen questions. This is finite extra capacity, not an unlimited supply; another failure sequence can exhaust it again. No redesign of the proof policy is included.
+
+No scheduler, daily allowance, proof threshold, learning evidence policy, learner history, persistence, schema, authentication, provider, protected function, service or running-cost changes. DESIGN.md and README need no product-direction change. No merge, deployment or version/cache bump. Real iPhone/PWA cache/version and test-offer acceptance remain outstanding; no real study session was opened. Release requires explicit owner approval. Rollback only this additive content, its test and note, preserving existing history, storage codec/readers and both Flashcards routes. An app cache/version release must accompany any later deployment so installed clients receive the content.
+
+Validation: all 685 tests pass on the isolated V5.1.205-source candidate; all 636 tests pass in the preserved older primary checkout. Three focused F4 regressions pass, including both directions for all forty additions and the fifty-question recovery sequence. Exact diff and git diff --check pass. The isolated content/test/documentation change is committed on codex/f4-proof-capacity-recovery; no remote merge or deployment occurred.
