@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V5.1.206**.
+- Current documented release: **Zin V5.1.207**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,12 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## Course test visibility — V5.1.207, 1 December 2026
+
+The owner explicitly authorised publishing PR #276 after disclosure that browser/device acceptance remains outstanding. The current Course topic now shows a compact test-status strip, readiness or retention date, and direct Test/Practise actions when eligible. Explanations and the latest result remain in closed disclosures. Test rechecks eligibility and retains proof preparation; Practice retains its vocabulary briefing; saved-test resume bypasses the practice briefing. Shared-allowance copy distinguishes mastery’s twenty questions from retention’s ten.
+
+The full 698-test implementation suite and 60 focused checks pass. Release-source tests, GitHub checks and Pages deployment are verified separately. No learner-data, daily-limit, proof-standard, scheduler, persistence, schema, authentication, audio/speech implementation, provider, service or cost changes. No new runtime asset/dependency. Cache: `dutch-v5.1.207-20261201-test-visibility`. Installed-iPhone/PWA/Mac layout and action-flow acceptance remain outstanding; no genuine study session is used for release verification. Rollback is V5.1.206 main `7627a43`, preserving F4 recovery content, storage codecs, keyboard and Flashcard fixes, learner history and both Flashcards paths.
 
 ## F4 proof-capacity recovery — V5.1.206, 1 December 2026
 
