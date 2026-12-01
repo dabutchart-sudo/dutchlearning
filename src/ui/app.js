@@ -155,7 +155,7 @@ function renderProofGate(offer){
  sessionChrome(true);
  const title=offer.type==='mastery'?'Mastery Test':'Retention Test';
  const recovery=state.lastProof?.concept===offer.id?masteryRecovery(state,content):null;
- el.innerHTML=`<section class="session stack"><article class="card question-card"><span class="direction">${esc(offer.id)} · ready today</span><h2>Take the ${title} before practice</h2><p>This test uses ${offer.needed} of today’s 20 questions. Practising first uses the day, and the test then waits until tomorrow.</p>${recovery?.failures>=2?'<p class="tipbox">Choose Practice anyway for a simpler step on a missed pattern using a familiar sentence. It uses today’s questions; the full retake remains available on a later study day.</p>':''}<div class="actions">${button('gate-proof','Start '+title)}${button('gate-practice','Practice anyway',false)}</div></article></section>`;
+ el.innerHTML=`<section class="session stack"><article class="card question-card"><span class="direction">${esc(offer.id)} · ready today</span><h2>Take the ${title} before practice</h2><p>This test uses ${offer.needed} of today’s 20 questions. ${offer.type==='mastery'?'Answering a practice question first means testing tomorrow.':'Keep ten daily questions available if you choose practice first.'}</p>${recovery?.failures>=2?'<p class="tipbox">Choose Practice anyway for a simpler step on a missed pattern using a familiar sentence. It uses today’s questions; the full retake remains available on a later study day.</p>':''}<div class="actions">${button('gate-proof','Start '+title)}${button('gate-practice','Practice anyway',false)}</div></article></section>`;
  on('gate-proof',async()=>{
   const start=document.getElementById('gate-proof');
   start.disabled=true;start.textContent='Starting test…';
@@ -168,6 +168,21 @@ async function beginDaily({skipGate=false}={}){
  skipProofGate=skipGate;
  await transaction(s=>{if(s.pending?.phase==='extra')releaseExtraPractice(s)});
  await openQuestion();
+}
+async function beginCourseTest(id){
+ await transaction(s=>ensureDay(s,now()));
+ const offer=dailyProofOffer(state,content,now());
+ if(!offer?.canStartToday||offer.id!==id){
+  render();notify(offer?.reason||'This test is no longer available. Check its current status on Course.');return;
+ }
+ await proofPreparation(id);
+}
+function bindCourseTestActions(){
+ el.querySelectorAll('[data-course-test]').forEach(b=>b.onclick=async()=>{
+  const label=b.textContent;b.disabled=true;b.textContent='Starting test…';
+  try{await beginCourseTest(b.dataset.courseTest)}catch(error){b.disabled=false;b.textContent=label;notify(error.message);}
+ });
+ el.querySelectorAll('[data-course-practice]').forEach(b=>b.onclick=()=>beginDaily({skipGate:true}).catch(error=>notify(error.message)));
 }
 async function beginExtra(id){
  skipProofGate=false;
@@ -658,14 +673,15 @@ function renderCourse(){
   on('start-listening-exchange',()=>beginExchange(selectedConcept));
   on('start-speaking-practice',()=>beginSpeakingPractice(selectedConcept));
   on('start-controlled-dialogue',()=>beginControlledDialogue(selectedConcept));
-  bindProof(selectedConcept);return;
+  bindProof(selectedConcept);bindCourseTestActions();return;
  }
  el.innerHTML=coursePage(state,content,{today,pane:view==='evidence'?'evidence':coursePane,days:courseDays,cohort:courseCohort,concept:courseConcept,offer:dailyProofOffer(state,content,now())});
- if(view!=='evidence'&&state.lastProof)el.querySelector('.course-path')?.insertAdjacentHTML('afterbegin',`<details class="course-last-proof" ${state.lastProof.passed?'':'open'}><summary>Latest test result</summary>${proofReport()}</details>`);
+ if(view!=='evidence'&&state.lastProof)el.querySelector('.course-path')?.insertAdjacentHTML('afterbegin',`<details class="course-last-proof"><summary>Latest test result</summary>${proofReport()}</details>`);
  el.querySelectorAll('[data-course-pane]').forEach(b=>b.onclick=()=>{coursePane=b.dataset.coursePane;renderCourse();el.querySelector(`[data-course-pane="${coursePane}"]`)?.focus()});
  el.querySelectorAll('[data-course-cohort]').forEach(b=>b.onclick=()=>{courseCohortTouched=true;courseCohort=b.dataset.courseCohort;renderCourse();el.querySelector(`[data-course-cohort="${courseCohort}"]`)?.focus()});
  el.querySelectorAll('[data-course-concept]').forEach(b=>b.onclick=()=>{selectedConcept=b.dataset.courseConcept;renderCourse();el.querySelector('h2')?.focus()});
  el.querySelectorAll('[data-course-start]').forEach(b=>b.onclick=()=>beginDaily({skipGate:false}).catch(error=>notify(error.message)));
+ bindCourseTestActions();
  const period=document.getElementById('course-period');if(period)period.onchange=()=>{courseDays=period.value==='all'?null:Number(period.value);renderCourse();document.getElementById('course-period')?.focus()};
  const topic=document.getElementById('course-topic-filter');if(topic)topic.onchange=()=>{courseConcept=topic.value||null;renderCourse();document.getElementById('course-topic-filter')?.focus()};
 }

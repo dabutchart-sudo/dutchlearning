@@ -8,8 +8,8 @@ import {sessionVocabulary,rememberBriefing,briefingDone} from '../src/engine/ses
 const source=readFileSync(new URL('../src/ui/learning-session-refinements.js',import.meta.url),'utf8');
 const interceptSource=source.slice(source.indexOf('function interceptClicks('),source.indexOf('async function init('));
 const today='2026-11-24';
-function intercept(selector,{needed=true,shown=false}={}){
- const state={daily:{date:today,count:0},progress:{F5:{lessonAcknowledged:selector!=='#learned'}},words:{},attempts:[]};
+function intercept(selector,{needed=true,shown=false,proof=null}={}){
+ const state={daily:{date:today,count:0},progress:{F5:{lessonAcknowledged:selector!=='#learned'}},words:{},attempts:[],proof};
  let listener,continuation,clicked=0,stopped=0,saved=0;
  const control={textContent:selector==='#learned'?'Got it — let’s practise':'Start practice',click:()=>clicked++};
  const context={document:{addEventListener:(_name,fn)=>listener=fn,querySelector:()=>assert.fail('Continuation must not search for a newly rendered start button')},
@@ -23,7 +23,7 @@ function intercept(selector,{needed=true,shown=false}={}){
  return {state,continue:()=>continuation(),get clicked(){return clicked;},get stopped(){return stopped;},get saved(){return saved;}};
 }
 
-for(const [label,selector] of [['Course start','[data-course-start]'],['topic start','#start-course'],['legacy start','#start'],['lesson acknowledgement','#learned'],['explicit practice after a proof offer','#gate-practice']]){
+for(const [label,selector] of [['Course start','[data-course-start]'],['topic start','#start-course'],['legacy start','#start'],['lesson acknowledgement','#learned'],['explicit practice after a proof offer','#gate-practice'],['direct Course practice','[data-course-practice]']]){
  test(`${label} continues its original action after briefing without waiting for a redraw`,()=>{
   const f=intercept(selector);
   assert.equal(f.stopped,2);assert.equal(f.clicked,0);assert.equal(f.state.daily.count,0);
@@ -49,6 +49,14 @@ test('briefing records taught words and the daily marker before continuing, with
 test('an already acknowledged briefing does not intercept the next start or lesson action',()=>{
  const start=intercept('[data-course-start]',{needed:false});assert.equal(start.stopped,0);
  const lesson=intercept('#learned',{shown:true});assert.equal(lesson.stopped,0);assert.equal(lesson.saved,0);
+});
+
+test('resuming a proof skips the practice briefing and a direct Test is never intercepted',()=>{
+ for(const selector of ['[data-course-start]','#start-course']){
+  const resume=intercept(selector,{proof:{type:'mastery'}});
+  assert.equal(resume.stopped,0);assert.equal(resume.state.daily.count,0);
+ }
+ const direct=intercept('[data-course-test]');assert.equal(direct.stopped,0);
 });
 
 test('briefing save and continuation failures become visible and can be retried',async()=>{

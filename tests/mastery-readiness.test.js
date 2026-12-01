@@ -27,7 +27,7 @@ test('first mastery needs ten recent unaided typed answers, 80% grammar, and two
  assert.equal(dailyProofOffer(state,content,now).canStartToday,true);
  assert.equal(proofEligibility(state,content,'F1','mastery',now),null);
  assert.equal(courseOutline(state,content,{today:'2026-10-02'}).current.label,'Test ready');
- assert.match(coursePage(state,content,{today:'2026-10-02',offer:dailyProofOffer(state,content,now)}),/Choose test or practice/);
+ assert.match(coursePage(state,content,{today:'2026-10-02',offer:dailyProofOffer(state,content,now)}),/data-course-test="F1">Start mastery test/);
 });
 
 test('forty ordinary F1 practice answers can build readiness without extra questions',()=>{

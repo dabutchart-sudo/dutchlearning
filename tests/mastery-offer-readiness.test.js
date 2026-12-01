@@ -35,7 +35,8 @@ test('the initial offer appears after forty recorded answers and remains a choic
  assert.equal(offer.canStartToday,true);
  assert.equal(proofEligibility(state,content,'F1','mastery',now),null);
  const page=coursePage(state,content,{today:'2026-10-02',offer});
- assert.match(page,/Choose test or practice/);
+ assert.match(page,/data-course-test="F1">Start mastery test/);
+ assert.match(page,/data-course-practice="F1"/);
  assert.match(page,/Availability does not predict a pass/);
 });
 
