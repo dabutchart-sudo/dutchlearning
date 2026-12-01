@@ -378,4 +378,26 @@ declarative('A1.21',[
  ['wachten',['wacht','wacht','wachten'],'bij het restaurant',['wait by the restaurant','waits by the restaurant','wait by the restaurant']]
 ]);
 
+// F4 recovery: recombine earlier F2 nouns with adjectives already practised in
+// F4. Keep the same subject + zijn + adjective pattern and every old row/ID.
+// Animal descriptions deliberately omit human-only or awkward combinations.
+const f4Adjectives=[
+ ['blij','happy'],['moe','tired'],['rustig','calm'],['stil','quiet'],
+ ['druk','busy'],['ziek','ill'],['klaar','ready'],['boos','angry'],
+ ['vriendelijk','friendly'],['sterk','strong'],['jong','young'],['oud','old'],
+ ['aardig','nice'],['eerlijk','honest'],['geduldig','patient']
+];
+const dogAdjectives=new Set(['blij','moe','rustig','stil','ziek','boos','vriendelijk','sterk','jong','oud']);
+for(const [subject,english,animal] of [['De vrouw','The woman',false],['De jongen','The boy',false],['De hond','The dog',true]]){
+ for(const [adjective,meaning] of f4Adjectives){
+  if(animal&&!dogAdjectives.has(adjective))continue;
+  const nl=`${subject} is ${adjective}.`;
+  rows.push({id:`F4-recovery-${hash(normalize(nl)).toString(36)}`,concept:'F4',pool:'proof',
+   nl,en:`${english} is ${meaning}.`,verb:'zijn',verbIndex:2,verbSlots:[2],
+   forms:['zijn','is','bent','ben'],subject,family:'F4:description',vocabulary:[],
+   difficulty:1,grammarTokens:[0,1,2],alternatives:[],suitableKinds:kinds,
+   expectedStructure:'subject zijn adjective'});
+ }
+}
+
 export default {schemaVersion:1,id:'a1-proof-capacity',version:'1.0.0',title:'A1 Fresh Proof Capacity',levels:['A1'],concepts:[],sentences:rows};

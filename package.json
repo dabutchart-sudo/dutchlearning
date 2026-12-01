@@ -1,7 +1,8 @@
 {
   "name": "zin",
-  "version": "5.1.205",
+  "version": "5.1.206",
   "private": true,
   "type": "module",
   "scripts": { "test": "node --test", "audit:proof": "node scripts/audit-proof-capacity.js" }
 }
+
