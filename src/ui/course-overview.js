@@ -25,7 +25,7 @@ export function testTiming(state,content,id,today,offer=dailyProofOffer(state,co
  const needsMasteryRetake=latest?.passed===false&&['mastery','retention'].includes(latest.type);
  const masteryName=progress.proofHistory?.some(report=>report.type==='mastery')?'Mastery retake':'Mastery test';
  let mastery;
- if(state.proof?.concept===id&&state.proof.type==='mastery')mastery={name:masteryName,when:'In progress',detail:'Finish the test already under way.'};
+ if(state.proof?.concept===id&&state.proof.type==='mastery')mastery=activeOffer?.resume?{name:masteryName,when:'Available today',detail:'Continue the same unanswered mastery test, or choose practice instead.'}:{name:masteryName,when:'In progress',detail:'Finish the test already under way.'};
  else if(masteryPassed&&!needsMasteryRetake)mastery={name:'Mastery test',when:'Passed',detail:'The next check is retention.'};
  else{
   const practice=masteryPracticeNeed(state,content,id);
@@ -71,7 +71,7 @@ export function courseTestStatus(state,content,id,today,offer){
  const retake=type==='mastery'&&p.proofHistory?.some(report=>report.type==='mastery');
  const name=type==='retention'?'Retention test':retake?'Mastery retake':'Mastery test';
  const needed=type==='retention'?10:20;
- if(state.proof?.concept===id)return {label:`${name} in progress`,meta:`${needed} questions`,tone:'ready',detail:'Resume your saved test.'};
+ if(state.proof?.concept===id&&!active?.resume)return {label:`${name} in progress`,meta:`${needed} questions`,tone:'ready',detail:'Resume your saved test.'};
  if(active?.canStartToday&&remainingToday(state,today)>=needed)return {label:type==='retention'?'Retention test due today':`${name} ready`,meta:`${needed} questions`,tone:'ready',detail:type==='mastery'?'Availability does not predict a pass. Start before practice to keep all 20 questions available.':'The delayed check uses 10 of today’s 20 questions.'};
  const timing=testTiming(state,content,id,today,offer)[type];
  if(timing.when==='In progress')return {label:`${name} in progress`,meta:`${needed} questions`,tone:'ready',detail:timing.detail};
@@ -86,7 +86,7 @@ function testStatusStrip(state,content,id,today,offer){
 }
 function directTestActions(state,id,offer){
  const retake=offer.type==='mastery'&&state.progress[id].proofHistory?.some(report=>report.type==='mastery');
- const label=offer.type==='retention'?'Start retention test':retake?'Start mastery retake':'Start mastery test';
+ const label=offer.resume?'Continue mastery test':offer.type==='retention'?'Start retention test':retake?'Start mastery retake':'Start mastery test';
  const warning=offer.type==='mastery'?'Practice first means testing tomorrow.':`Keep 10 daily questions for the test (${offer.remaining} left).`;
  return `<div class="course-path-actions course-test-actions"><button type="button" class="primary" data-course-test="${esc(id)}">${label}</button><button type="button" class="secondary" data-course-practice="${esc(id)}" aria-describedby="practice-test-note-${esc(id)}">Practise instead</button><small id="practice-test-note-${esc(id)}">${esc(warning)}</small></div>`;
 }

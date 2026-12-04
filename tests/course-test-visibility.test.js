@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {registerPacks} from '../src/content/registry.js';
-import {freshState,dailyProofOffer,ensureDay,startProof,releaseUnscoredPractice} from '../src/engine/learner.js';
+import {freshState,dailyProofOffer,ensureDay,startProof,releaseUnscoredPractice,prepareQuestion,submit} from '../src/engine/learner.js';
 import {coursePage,topicPage,courseTestStatus} from '../src/ui/course-overview.js';
 import {normalize} from '../src/engine/util.js';
 import {seedCompletedPractice} from './helpers/practice-evidence.js';
@@ -91,6 +91,7 @@ test('exhausted proof content shows an unavailable state rather than promising t
 
 test('an active proof shows resume and no practice choice',()=>{
  const state=ready();startProof(state,content,'F4','mastery',now);
+ const q=prepareQuestion(state,content,now);submit(state,content,q.id,q.answer,now);
  assert.equal(status(state).label,'Mastery retake in progress');
  const html=coursePage(state,content,{today,offer:offer(state)});
  assert.match(html,/>Resume test</);assert.doesNotMatch(html,/data-course-test=|data-course-practice=/);

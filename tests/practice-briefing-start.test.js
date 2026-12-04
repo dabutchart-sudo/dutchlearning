@@ -8,13 +8,13 @@ import {sessionVocabulary,rememberBriefing,briefingDone} from '../src/engine/ses
 const source=readFileSync(new URL('../src/ui/learning-session-refinements.js',import.meta.url),'utf8');
 const interceptSource=source.slice(source.indexOf('function interceptClicks('),source.indexOf('async function init('));
 const today='2026-11-24';
-function intercept(selector,{needed=true,shown=false,proof=null}={}){
+function intercept(selector,{needed=true,shown=false,proof=null,unanswered=false}={}){
  const state={daily:{date:today,count:0},progress:{F5:{lessonAcknowledged:selector!=='#learned'}},words:{},attempts:[],proof};
  let listener,continuation,clicked=0,stopped=0,saved=0;
  const control={textContent:selector==='#learned'?'Got it — let’s practise':'Start practice',click:()=>clicked++};
  const context={document:{addEventListener:(_name,fn)=>listener=fn,querySelector:()=>assert.fail('Continuation must not search for a newly rendered start button')},
   requestAnimationFrame:()=>assert.fail('Continuation must not depend on animation-frame timing'),
-  inSandbox:()=>false,currentState:()=>state,activeConcept:()=>'F5',dayKey:()=>today,content:{},
+  inSandbox:()=>false,currentState:()=>state,activeConcept:()=>'F5',canChooseUnansweredMastery:()=>unanswered,dayKey:()=>today,content:{},
   briefingNeeded:()=>needed,briefingDone:()=>shown,dailyProofOffer:()=>null,localStorage:{},
   repo:{save:()=>saved++},teachConcept:s=>{s.progress.F5.lessonAcknowledged=true;},
   showBriefing:(_id,options)=>continuation=options?.onContinue};
@@ -57,6 +57,11 @@ test('resuming a proof skips the practice briefing and a direct Test is never in
   assert.equal(resume.stopped,0);assert.equal(resume.state.daily.count,0);
  }
  const direct=intercept('[data-course-test]');assert.equal(direct.stopped,0);
+});
+
+test('switching an unanswered mastery to practice still offers the vocabulary briefing',()=>{
+ const f=intercept('[data-course-practice]',{proof:{type:'mastery'},unanswered:true});
+ assert.equal(f.stopped,2);f.continue();assert.equal(f.clicked,1);assert.equal(f.state.daily.count,0);
 });
 
 test('briefing save and continuation failures become visible and can be retried',async()=>{

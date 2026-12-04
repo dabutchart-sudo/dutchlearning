@@ -37,6 +37,8 @@ Before a concept's first mastery proof, the learner must also have at least ten 
 
 After a failed mastery proof, a retake becomes eligible on the next study day without a quota of successful remedial questions. It still needs all 20 of that day's questions. Practice remains available in the meantime.
 
+A selected mastery test with no submitted answers remains a choice when returning to Learning: continue the same test or choose ordinary practice. Selecting practice releases only that unanswered test and its pending question; any sentence already shown stays in the exposure history. No answer, daily usage or failed-test result is invented. After the first submitted answer, including an incorrect answer, the test must resume normally. This exception does not apply to retention tests or override the daily allowance.
+
 Optional Free Practice, Review Ahead, experimental Practice activities, and future open conversation remain clearly separate. They must not refill daily capacity, silently alter mastery/retention, or leak extra retries into the next normal queue.
 
 ### New-card limit and Flashcards
@@ -235,4 +237,5 @@ Evaluate features by asking:
 5. Is the complexity justified for one learner?
 
 This document is the authority for intended product behaviour. Implementation shortcuts do not silently rewrite it. The owner alone approves changes to product direction, learning policy, provider/platform strategy, architecture, or production data model.
+
 
