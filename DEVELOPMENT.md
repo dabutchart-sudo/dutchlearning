@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V5.1.208**.
+- Current documented release: **Zin V5.1.209**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,12 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## Compact Course actions — V5.1.209, 4 December 2026
+
+The owner supplied a V5.1.208 screenshot, crossed out the current-card test-status panel and shared-allowance warning, requested side-by-side buttons labelled Mastery Test and Practice, and explicitly authorised publication when complete. Course path now omits that panel and warning. Eligible Test/Practice controls use two equal columns, 48px minimum touch height, short visible labels (Retention Test for retention), and preserved accessible start/continue/retake names. The shared action renderer applies the same button layout to topic detail. Topic information retains detailed timing; the separate pending-retention date remains visible.
+
+Runtime changes are src/ui/course-overview.js and src/ui/course-overview.css only. Existing focused rendering/readiness/unanswered-mastery tests assert the new appearance while protecting choice, eligibility and daily limits. The engine, test/practice routing, unanswered-proof safeguard, history/exposures, scoring, scheduling, schema, authentication, audio/speech, services and costs are unchanged. No dependency or new asset. DESIGN.md records the approved presentation. Cache: `dutch-v5.1.209-20261204-compact-course-actions`. Full release-source validation and deployment are verified separately. Real iPhone/PWA layout acceptance remains outstanding. Rollback is V5.1.208 main `52cadf7`, retaining all history, storage codecs, recovery content and both Flashcards paths.
 
 ## Unanswered mastery choice — V5.1.208, 4 December 2026
 
@@ -760,3 +766,6 @@ Regression files: new tests/unanswered-mastery-choice.test.js plus tests/course-
 Manual checks outstanding: real phone/PWA and Mac start mastery → return to Course → Continue test / Practise instead, reload before answering, briefing continuation, first answer → return → Resume only, and unchanged retention behaviour. No real study session or device validation was performed. Rollback is a focused revert of these four runtime files, scoped tests and documentation; keep learner history, exposures, V5.1.207 test visibility, F4 content, storage codecs and both Flashcards routes.
 
 Validation: all 707 tests pass; final focused unanswered-mastery/Course/briefing suite passes 31/31. JavaScript syntax and git diff --check pass. Exact runtime/test diff reviewed. No merge, deployment or real-device verification.
+
+
+DAB-242 release validation: all 707 tests pass; 36 focused rendering/readiness/unanswered-choice checks pass. JavaScript syntax and git diff --check pass. Exact runtime diff is limited to the existing Course renderer and stylesheet; no engine, routing or learner-data change. Publication was explicitly authorised with the screenshot request. Deployment/public-resource and installed-device verification are recorded separately.

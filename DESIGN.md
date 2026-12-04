@@ -179,9 +179,9 @@ Course is home. It shows the finite syllabus, current position, next meaningful 
 
 The current topic starts or continues the normal daily session. Retained topics may offer clearly labelled extra practice.
 
-The current topic shows a compact test-status strip above its study actions. Use short labels for ready mastery/retakes, due retention, the scheduled retention date, next-study-day availability, preparation, temporary content unavailability and a test in progress. Put eligibility explanations behind a closed details disclosure. Keep a waiting retention date visible while the next topic is being practised; dates remain conditional on the existing eligibility rules.
+The current topic card on the Course path stays compact: omit the test-status panel and shared-allowance warning beneath the actions. Detailed test timing remains available through the topic information view, with short labels and eligibility explanations behind a closed disclosure. Keep a waiting retention date visible while the next topic is being practised; dates remain conditional on the existing eligibility rules.
 
-When a test can start, offer a primary Test action and a separate secondary Practise action on Course and the current topic detail. Show the question count and a short shared-daily-allowance warning. Test rechecks eligibility and uses existing proof preparation; Practise keeps the daily vocabulary briefing without a redundant choice screen. Resume returns to the saved proof. Keep the latest result accessible in a closed disclosure so it does not obscure the current status and action. These controls do not change readiness, limits, assessment or recorded progress.
+When a test can start, offer primary Mastery Test (or Retention Test) and secondary Practice buttons side by side in one row on Course and the current topic detail. Preserve meaningful accessible start/continue/retake labels. Test rechecks eligibility and uses existing proof preparation; Practice keeps the daily vocabulary briefing without a redundant choice screen. Resume returns to the saved proof. Keep the latest result accessible in a closed disclosure so it does not obscure the current action. These controls do not change readiness, limits, assessment or recorded progress.
 
 ### Capability profile
 

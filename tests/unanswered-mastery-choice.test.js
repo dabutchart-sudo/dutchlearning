@@ -21,7 +21,7 @@ test('an unanswered mastery returns direct Test/Practise choices on Course and t
  const s=selected(),before=JSON.stringify(s),offer=dailyProofOffer(s,content,now);
  assert.equal(offer.canStartToday,true);assert.equal(offer.resume,true);
  for(const html of [coursePage(s,content,{today:date,offer}),topicPage(s,content,'F4',{today:date,offer})]){
-  assert.match(html,/data-course-test="F4">Continue mastery test/);assert.match(html,/data-course-practice="F4"/);
+  assert.match(html,/aria-label="Continue mastery test" data-course-test="F4">Mastery Test/);assert.match(html,/data-course-practice="F4">Practice/);
  }
  assert.equal(testTiming(s,content,'F4',date,offer).mastery.when,'Available today');
  assert.equal(JSON.stringify(s),before);
