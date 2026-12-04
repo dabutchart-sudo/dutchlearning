@@ -20,17 +20,21 @@ function ready(){
 const offer=s=>dailyProofOffer(s,content,now);
 const status=s=>courseTestStatus(s,content,'F4',today,offer(s));
 
-test('ready mastery retake has a compact status and direct Test/Practise actions on path and topic',()=>{
+test('ready mastery retake has compact actions on path and detailed status on the topic',()=>{
  const state=ready(),before=JSON.stringify(state);
  assert.equal(status(state).label,'Mastery retake ready');
  for(const html of [coursePage(state,content,{today,offer:offer(state)}),topicPage(state,content,'F4',{today,offer:offer(state)})]){
-  assert.match(html,/Mastery retake ready<\/strong><span>20 questions/);
-  assert.match(html,/data-course-test="F4">Start mastery retake/);
+  assert.match(html,/data-course-test="F4">Mastery Test/);
   assert.match(html,/data-course-practice="F4"/);
-  assert.match(html,/Practice first means testing tomorrow/);
-  assert.match(html,/<details><summary>Test details/);
+  assert.match(html,/data-course-practice="F4">Practice/);
+  assert.doesNotMatch(html,/practice-test-note-|Practice first means testing tomorrow/);
   assert.doesNotMatch(html,/Choose test or practice|<details open/);
  }
+ const path=coursePage(state,content,{today,offer:offer(state)});
+ assert.doesNotMatch(path,/course-test-status|Test details/);
+ const topic=topicPage(state,content,'F4',{today,offer:offer(state)});
+ assert.match(topic,/Mastery retake ready<\/strong><span>20 questions/);
+ assert.match(topic,/<details><summary>Test details/);
  assert.equal(JSON.stringify(state),before,'rendering is read-only');
 });
 
@@ -41,7 +45,7 @@ test('first mastery retains its own label and readiness gate',()=>{
  seedCompletedPractice(state,content,'F4');
  assert.equal(offer(state).canStartToday,true);
  assert.equal(status(state).label,'Mastery test ready');
- assert.match(coursePage(state,content,{today,offer:offer(state)}),/>Start mastery test</);
+ assert.match(coursePage(state,content,{today,offer:offer(state)}),/>Mastery Test</);
 });
 
 test('retention date stays visible while the learner practises the next topic',()=>{
@@ -57,8 +61,8 @@ test('due retention with ten daily questions left stays directly available',()=>
  const state=ready();Object.assign(state.progress.F4,{status:'retention-wait',retentionDue:today});state.daily.count=10;
  assert.equal(status(state).label,'Retention test due today');
  const html=coursePage(state,content,{today,offer:offer(state)});
- assert.match(html,/10 questions/);assert.match(html,/>Start retention test</);
- assert.match(html,/Keep 10 daily questions for the test \(10 left\)/);
+ assert.match(html,/>Retention Test</);assert.match(html,/>Practice</);
+ assert.doesNotMatch(html,/practice-test-note-|Keep 10 daily questions/);
  state.daily.count=11;
  assert.equal(status(state).meta,'Tomorrow, before practice');
  assert.doesNotMatch(coursePage(state,content,{today,offer:offer(state)}),/data-course-test=/);
@@ -71,7 +75,7 @@ test('answered practice postpones mastery while an unanswered question does not'
  assert.equal(status(state).meta,'Tomorrow, before practice');
  state.daily.count=20;
  const html=coursePage(state,content,{today,offer:offer(state)});
- assert.match(html,/Tomorrow, before practice/);assert.match(html,/Learning complete for today/);
+ assert.match(html,/Learning complete for today/);
  assert.doesNotMatch(html,/data-course-test=|data-course-practice=|data-course-start=/);
 });
 

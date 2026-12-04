@@ -86,9 +86,9 @@ function testStatusStrip(state,content,id,today,offer){
 }
 function directTestActions(state,id,offer){
  const retake=offer.type==='mastery'&&state.progress[id].proofHistory?.some(report=>report.type==='mastery');
- const label=offer.resume?'Continue mastery test':offer.type==='retention'?'Start retention test':retake?'Start mastery retake':'Start mastery test';
- const warning=offer.type==='mastery'?'Practice first means testing tomorrow.':`Keep 10 daily questions for the test (${offer.remaining} left).`;
- return `<div class="course-path-actions course-test-actions"><button type="button" class="primary" data-course-test="${esc(id)}">${label}</button><button type="button" class="secondary" data-course-practice="${esc(id)}" aria-describedby="practice-test-note-${esc(id)}">Practise instead</button><small id="practice-test-note-${esc(id)}">${esc(warning)}</small></div>`;
+ const label=offer.type==='retention'?'Retention Test':'Mastery Test';
+ const accessible=offer.resume?'Continue mastery test':offer.type==='retention'?'Start retention test':retake?'Start mastery retake':'Start mastery test';
+ return `<div class="course-path-actions course-test-actions"><button type="button" class="primary" aria-label="${accessible}" data-course-test="${esc(id)}">${label}</button><button type="button" class="secondary" data-course-practice="${esc(id)}">Practice</button></div>`;
 }
 function testTimingCard(state,content,id,today,offer){
  const timing=testTiming(state,content,id,today,offer);
@@ -163,7 +163,6 @@ function pathNode(c,daily,offer,state,content,today){
     ${currentNote?`<small class="course-stage-note">${esc(currentNote)}</small>`:''}
     ${reason}
    </div>
-   ${c.current?testStatusStrip(state,content,c.id,today,offer):''}
    ${ready?directTestActions(state,c.id,offer):c.current&&!daily.done?`<div class="course-path-actions"><button type="button" class="primary" data-course-start="${esc(c.id)}" aria-label="${esc(startLabel)}: ${esc(c.id)} · ${esc(c.title)}">${esc(startLabel)}</button></div>`:''}
   </div>
  </li>`;
