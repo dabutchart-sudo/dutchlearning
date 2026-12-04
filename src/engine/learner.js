@@ -79,6 +79,20 @@ export function prepareQuestion(s,c,now=new Date(),canListen=false,canSpeak=fals
  s.exposures.push({id:item.id,nl:normalize(item.nl),verb:item.verb,subject:item.subject,family:item.family,words:item.vocabulary.map(w=>w.id),reason:'question',questionId:q.id});
  return q;
 }
+export function canChooseUnansweredMastery(s){
+ const proof=s.proof;
+ if(proof?.type!=='mastery'||proof.index!==0||!Array.isArray(proof.attemptIds)||proof.attemptIds.length||!Array.isArray(proof.questions)||proof.questions.length!==20)return false;
+ if(proof.questions.some(q=>!q||typeof q.id!=='string'||!q.id))return false;
+ const ids=new Set(proof.questions.map(q=>q.id));
+ if(ids.size!==20||ids.has(undefined)||ids.has(null))return false;
+ if((s.attempts||[]).some(a=>ids.has(a.questionId)))return false;
+ return !s.pending||s.pending.phase==='mastery'&&s.pending.id===proof.questions[0].id;
+}
+export function releaseUnansweredMastery(s){
+ if(!canChooseUnansweredMastery(s))throw Error('Continue the test already in progress. Practice is only available before the first mastery answer.');
+ s.pending=null;s.proof=null;
+ // Keep every exposure, answer and report. Seeing a question is still exposure.
+}
 export function dailyProofOffer(s,c,now=new Date()){
  const id=activeConcept(s,c,dayKey(now));
  const date=dayKey(now);
@@ -88,7 +102,10 @@ export function dailyProofOffer(s,c,now=new Date()){
  const needed=type==='mastery'?20:10;
  const count=date>s.daily.date?0:s.daily.count;
  const remaining=Math.max(0,DAY_SIZE-count);
- if(s.proof)return {id,type,needed,remaining,canStartToday:false,reason:'Finish the test already in progress.'};
+ if(s.proof){
+  if(type==='mastery'&&canChooseUnansweredMastery(s)&&s.proof.concept===id&&remaining>=needed)return {id,type,needed,remaining,canStartToday:true,resume:true,reason:null};
+  return {id,type,needed,remaining,canStartToday:false,reason:'Finish the test already in progress.'};
+ }
  const prerequisite=type==='mastery'?masteryPrerequisiteNeed(s,c,id):null;
  if(prerequisite)return {id,type,needed,remaining,canStartToday:false,reason:prerequisite};
  const practice=type==='mastery'?masteryPracticeNeed(s,c,id):null;

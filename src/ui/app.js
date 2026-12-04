@@ -1,5 +1,5 @@
 import {registerPacks} from '../content/registry.js';
-import {freshState,ensureDay,unlocked,phase,teachConcept,prepareQuestion,prepareExtraQuestion,startExtraPractice,releaseExtraPractice,markWordsTaught,startProof,dailyProofOffer,releaseUnscoredPractice,submit,useListeningText,skipSpeaking,useHelp,EXTRA_PRACTICE_SIZE} from '../engine/learner.js';
+import {freshState,ensureDay,unlocked,phase,teachConcept,prepareQuestion,prepareExtraQuestion,startExtraPractice,releaseExtraPractice,markWordsTaught,startProof,dailyProofOffer,canChooseUnansweredMastery,releaseUnansweredMastery,releaseUnscoredPractice,submit,useListeningText,skipSpeaking,useHelp,EXTRA_PRACTICE_SIZE} from '../engine/learner.js';
 import {createRepository,STORAGE_KEY} from '../engine/persistence.js';
 import {dayKey,addDays,normalize} from '../engine/util.js';
 import {labels} from '../engine/scoring.js';
@@ -159,14 +159,18 @@ function renderProofGate(offer){
  on('gate-proof',async()=>{
   const start=document.getElementById('gate-proof');
   start.disabled=true;start.textContent='Starting test…';
-  try{await proofPreparation(offer.id)}catch(error){start.disabled=false;start.textContent='Start '+title;throw error;}
+  try{if(offer.resume)await openQuestion();else await proofPreparation(offer.id)}catch(error){start.disabled=false;start.textContent='Start '+title;throw error;}
  });
- on('gate-practice',()=>{skipProofGate=true;return openQuestion()});
+ on('gate-practice',()=>beginDaily({skipGate:true}));
  refreshChrome();
 }
 async function beginDaily({skipGate=false}={}){
  skipProofGate=skipGate;
- await transaction(s=>{if(s.pending?.phase==='extra')releaseExtraPractice(s)});
+ await transaction(s=>{if(s.pending?.phase==='extra')releaseExtraPractice(s);if(skipGate&&canChooseUnansweredMastery(s))releaseUnansweredMastery(s)});
+ if(!skipGate&&canChooseUnansweredMastery(state)){
+  const offer=dailyProofOffer(state,content,now());
+  if(offer?.canStartToday){renderProofGate(offer);return;}
+ }
  await openQuestion();
 }
 async function beginCourseTest(id){
@@ -175,7 +179,7 @@ async function beginCourseTest(id){
  if(!offer?.canStartToday||offer.id!==id){
   render();notify(offer?.reason||'This test is no longer available. Check its current status on Course.');return;
  }
- await proofPreparation(id);
+ if(offer.resume)await openQuestion();else await proofPreparation(id);
 }
 function bindCourseTestActions(){
  el.querySelectorAll('[data-course-test]').forEach(b=>b.onclick=async()=>{

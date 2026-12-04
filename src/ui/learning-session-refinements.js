@@ -1,5 +1,5 @@
 import {registerPacks} from '../content/registry.js';
-import {activeConcept,dailyProofOffer,teachConcept,markWordsTaught} from '../engine/learner.js';
+import {activeConcept,dailyProofOffer,teachConcept,markWordsTaught,canChooseUnansweredMastery} from '../engine/learner.js';
 import {createRepository} from '../engine/persistence.js';
 import {dayKey} from '../engine/util.js';
 import {sessionVocabulary,briefingDone,rememberBriefing,shouldShowSessionBriefing} from '../engine/session-briefing.js';
@@ -97,7 +97,7 @@ function interceptClicks(){
   if(inSandbox())return;
   const practice=event.target.closest?.('#gate-practice,[data-course-practice]');
   if(practice){
-   const state=currentState();if(!state||state.proof)return;
+   const state=currentState();if(!state||state.proof&&!canChooseUnansweredMastery(state))return;
    const date=dayKey(new Date()),conceptId=activeConcept(state,content,date);
    if(briefingNeeded(state,date,conceptId,{proofReady:true,practiceChosen:true})){
     // The detached button keeps app.js's direct listener and cannot re-enter this document handler.
