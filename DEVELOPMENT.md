@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V5.1.207**.
+- Current documented release: **Zin V5.1.208**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,12 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## Unanswered mastery choice — V5.1.208, 4 December 2026
+
+The owner explicitly authorised publication of PR #279. Before any submitted mastery answer, returning to Learning offers Continue mastery test or Practise instead. Continue preserves the exact selected proof/question. Practice clears only that unanswered selection/pending question, retaining all exposure history, reports, answers and daily usage, and the existing vocabulary briefing. Once an answer is submitted, correct or incorrect, the existing locked resume behaviour remains. Retention is unchanged. A matching saved answer or inconsistent proof blocks release.
+
+The implementation passed all 707 tests and 31 focused checks; release-source tests, CI and deployment are verified separately. No production learner-data write, schema, authentication, provider, service or running-cost change; no dependency or new asset. Cache: `dutch-v5.1.208-20261204-unanswered-mastery`. Phone/PWA/Mac navigation/reload acceptance remains outstanding; no real study session is used for release verification. Rollback is V5.1.207 main `fde358a`, preserving history, exposures, storage codecs, F4 recovery, current test visibility and both Flashcards routes. Shown test questions stay exposed and cannot be reused as unseen.
 
 ## Course test visibility — V5.1.207, 1 December 2026
 
