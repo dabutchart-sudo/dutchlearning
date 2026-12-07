@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {registerPacks} from '../src/content/registry.js';
-import {freshState,dailyProofOffer,ensureDay,startProof,releaseUnscoredPractice,prepareQuestion,submit} from '../src/engine/learner.js';
+import {maintenanceReviewEligibility,prepareMaintenanceReview,freshState,dailyProofOffer,ensureDay,startProof,releaseUnscoredPractice,prepareQuestion,submit} from '../src/engine/learner.js';
 import {coursePage,topicPage,courseTestStatus} from '../src/ui/course-overview.js';
 import {normalize} from '../src/engine/util.js';
 import {seedCompletedPractice} from './helpers/practice-evidence.js';
@@ -134,4 +134,29 @@ test('practice bypasses the redundant choice gate and test errors remain visible
  await f.controls.test.onclick();assert.deepEqual(f.messages,['Save failed']);
  assert.equal(f.controls.test.disabled,false);assert.equal(f.controls.test.textContent,'Start mastery retake');
  assert.equal(state.daily.count,0);assert.equal(state.proof,null);
+});
+
+
+test('retained maintenance has a clear action on path and detail, with ready-test priority',()=>{
+ const state=ready();Object.assign(state.progress.F2,{status:'reinforcement',nextMaintenance:today});
+ assert.equal(offer(state).canStartToday,true);
+ assert.match(maintenanceReviewEligibility(state,content,'F2',now),/ready test first/);
+ for(const html of [coursePage(state,content,{today,offer:offer(state)}),topicPage(state,content,'F2',{today})]){
+  assert.match(html,/Review needed/);assert.match(html,/data-course-review="F2" disabled>Review/);
+  assert.match(html,/Take your ready test first/);
+ }
+ state.progress.F4.status='learning';state.progress.F4.proofHistory=[];
+ assert.equal(maintenanceReviewEligibility(state,content,'F2',now),null);
+ assert.match(coursePage(state,content,{today}),/data-course-review="F2" >Review/);
+ assert.match(topicPage(state,content,'F2',{today}),/Uses 1 of today’s 20/);
+ const q=prepareMaintenanceReview(state,content,'F2',now);
+ assert.equal(q.direction,'en-nl');assert.equal(q.concept,'F2');
+ assert.equal(prepareMaintenanceReview(JSON.parse(JSON.stringify(state)),content,'F2',now).id,q.id);
+});
+
+test('ready delayed retention also takes precedence over direct maintenance',()=>{
+ const state=ready();Object.assign(state.progress.F2,{status:'reinforcement',nextMaintenance:today});
+ Object.assign(state.progress.F4,{status:'retention-wait',retentionDue:today,proofHistory:[{type:'mastery',passed:true,studyDate:'2026-11-29'}]});
+ assert.equal(offer(state).canStartToday,true);
+ assert.match(maintenanceReviewEligibility(state,content,'F2',now),/ready test first/);
 });

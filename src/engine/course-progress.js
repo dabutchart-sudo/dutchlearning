@@ -20,7 +20,7 @@ const count=n=>Math.max(0,Number(n)||0);
 function journeyOf(p,status,available,practiceNeed){
  const latest=p.proofHistory?.at(-1);
  if(!available)return count(p.practiceAttempts)||p.taught?{label:'Paused',reason:'Earlier retention needs attention before this topic can continue. Your recorded practice is preserved.'}:{label:'Not started',reason:'This topic unlocks after its prerequisite passes mastery.'};
- if(status==='reinforcement')return {label:'Needs attention',reason:'A maintenance answer needs review. Earlier retention proof is still kept.'};
+ if(status==='reinforcement')return {label:'Review needed',reason:'A maintenance answer needs review. Earlier retention proof is still kept.'};
  if(latest?.passed===false&&!p.retentionDue&&!p.masteredAt)return latest.type==='mastery'
   ?{label:'Needs attention',reason:'The latest mastery test was not passed. Targeted practice is available before a full retake.'}
   :{label:'Needs attention',reason:'The delayed retention test was not passed. Practice is needed before another retention check.'};

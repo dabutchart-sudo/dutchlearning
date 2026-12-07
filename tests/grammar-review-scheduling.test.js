@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshState,prepareQuestion,submit} from '../src/engine/learner.js';
+import {freshState,prepareQuestion,submit,prepareMaintenanceReview,maintenanceReviewEligibility,useHelp} from '../src/engine/learner.js';
 import {grammarReviewBudget,selectPractice} from '../src/engine/scheduler.js';
 import {validateState} from '../src/engine/persistence.js';
 import {applyLearningSync} from '../src/engine/learning-sync.js';
@@ -126,4 +126,53 @@ test('a newer remote V5 state preserves review stage, due date, and pending ques
  assert.equal(result.state.progress.T0.reviewStep,2);
  assert.equal(result.state.progress.T0.nextMaintenance,'2026-10-10');
  assert.equal(result.state.pending.id,q.id);
+});
+
+
+test('direct review brings forward a scheduled question and clears only with independent success',()=>{
+ const {content,state,now}=fixture(2);
+ state.progress.T0.status='reinforcement';
+ state.progress.T0.proofHistory=[{type:'retention',passed:true}];
+ const history=JSON.stringify(state.progress.T0.proofHistory);
+ assert.equal(maintenanceReviewEligibility(state,content,'T0',now),null);
+ const q=prepareMaintenanceReview(state,content,'T0',now);
+ assert.equal(q.concept,'T0');assert.equal(q.phase,'maintenance');assert.equal(q.kind,'typed');
+ assert.equal(state.daily.count,0);
+ assert.equal(prepareMaintenanceReview(state,content,'T0',now).id,q.id);
+ submit(state,content,q.id,q.answer,now);
+ assert.equal(state.daily.count,1);assert.equal(state.progress.T0.status,'mastered');
+ assert.equal(JSON.stringify(state.progress.T0.proofHistory),history);
+ assert.equal(state.progress.T0.masteredAt,'2026-09-20');
+ assert.equal(state.progress.T0.nextMaintenance,'2026-10-08');
+ assert.equal(selectPractice(state,content,'T1','2026-10-01',false).phase,'practice');
+});
+
+test('direct review misses and supported answers keep review needed and cannot repeat immediately',()=>{
+ for(const supported of [false,true]){
+  const {content,state,now}=fixture();state.progress.T0.status='reinforcement';
+  const q=prepareMaintenanceReview(state,content,'T0',now);
+  if(supported)useHelp(state);
+  submit(state,content,q.id,supported?q.answer:'wrong answer',now);
+  assert.equal(state.progress.T0.status,'reinforcement');assert.equal(state.daily.count,1);
+  assert.ok(maintenanceReviewEligibility(state,content,'T0',now));
+  assert.throws(()=>prepareMaintenanceReview(state,content,'T0',now));
+ }
+});
+
+test('direct review respects daily capacity, due date, review budget and pending work',()=>{
+ const {content,state,now}=fixture();state.progress.T0.status='reinforcement';
+ state.daily.count=20;assert.match(maintenanceReviewEligibility(state,content,'T0',now),/20/);
+ state.daily.count=0;state.progress.T0.nextMaintenance='2026-10-02';assert.ok(maintenanceReviewEligibility(state,content,'T0',now));
+ state.progress.T0.nextMaintenance='2026-10-01';state.pending={phase:'practice',concept:'T0'};assert.match(maintenanceReviewEligibility(state,content,'T0',now),/current question/);
+ state.pending=null;state.proof={type:'mastery'};assert.match(maintenanceReviewEligibility(state,content,'T0',now),/test first/);
+ state.proof=null;state.attempts.push({date:'2026-10-01',phase:'maintenance',concept:'other'});assert.match(maintenanceReviewEligibility(state,content,'T0',now),/allowance/);
+});
+
+test('ready proof reserves capacity before direct review, including a due retention check',()=>{
+ const {content,state,now}=fixture(2);state.progress.T0.status='reinforcement';
+ Object.assign(state.progress.T1,{masteredAt:null,status:'proof-ready'});
+ assert.ok(maintenanceReviewEligibility(state,content,'T0',now));
+ Object.assign(state.progress.T1,{status:'retention-wait',retentionDue:'2026-10-01'});
+ state.proof={type:'retention'};
+ assert.match(maintenanceReviewEligibility(state,content,'T0',now),/test first/);
 });

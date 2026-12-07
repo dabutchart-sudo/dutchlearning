@@ -1,5 +1,5 @@
 import {uid,dayKey,addDays,normalize} from './util.js';
-import {selectPractice,selectProof,selectExtraPractice,availableProofCount} from './scheduler.js';
+import {selectPractice,selectProof,selectExtraPractice,availableProofCount,grammarReviewBudget} from './scheduler.js';
 import {makeExercise} from './exercises.js';
 import {recallEvidence,recordRecall} from './word-recall.js';
 import {assess} from './scoring.js';
@@ -119,6 +119,30 @@ export function dailyProofOffer(s,c,now=new Date()){
   :`Practise more of this topic’s vocabulary before the test. ${vocabulary.available} of ${vocabulary.required} fresh test sentences currently use words you have practised.`};
  if(availableProofCount(s,c,id)<needed)return {id,type,needed,remaining,canStartToday:false,reason:'More fresh test sentences are needed for this topic before another test. Practice is still available, but it cannot restore used test questions.'};
  return {id,type,needed,remaining,canStartToday:true,reason:null};
+}
+export function maintenanceReviewEligibility(s,c,id,now=new Date()){
+ const date=dayKey(now),p=s.progress[id];
+ if(!p?.masteredAt||p.status!=='reinforcement')return 'This topic does not need a maintenance review.';
+ if(s.proof)return 'Finish your test first.';
+ if((date>s.daily.date?0:s.daily.count)>=DAY_SIZE)return 'Today’s 20 are complete. Review tomorrow.';
+ if(dailyProofOffer(s,c,now)?.canStartToday)return 'Take your ready test first.';
+ if(s.pending&&(s.pending.concept!==id||s.pending.phase!=='maintenance'||s.pending.reviewFollowUp))return 'Finish your current question first.';
+ if(s.extra)return 'Finish or leave extra practice first.';
+ if(p.nextMaintenance&&p.nextMaintenance>date)return 'Review available on your next scheduled study day.';
+ const today=s.attempts.filter(a=>a.date===date&&a.phase==='maintenance');
+ if(today.some(a=>a.concept===id&&!a.reviewFollowUp))return 'Review again on your next scheduled study day.';
+ if(today.length>=grammarReviewBudget(s,c,date))return 'Today’s review allowance is used. Review on your next study day.';
+ return null;
+}
+export function prepareMaintenanceReview(s,c,id,now=new Date()){
+ ensureDay(s,now);
+ const reason=maintenanceReviewEligibility(s,c,id,now);if(reason)throw Error(reason);
+ if(s.pending)return s.pending;
+ const selected=selectPractice(s,c,id,s.daily.date,false,false,id),item=selected.item;
+ const q=makeExercise(item,'typed',c,{phase:'maintenance'});
+ q.reviewFollowUp=false;q.retryId=null;s.pending=q;expose(s,item,q.phase);
+ s.exposures.push({id:item.id,nl:normalize(item.nl),verb:item.verb,subject:item.subject,family:item.family,words:item.vocabulary.map(w=>w.id),reason:'question',questionId:q.id});
+ return q;
 }
 export function extraPracticeEligibility(s,id){
  if(!s.progress[id]?.masteredAt)return 'Extra practice is for topics you have already retained.';

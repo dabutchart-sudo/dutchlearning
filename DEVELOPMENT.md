@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V5.1.209**.
+- Current documented release: **Zin V5.1.210**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -769,3 +769,8 @@ Validation: all 707 tests pass; final focused unanswered-mastery/Course/briefing
 
 
 DAB-242 release validation: all 707 tests pass; 36 focused rendering/readiness/unanswered-choice checks pass. JavaScript syntax and git diff --check pass. Exact runtime diff is limited to the existing Course renderer and stylesheet; no engine, routing or learner-data change. Publication was explicitly authorised with the screenshot request. Deployment/public-resource and installed-device verification are recorded separately.
+
+
+## V5.1.210 — Direct retained-topic review
+
+User-authorised change: show Review needed and a direct Review action for retained topics needing maintenance. Reuses typed maintenance scoring and the daily 20; checks due dates, existing questions/tests, ready proof priority and the maintenance budget transactionally. No learner data migration or proof-history rewrite. Validation: all 713 tests pass, including six new direct-review, priority, persistence and rendering checks using synthetic learner states. Device layout and signed-in PWA refresh remain manual follow-up checks.

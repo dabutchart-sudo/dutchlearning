@@ -50,7 +50,7 @@ test('journey state explains saved learning, failed mastery, passed mastery and 
  topic=courseOutline(state,content,{today}).topics[0];assert.equal(topic.journey.label,'Proven');assert.equal(courseOutline(state,content,{today}).current.id,'F2');
  state.progress.F1.retentionDue=null;state.progress.F1.masteredAt=today;state.progress.F1.status='mastered';
  topic=courseOutline(state,content,{today}).topics[0];assert.equal(topic.journey.label,'Retaining');
- state.progress.F1.status='reinforcement';topic=courseOutline(state,content,{today}).topics[0];assert.equal(topic.journey.label,'Needs attention');assert.equal(topic.retained,true);
+ state.progress.F1.status='reinforcement';topic=courseOutline(state,content,{today}).topics[0];assert.equal(topic.journey.label,'Review needed');assert.equal(topic.retained,true);
  state.progress.F1.masteredAt=null;state.progress.F1.status='learning';state.progress.F1.proofHistory.push({type:'retention',passed:false,studyDate:today});
  topic=courseOutline(state,content,{today}).topics[0];assert.match(topic.journey.reason,/retention test was not passed/);
 });
