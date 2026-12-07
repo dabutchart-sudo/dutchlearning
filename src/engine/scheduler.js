@@ -111,7 +111,7 @@ export function grammarReviewBudget(state,content,date){
  const proofAnswered=(state.attempts||[]).filter(a=>a.date===date&&['mastery','retention'].includes(a.phase)).length;
  return Math.max(0,Math.min(6,1+Math.floor(retained/4),Math.floor((20-Math.max(reserved,proofAnswered))/2)));
 }
-export function selectPractice(state,content,current,date,canListen,canSpeak=false){
+export function selectPractice(state,content,current,date,canListen,canSpeak=false,maintenanceConcept=null){
  const allMastered=content.concepts.every(c=>state.progress[c.id].masteredAt);
  const today=(state.attempts||[]).filter(a=>a.date===date&&a.phase==='maintenance');
  const budget=grammarReviewBudget(state,content,date);
@@ -131,6 +131,7 @@ export function selectPractice(state,content,current,date,canListen,canSpeak=fal
  if(due&&state.progress[due.concept]?.taught&&(!state.progress[due.concept].masteredAt||reviewFollowUp)){
   concept=due.concept;phase=state.progress[concept].masteredAt?'maintenance':'practice';
  }
+ if(maintenanceConcept){concept=maintenanceConcept;phase='maintenance';}
  const all=content.sentences.filter(x=>x.concept===concept&&x.pool==='practice');
  let pool=all,focusedRetry=false;
  if(due&&due.concept===concept){const focused=pool.filter(x=>x.verb===due.verb&&x.id!==due.sourceId&&!state.exposures.slice(-2).some(e=>e.nl===normalize(x.nl)));if(focused.length){pool=focused;focusedRetry=true;}}
@@ -141,13 +142,13 @@ export function selectPractice(state,content,current,date,canListen,canSpeak=fal
   const failures=(state.progress[concept]?.proofHistory||[]).filter(report=>report.type==='mastery'&&!report.passed).length;
   kind=due.direction==='nl-en'?'choice':failures>=2?'wordbank':'typed';
  }
- if(phase==='maintenance')kind=reviewFollowUp&&due?.concept===concept?'wordbank':'typed';
+ if(phase==='maintenance')kind=!maintenanceConcept&&reviewFollowUp&&due?.concept===concept?'wordbank':'typed';
  ({pool,kind}=compatiblePractice(pool,all,kind,state));
  pool=spreadPracticePool(pool,state,{keepVerb:focusedRetry});
  const vocabularyGains=new Map(phase==='practice'?pool.map(item=>[item.id,practiceVocabularyGain(item,state,content,concept)]):[]);
  const item=[...pool].sort((a,b)=>(itemPriority(b,state)+practiceContextWeight(b)+(vocabularyGains.get(b.id)||0))-(itemPriority(a,state)+practiceContextWeight(a)+(vocabularyGains.get(a.id)||0)))[0];
  if(!item)throw Error('No practice content available');
- return {item,kind,phase,retryId:due?.concept===concept?due.id:null,reviewFollowUp:phase==='maintenance'&&reviewFollowUp&&due?.concept===concept};
+ return {item,kind,phase,retryId:!maintenanceConcept&&due?.concept===concept?due.id:null,reviewFollowUp:!maintenanceConcept&&phase==='maintenance'&&reviewFollowUp&&due?.concept===concept};
 }
 export function selectProof(state,content,concept,count){
  const seen=new Set(state.exposures.map(x=>x.nl));

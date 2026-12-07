@@ -239,3 +239,7 @@ Evaluate features by asking:
 This document is the authority for intended product behaviour. Implementation shortcuts do not silently rewrite it. The owner alone approves changes to product direction, learning policy, provider/platform strategy, architecture, or production data model.
 
 
+
+## Retained-topic maintenance actions (V5.1.210)
+
+A retained topic with a missed maintenance answer says **Review needed**, keeping its retained tick and proof history. Its **Review** button brings forward one due independent typed maintenance question within the existing daily 20 and maintenance budget. Ready tests and saved work take priority; disabled actions explain the next step. Independent grammar-correct review clears the flag through existing spaced-review scoring. Supported answers, same-day follow-ups and optional extra practice cannot clear it. Topic detail keeps extra Practice separate.

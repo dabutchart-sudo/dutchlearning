@@ -1,6 +1,6 @@
 import {courseOutline,learningProgress} from '../engine/course-progress.js';
 import {capabilityProfile} from '../engine/capability-progress.js';
-import {dailyProofOffer,masteryPracticeNeed,masteryPrerequisiteNeed,phase} from '../engine/learner.js';
+import {maintenanceReviewEligibility,dailyProofOffer,masteryPracticeNeed,masteryPrerequisiteNeed,phase} from '../engine/learner.js';
 import {firstMasteryReadinessNeed} from '../engine/mastery-readiness.js';
 import {proofVocabularyNeed} from '../engine/proof-vocabulary.js';
 import {availableProofCount} from '../engine/scheduler.js';
@@ -84,6 +84,11 @@ function testStatusStrip(state,content,id,today,offer){
  const status=courseTestStatus(state,content,id,today,offer);
  return `<section class="course-test-status is-${status.tone}" aria-label="${esc(id)} test status"><strong>${esc(status.label)}</strong><span>${esc(status.meta)}</span><details><summary>Test details</summary><p>${esc(status.detail)}</p></details></section>`;
 }
+function reviewAction(state,content,id,today){
+ if(!state.progress[id]?.masteredAt||state.progress[id].status!=='reinforcement')return '';
+ const reason=maintenanceReviewEligibility(state,content,id,new Date(today+'T12:00:00'));
+ return `<div class="course-path-actions"><button type="button" class="primary" data-course-review="${esc(id)}" ${reason?'disabled':''}>Review</button><p class="course-caption">${esc(reason||'Answer independently to refresh this topic. Uses 1 of today’s 20.')}</p></div>`;
+}
 function directTestActions(state,id,offer){
  const retake=offer.type==='mastery'&&state.progress[id].proofHistory?.some(report=>report.type==='mastery');
  const label=offer.type==='retention'?'Retention Test':'Mastery Test';
@@ -163,7 +168,7 @@ function pathNode(c,daily,offer,state,content,today){
     ${currentNote?`<small class="course-stage-note">${esc(currentNote)}</small>`:''}
     ${reason}
    </div>
-   ${ready?directTestActions(state,c.id,offer):c.current&&!daily.done?`<div class="course-path-actions"><button type="button" class="primary" data-course-start="${esc(c.id)}" aria-label="${esc(startLabel)}: ${esc(c.id)} · ${esc(c.title)}">${esc(startLabel)}</button></div>`:''}
+   ${reviewAction(state,content,c.id,today)}${ready?directTestActions(state,c.id,offer):c.current&&!daily.done?`<div class="course-path-actions"><button type="button" class="primary" data-course-start="${esc(c.id)}" aria-label="${esc(startLabel)}: ${esc(c.id)} · ${esc(c.title)}">${esc(startLabel)}</button></div>`:''}
   </div>
  </li>`;
 }
@@ -213,7 +218,7 @@ export function topicPage(state,content,id,{today=dayKey(),proofHTML='',dailyCou
  const ready=c.current&&!dailyDone&&offer?.id===id&&offer.canStartToday;
  const strip=c.current?testStatusStrip(state,content,id,today,offer):'';
  const currentStart=c.current&&c.available&&!c.retained?strip+(dailyDone?'<p class="course-caption">Today’s 20 questions are complete. Come back tomorrow, or practise a finished topic.</p>':ready?directTestActions(state,id,offer):`<button type="button" id="start-course" class="primary">${esc(state.proof?'Resume test':startLabel)}</button>`):'';
- const extraStart=c.retained?`${button('extra-course','Practise this area')}<p class="course-caption">Five extra questions. This is not a second daily session and does not use today’s 20.</p>`:'';
+ const extraStart=c.retained?`${reviewAction(state,content,id,today)}${button('extra-course','Practise this area')}<p class="course-caption">Five extra questions. This is not a second daily session and does not use today’s 20.</p>`:'';
  const testVisible=['proof-ready','retention-ready'].includes(c.status);
  const practiceDetail=c.checkpoint?'<p class="course-caption">This check does not add a new practice target. It uses situations from topics you have already retained.</p>':`<label class="course-practice-label" for="topic-practice">${Math.min(c.attempts,c.required)} of ${c.required} required practice answers</label><progress id="topic-practice" max="${c.required}" value="${Math.min(c.attempts,c.required)}"></progress>`;
  const evidence=c.available?`<details class="course-topic-evidence"><summary>Practice and proof details</summary>${practiceDetail}${testVisible?'':proofHTML}<p class="course-caption">Today’s 20 includes one listening question from this topic. Speaking can be skipped and typed. Mastery and delayed retention tests stay written.</p><p class="course-caption">A topic is retained only after a mastery test and a successful delayed retention check.</p></details>`:'';

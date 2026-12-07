@@ -1,5 +1,5 @@
 import {registerPacks} from '../content/registry.js';
-import {freshState,ensureDay,unlocked,phase,teachConcept,prepareQuestion,prepareExtraQuestion,startExtraPractice,releaseExtraPractice,markWordsTaught,startProof,dailyProofOffer,canChooseUnansweredMastery,releaseUnansweredMastery,releaseUnscoredPractice,submit,useListeningText,skipSpeaking,useHelp,EXTRA_PRACTICE_SIZE} from '../engine/learner.js';
+import {prepareMaintenanceReview,freshState,ensureDay,unlocked,phase,teachConcept,prepareQuestion,prepareExtraQuestion,startExtraPractice,releaseExtraPractice,markWordsTaught,startProof,dailyProofOffer,canChooseUnansweredMastery,releaseUnansweredMastery,releaseUnscoredPractice,submit,useListeningText,skipSpeaking,useHelp,EXTRA_PRACTICE_SIZE} from '../engine/learner.js';
 import {createRepository,STORAGE_KEY} from '../engine/persistence.js';
 import {dayKey,addDays,normalize} from '../engine/util.js';
 import {labels} from '../engine/scoring.js';
@@ -182,6 +182,13 @@ async function beginCourseTest(id){
  if(offer.resume)await openQuestion();else await proofPreparation(id);
 }
 function bindCourseTestActions(){
+ el.querySelectorAll('[data-course-review]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;
+  try{
+   const q=await transaction(s=>prepareMaintenanceReview(s,content,b.dataset.courseReview,now()));
+   lastFeedback=null;skipProofGate=false;renderQuestion(q);
+  }catch(error){render();notify(error.message);}
+ });
  el.querySelectorAll('[data-course-test]').forEach(b=>b.onclick=async()=>{
   const label=b.textContent;b.disabled=true;b.textContent='Starting test…';
   try{await beginCourseTest(b.dataset.courseTest)}catch(error){b.disabled=false;b.textContent=label;notify(error.message);}
