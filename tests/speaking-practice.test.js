@@ -256,7 +256,7 @@ test('the topic page offers speaking practice without putting it on Course home 
  assert.match(app,/skipSpeaking\(s\)/);
  assert.match(app,/SpeechRecognition/);
  const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
- assert.match(worker,/dutch-v5\.1\.210-20261207-direct-maintenance-review/);
+ assert.match(worker,/dutch-v5\.1\.211-20261212-flashcard-data/);
  assert.match(worker,/speaking-practice\.js/);
  assert.match(worker,/speaking-transcription\.js/);
  assert.match(worker,/listen-speak-preview\.js/);
