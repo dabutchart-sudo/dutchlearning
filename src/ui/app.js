@@ -6,6 +6,7 @@ import {labels} from '../engine/scoring.js';
 import {masteryRecovery} from '../engine/mastery-recovery.js';
 import {chooseTile,removeTile,bankAnswer,correctiveFeedback} from '../engine/exercises.js';
 import {coursePage,topicPage} from './course-overview.js';
+import {homePage,testsPage} from './zin6-overview.js';
 import {paintDailyChrome} from './daily-chrome.js';
 import {bindPeek} from './peek.js';
 import {questionHeader,answerFeedback,exerciseLabel,compactSessionOffer} from './learning-session-ui.js';
@@ -22,7 +23,7 @@ import {SPEAKING_MAX_RECORDING_MS} from '../engine/speaking-budget.js';
 import {transcribeSpokenAnswer} from '../engine/speaking-transcription.js';
 const el=document.querySelector('#content'),message=document.querySelector('#system-message');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let content,state,repo,view='curriculum',dev=false,selectedConcept=null,lastFeedback=null,skipProofGate=false;
+let content,state,repo,view='home',dev=false,selectedConcept=null,lastFeedback=null,skipProofGate=false;
 let listeningSession=null,listeningRun=0,discriminationSession=null,discriminationRun=0,missingWordSession=null,missingWordRun=0,dictationSession=null,dictationRun=0,exchangeSession=null,exchangeRun=0;
 let speakingSession=null,speakingRun=0,speakingCapture=null;
 let dialogueSession=null;
@@ -94,11 +95,16 @@ function setAnsweredState(answer,{label='Your answer',lang=''}={}){
  card.querySelector('#help-area')?.replaceChildren();card.querySelector('.pattern-guidance')?.remove();
 }
 function markTopTab(){
+ const settings=document.getElementById('settings-tab');
+ settings?.classList.toggle('active',view==='settings');
+ if(settings){if(view==='settings')settings.setAttribute('aria-current','page');else settings.removeAttribute('aria-current');}
  document.querySelectorAll('.tabs > .tab').forEach(tab=>{
+  const onHome=view==='home'&&tab.id==='home-tab';
   const onCourse=view==='curriculum'&&tab.id==='course-tab';
+  const onTests=view==='tests'&&tab.id==='tests-tab';
   const onSettings=view==='settings'&&tab.dataset.view==='settings';
   const onProgress=(view==='evidence'||view==='mistakes')&&tab.id==='progress-tab';
-  tab.classList.toggle('active',onCourse||onSettings||onProgress);
+  tab.classList.toggle('active',onHome||onCourse||onTests||onSettings||onProgress);
  });
 }
 function refreshChrome({extra=false}={}){
@@ -114,7 +120,7 @@ function goHome(){selectedConcept=null;view='curriculum';render();}
 function render(){
  disposePeek();sessionChrome(false);
  notify('');markTopTab();
- if(view==='curriculum'||view==='evidence')renderCourse();else if(view==='mistakes')renderMistakes();else if(view==='settings')renderSettings();
+ if(view==='home')renderHome();else if(view==='tests')renderTests();else if(view==='curriculum'||view==='evidence')renderCourse();else if(view==='mistakes')renderMistakes();else if(view==='settings')renderSettings();
  refreshChrome();
  if(dev)el.insertAdjacentHTML('afterbegin',`<div class="debug-banner">Developer sandbox · ${dayKey(now())} · Real learning progress is separate.</div>`);
 }
@@ -194,6 +200,16 @@ function bindCourseTestActions(){
   try{await beginCourseTest(b.dataset.courseTest)}catch(error){b.disabled=false;b.textContent=label;notify(error.message);}
  });
  el.querySelectorAll('[data-course-practice]').forEach(b=>b.onclick=()=>beginDaily({skipGate:true}).catch(error=>notify(error.message)));
+}
+function renderHome(){
+ el.innerHTML=homePage(state,content,{today:dayKey(now()),offer:dailyProofOffer(state,content,now())});
+ el.querySelector('[data-home-start]')?.addEventListener('click',()=>beginDaily({skipGate:false}).catch(error=>notify(error.message)));
+ el.querySelectorAll('[data-home-learn]').forEach(b=>b.onclick=()=>show('curriculum'));
+ el.querySelectorAll('[data-home-tests]').forEach(b=>b.onclick=()=>show('tests'));
+}
+function renderTests(){
+ el.innerHTML=testsPage(state,content,{today:dayKey(now()),offer:dailyProofOffer(state,content,now())});
+ bindCourseTestActions();
 }
 async function beginExtra(id){
  skipProofGate=false;

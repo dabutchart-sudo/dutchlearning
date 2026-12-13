@@ -6,23 +6,21 @@ test('mobile shell keeps a shorter bottom navigation visible and clear of Learni
 test('icon navigation has four equal accessible touch targets',()=>{assert.match(shell,/\.tabs>\.tab\{height:54px;min-height:54px/);assert.match(shell,/\.tabs svg/);
  assert.doesNotMatch(flashcardStyles,/\.tabs \.tab\{flex:0 0 auto\}/);
 });
-test('main navigation uses distinct full-colour vector icons without changing its labels',()=>{
+test('main navigation exposes five labelled destinations with vector icons',()=>{
  const tabs=index.match(/<nav class="tabs"[^>]*>.*?<\/nav>/)[0];
- for(const name of ['course','flashcards','progress','settings'])assert.match(tabs,new RegExp(`nav-icon-${name}`));
- for(const colour of ['blue','coral','teal','violet'])assert.match(shell,new RegExp(`nav-${colour}-fill`));
- assert.match(shell,/\.tabs>\.nav-course\.active\{background:#e7f1ff\}/);
- assert.match(shell,/\.tabs>\.nav-flashcards\.active\{background:#fff0e8\}/);
- assert.match(shell,/\.tabs>\.nav-progress\.active\{background:#e5f7f1\}/);
- assert.match(shell,/\.tabs>\.nav-settings\.active\{background:#f1edff\}/);
- for(const label of ['Course','Flashcards','Progress','Settings'])assert.match(tabs,new RegExp(`aria-label="${label}"`));
+ for(const label of ['Home','Learn','Cards','Tests','Progress'])assert.match(tabs,new RegExp(`aria-label="${label}"`));
+ assert.equal((tabs.match(/class="nav-icon"/g)||[]).length,5);
+ assert.match(index,/id="settings-tab"[^>]*data-view="settings"/);
 });
-test('the top menu shows four study destinations and keeps the rest inside Progress',()=>{
+test('the top menu shows five study destinations and keeps evidence panes inside Progress',()=>{
  const tabs=index.match(/<nav class="tabs"[^>]*>.*?<\/nav>/)[0];
- assert.match(tabs,/data-view="curriculum"[^>]*aria-label="Course"/);
+ assert.match(tabs,/data-view="home"[^>]*aria-label="Home"/);
+ assert.match(tabs,/data-view="curriculum"[^>]*aria-label="Learn"/);
  assert.match(tabs,/id="flashcards-preview-tab"/);
+ assert.match(tabs,/data-view="tests"[^>]*aria-label="Tests"/);
  assert.match(tabs,/id="progress-tab"/);
- assert.match(tabs,/data-view="settings"[^>]*aria-label="Settings"/);
- for(const label of ['Course','Flashcards','Progress','Settings'])assert.match(tabs,new RegExp(`<span class="sr-only">${label}</span>`));
+ assert.doesNotMatch(tabs,/data-view="settings"/);
+ for(const label of ['Home','Learn','Cards','Tests','Progress'])assert.match(tabs,new RegExp(`<span>${label}</span>`));
  assert.match(index,/id="sync-status"/);
  assert.match(index,/id="sync-details"/);
  assert.match(index,/shell\.css\?v=5\.1\.\d+/);
