@@ -1,9 +1,9 @@
 import {REPORT_RANGES,dailyActivity,dailyRetention,ratingBreakdown,upcomingReviews,cardStatus,reportSummary} from '../engine/reporting.js';
 import {reportingOverview,dailyNumbers} from './reporting-overview.js';
+import {loadFlashcardData} from './flashcard-data.js';
 const tab=document.getElementById('report-tab'),host=document.getElementById('content');let loaded=null,range='30';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function fetchAll(base,key,table){const rows=[],size=1000;for(let from=0;;from+=size){const r=await fetch(`${base}/rest/v1/${table}?select=*`,{headers:{apikey:key,Authorization:`Bearer ${key}`,Range:`${from}-${from+size-1}`,'Range-Unit':'items'}});if(!r.ok)throw Error(`Could not read ${table} (${r.status}).`);const page=await r.json();rows.push(...page);if(page.length<size)break;}return rows;}
-async function load(){const c=await import('https://dabutchart-sudo.github.io/flashcards/constants.js'),[cards,history]=await Promise.all([fetchAll(c.SUPABASE_URL,c.SUPABASE_ANON_KEY,'cards'),fetchAll(c.SUPABASE_URL,c.SUPABASE_ANON_KEY,'reviewhistory')]);return{cards,history};}
+const load=loadFlashcardData;
 const shortDate=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
 function majorTick(index,length){const step=length<=10?1:length<=18?2:Math.ceil(length/7);return index===0||index===length-1||index%step===0;}
 function bars(rows,keys,{labels=false,barClass=null}={}){const max=Math.max(1,...rows.map(r=>keys.reduce((n,k)=>n+(r[k]||0),0))),shown=rows.length>35?rows.filter((_,i)=>i%Math.ceil(rows.length/35)===0||i===rows.length-1):rows;return `<div class="report-bars">${shown.map((r,index)=>{const total=keys.reduce((n,k)=>n+(r[k]||0),0),major=majorTick(index,shown.length);return `<div class="report-bar-col" title="${esc(shortDate(r.date))}: ${keys.map(k=>`${k} ${r[k]||0}`).join(', ')}"><div class="report-bar-stack">${keys.map(k=>{const value=r[k]||0,height=Math.max(value?4:0,value/max*150),cls=barClass||k;return `<span class="report-bar ${cls}" style="height:${height}px">${labels&&keys.length===1?`<b class="report-bar-value">${total}</b>`:''}</span>`}).join('')}</div><span class="report-date-label ${major?'axis-major':''}">${esc(shortDate(r.date))}</span></div>`}).join('')}</div>`;}
@@ -13,7 +13,7 @@ function render(){
  const s=reportSummary(cards,history,range),activity=dailyActivity(history,range),retention=dailyRetention(history,range),ratings=ratingBreakdown(history,range),future=upcomingReviews(cards,14),status=cardStatus(cards),rangeLabel=REPORT_RANGES.find(x=>x.value===range)?.label||range;
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab));
  host.innerHTML=`<section class="stack report-view">
-  <button type="button" id="back-to-flashcards" class="text-link">← Cards</button>
+  <div class="row report-actions"><button type="button" id="back-to-flashcards" class="text-link">← Cards</button><button type="button" id="refresh-flashcard-report" class="text-link">Refresh data</button></div>
   <div class="report-head"><div><div class="eyebrow">FLASHCARD REPORT</div><h2>How your cards are going</h2><p>Review activity and the next scheduled cards, in one place.</p></div><div class="report-ranges" aria-label="Reporting period">${REPORT_RANGES.map(x=>`<button type="button" class="${x.value===range?'active':''}" data-range="${x.value}" aria-pressed="${x.value===range}">${esc(x.label)}</button>`).join('')}</div></div>
   ${reportingOverview(s,future,rangeLabel)}
   <div class="report-section-head"><div class="eyebrow">LOOK CLOSER</div><h3>Activity and recall</h3></div>
@@ -26,6 +26,7 @@ function render(){
  </section>`;
  host.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{range=b.dataset.range;render();});
  host.querySelectorAll('#back-to-flashcards,[data-go-cards]').forEach(b=>b.addEventListener('click',()=>document.getElementById('flashcards-preview-tab')?.click()));
+ document.getElementById('refresh-flashcard-report')?.addEventListener('click',()=>open(true));
 }
-async function open(){host.innerHTML='<article class="card evidence-card"><h2>Loading reports…</h2></article>';try{loaded=await load();render();}catch(e){host.innerHTML=`<article class="card evidence-card"><h2>Reports unavailable</h2><p>${esc(e.message)}</p></article>`;}}
-tab?.addEventListener('click',open);
+async function open(fresh=false){host.innerHTML='<article class="card evidence-card"><h2>Loading reports…</h2></article>';try{loaded=await load({fresh});render();}catch(e){host.innerHTML=`<article class="card evidence-card"><h2>Reports unavailable</h2><p>${esc(e.message)}</p></article>`;}}
+tab?.addEventListener('click',()=>open());
