@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {freshState} from '../src/engine/learner.js';
 import {homePage,testsPage} from '../src/ui/zin6-overview.js';
 
@@ -49,4 +50,16 @@ test('due maintenance is discoverable, blocked during a proof, and respects the 
  state.daily={date:today,count:20};
  assert.doesNotMatch(homePage(state,content,{today}),/Maintenance review ready/);
  assert.match(testsPage(state,content,{today}),/data-course-review="F1" disabled>Review/);
+});
+
+test('completed proof leads to a visible pass and score, with existing feedback available',()=>{
+ const state=freshState(content,new Date(`${today}T12:00:00Z`));
+ state.lastProof={concept:'F1',type:'mastery',passed:true,correct:19,total:20,directions:{'nl-en':{correct:10,total:10},'en-nl':{correct:9,total:10}}};
+ const html=testsPage(state,content,{today});
+ assert.match(html,/Mastery passed · 19\/20/);
+ assert.match(html,/NL → EN 10\/10 · EN → NL 9\/10/);
+ assert.match(html,/data-latest-result><summary>Feedback and next step/);
+ const app=readFileSync(new URL('../src/ui/app.js',import.meta.url),'utf8');
+ assert.match(app,/else if\(!state\.proof&&\['mastery','retention'\]\.includes\(q\.phase\)\)show\('tests'\)/);
+ assert.ok(app.includes("el.querySelector('[data-latest-result]')?.insertAdjacentHTML('beforeend',proofReport());"));
 });

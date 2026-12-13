@@ -209,6 +209,7 @@ function renderHome(){
 }
 function renderTests(){
  el.innerHTML=testsPage(state,content,{today:dayKey(now()),offer:dailyProofOffer(state,content,now())});
+ if(state.lastProof)el.querySelector('[data-latest-result]')?.insertAdjacentHTML('beforeend',proofReport());
  bindCourseTestActions();
 }
 async function beginExtra(id){
@@ -673,10 +674,11 @@ function renderQuestion(q){
    if(rec.grammar===false&&['practice','maintenance'].includes(q.phase))feedback.patternTip=patternTipFor(q.concept,item.nl,content.conceptById[q.concept]);
    el.querySelectorAll('input,button').forEach(b=>b.disabled=true);setAnsweredState(raw,{lang:q.direction==='en-nl'?'nl':''});document.getElementById('feedback').innerHTML=answerFeedback(rec,feedback);
    const extraDone=q.phase==='extra'&&!state.extra;
-   document.querySelector('.actions').innerHTML=button('next',extraDone?'Back to the path':state.daily.count===20?'Finish today’s 20':!state.proof&&['mastery','retention'].includes(q.phase)?'View test result':'Continue');
+   document.querySelector('.actions').innerHTML=button('next',extraDone?'Back to the path':!state.proof&&['mastery','retention'].includes(q.phase)?'View test result':state.daily.count===20?'Finish today’s 20':'Continue');
    on('next',()=>{
     if(q.phase==='extra'){if(state.extra)openExtraQuestion();else{selectedConcept=q.concept;view='curriculum';render();}}
-    else if(state.daily.count===20||!state.proof&&['mastery','retention'].includes(q.phase))show('curriculum');
+    else if(!state.proof&&['mastery','retention'].includes(q.phase))show('tests');
+    else if(state.daily.count===20)show('curriculum');
     else openQuestion();
    });document.getElementById('next').focus();
   }catch(e){locked=false;notify(e.message)}
