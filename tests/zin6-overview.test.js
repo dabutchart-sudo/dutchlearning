@@ -34,3 +34,19 @@ test('a ready offer is presented as a choice, while Tests explains prerequisites
  state.daily={date:today,count:1};
  assert.doesNotMatch(testsPage(state,content,{today,offer}),/data-course-test=/);
 });
+
+test('due maintenance is discoverable, blocked during a proof, and respects the daily limit',()=>{
+ const state=freshState(content,new Date(`${today}T12:00:00Z`));
+ Object.assign(state.progress.F1,{status:'reinforcement',masteredAt:'2026-12-10',nextMaintenance:today,taught:true});
+ const home=homePage(state,content,{today});
+ assert.match(home,/Maintenance review ready/);
+ const available=testsPage(state,content,{today});
+ assert.match(available,/MAINTENANCE · F1/);
+ assert.match(available,/data-course-review="F1" >Review/);
+ state.proof={concept:'F1',type:'mastery',questions:[],index:0};
+ assert.match(testsPage(state,content,{today}),/data-course-review="F1" disabled>Review/);
+ state.proof=null;
+ state.daily={date:today,count:20};
+ assert.doesNotMatch(homePage(state,content,{today}),/Maintenance review ready/);
+ assert.match(testsPage(state,content,{today}),/data-course-review="F1" disabled>Review/);
+});
