@@ -57,9 +57,12 @@ test('completed proof leads to a visible pass and score, with existing feedback 
  state.lastProof={concept:'F1',type:'mastery',passed:true,correct:19,total:20,directions:{'nl-en':{correct:10,total:10},'en-nl':{correct:9,total:10}}};
  const html=testsPage(state,content,{today});
  assert.match(html,/Mastery passed · 19\/20/);
+ assert.match(html,/zin-result-teaser is-passed/);
  assert.match(html,/NL → EN 10\/10 · EN → NL 9\/10/);
  assert.match(html,/data-latest-result><summary>Feedback and next step/);
  const app=readFileSync(new URL('../src/ui/app.js',import.meta.url),'utf8');
  assert.match(app,/else if\(!state\.proof&&\['mastery','retention'\]\.includes\(q\.phase\)\)show\('tests'\)/);
  assert.ok(app.includes("el.querySelector('[data-latest-result]')?.insertAdjacentHTML('beforeend',proofReport());"));
+ state.lastProof.passed=false;
+ assert.match(testsPage(state,content,{today}),/zin-result-teaser is-not-passed/);
 });
