@@ -1,3 +1,5 @@
+// Offline scheduler probe only. Candidate metadata is inferred from an existing
+// A1.22 verb model; no candidate is registered with the app or saved remotely.
 import {readFileSync} from 'node:fs';
 import {registerPacks} from '../src/content/registry.js';
 import {a122PracticeCandidates} from '../src/content/a122-practice-candidates.js';
