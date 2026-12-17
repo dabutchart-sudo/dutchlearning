@@ -36,8 +36,11 @@ export function testsPage(state,content,{today,offer}={}){
   const timing=testTiming(state,content,c.id,today,offer);
   const status=courseTestStatus(state,content,c.id,today,offer);
   const ready=offer?.canStartToday&&offer.id===c.id&&remaining>=offer.needed;
+  const saved=state.proof?.concept===c.id;
   const displayed=c.retentionDue&&!c.retained?timing.retention:timing.mastery;
-  return `<article class="card zin-test-card"><div class="zin-test-title"><div><span class="eyebrow">${esc(c.id)} · ${esc(c.title)}</span><h3>${esc(status.label)}</h3></div><span class="zin-pill is-${esc(status.tone)}">${esc(displayed.when)}</span></div><p>${esc(displayed.detail)}</p>${ready?`<div class="zin-actions"><button class="primary" type="button" data-course-test="${esc(c.id)}">${offer.type==='retention'?'Retention Test':'Mastery Test'}</button><button class="secondary" type="button" data-course-practice="${esc(c.id)}">Practice</button></div>`:''}<details><summary>Both test milestones</summary><dl>${[timing.mastery,timing.retention].map(row=>`<div><dt>${esc(row.name)} · ${esc(row.when)}</dt><dd>${esc(row.detail)}</dd></div>`).join('')}</dl></details></article>`;
+  const actions=ready?`<div class="zin-actions"><button class="primary" type="button" data-course-test="${esc(c.id)}">${offer.type==='retention'?'Retention Test':'Mastery Test'}</button><button class="secondary" type="button" data-course-practice="${esc(c.id)}">Practice</button></div>`:
+   saved?`<div class="zin-actions"><button class="primary" type="button" data-tests-resume${remaining?'':' disabled'}>${remaining?`Continue ${esc(state.proof.type)} test`:'Continue next study day'}</button></div>`:'';
+  return `<article class="card zin-test-card"><div class="zin-test-title"><div><span class="eyebrow">${esc(c.id)} · ${esc(c.title)}</span><h3>${esc(status.label)}</h3></div><span class="zin-pill is-${esc(status.tone)}">${esc(displayed.when)}</span></div><p>${esc(displayed.detail)}</p>${actions}<details><summary>Both test milestones</summary><dl>${[timing.mastery,timing.retention].map(row=>`<div><dt>${esc(row.name)} · ${esc(row.when)}</dt><dd>${esc(row.detail)}</dd></div>`).join('')}</dl></details></article>`;
  });
  const maintenance=outline.topics.filter(c=>state.progress[c.id]?.status==='reinforcement'&&state.progress[c.id]?.masteredAt).map(c=>{
   const reason=maintenanceReviewEligibility(state,content,c.id,new Date(`${today}T12:00:00`));

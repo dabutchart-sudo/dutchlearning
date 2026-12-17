@@ -1,9 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {syncLabel} from '../src/ui/shell.js';
 
 const state=(learning,flashcards)=>({learning:{kind:learning},flashcards:{kind:flashcards}});
+
+test('selecting Cards after Settings leaves only the active destination announced',()=>{
+ const button=active=>({active,attributes:new Map([['aria-current','page']]),classList:{contains(){return active;},remove(){active=false;}},setAttribute(key,value){this.attributes.set(key,value);},removeAttribute(key){this.attributes.delete(key);}});
+ const cards=button(true),home=button(false),settings=button(true);
+ const source=readFileSync(new URL('../src/ui/shell.js',import.meta.url),'utf8');
+ const fn=source.slice(source.indexOf('function updateCurrentNav('),source.indexOf('// iOS can shrink'));
+ const update=vm.runInNewContext(`(${fn.trim()})`,{document:{querySelectorAll:()=>[home,cards],getElementById:()=>settings}});
+ update();assert.equal(cards.attributes.get('aria-current'),'page');assert.equal(home.attributes.has('aria-current'),false);
+ assert.equal(settings.attributes.has('aria-current'),false);assert.equal(settings.classList.contains('active'),false);
+});
 
 test('sync summary never claims a full sync from a Learning result alone',()=>{
  assert.deepEqual(syncLabel(state('checking','not-checked')),{text:'Checking sync',tone:'working'});

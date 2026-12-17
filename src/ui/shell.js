@@ -42,7 +42,12 @@ function paintSyncState(){
 }
 
 function updateCurrentNav(){
- document.querySelectorAll('.tabs > .tab').forEach(tab=>{
+ const tabs=[...document.querySelectorAll('.tabs > .tab')];
+ if(tabs.some(tab=>tab.classList.contains('active'))){
+  const settings=document.getElementById('settings-tab');
+  settings?.classList.remove('active');settings?.removeAttribute('aria-current');
+ }
+ tabs.forEach(tab=>{
   if(tab.classList.contains('active'))tab.setAttribute('aria-current','page');
   else tab.removeAttribute('aria-current');
  });
