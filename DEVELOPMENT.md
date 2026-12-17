@@ -15,6 +15,18 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## Draft PRs #302/#303 — phone validation, 17 December 2026
+
+The Home/Tests navigation and reporting candidates have passed 738 automated
+tests and isolated Chromium/WebKit phone-viewport proof, resume, Cards rollback,
+retry, loading and offline-cache checks. Focused fixes cover saved-proof resume,
+selected navigation, contrast, touch targets and stale asynchronous responses.
+Physical iPhone, native keyboard, accessibility, installed-PWA and genuine
+cross-device acceptance remain outstanding. No production deployment or learner
+data change occurred; production remains V5.1.210. See
+[the validation record](docs/zin6-phone-validation-302-303.md) for evidence,
+performance limitations, remaining gates and rollback.
+
 ## Compact Course actions — V5.1.209, 4 December 2026
 
 The owner supplied a V5.1.208 screenshot, crossed out the current-card test-status panel and shared-allowance warning, requested side-by-side buttons labelled Mastery Test and Practice, and explicitly authorised publication when complete. Course path now omits that panel and warning. Eligible Test/Practice controls use two equal columns, 48px minimum touch height, short visible labels (Retention Test for retention), and preserved accessible start/continue/retake names. The shared action renderer applies the same button layout to topic detail. Topic information retains detailed timing; the separate pending-retention date remains visible.
