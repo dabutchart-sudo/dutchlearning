@@ -21,8 +21,10 @@ The Home/Tests navigation and reporting candidates have passed 738 automated
 tests and isolated Chromium/WebKit phone-viewport proof, resume, Cards rollback,
 retry, loading and offline-cache checks. Focused fixes cover saved-proof resume,
 selected navigation, contrast, touch targets and stale asynchronous responses.
-Physical iPhone, native keyboard, accessibility, installed-PWA and genuine
-cross-device acceptance remain outstanding. No production deployment or learner
+The owner reported a phone-preview pass for navigation, saved-test typing and
+the three-card batch on 17 December. Broader browser/keyboard coverage,
+accessibility, installed-PWA and genuine cross-device checks remain unverified.
+No production deployment or learner
 data change occurred; production remains V5.1.210. See
 [the validation record](docs/zin6-phone-validation-302-303.md) for evidence,
 performance limitations, remaining gates and rollback.

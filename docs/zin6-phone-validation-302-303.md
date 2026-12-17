@@ -52,6 +52,13 @@ Whole-page traffic also includes existing auxiliary panels and reconciliation;
 sampled totals reached 112–113 reads. Do not describe the whole page as 21 reads.
 Further auxiliary-loading work is outside these focused validation fixes.
 
+## Owner phone acceptance
+
+On 17 December the owner reported “Pass” for the requested physical-phone
+preview checks: navigation, typing in a saved test and the three-card practice
+batch. This is owner-reported acceptance of those flows, not independent
+verification of every browser, accessibility setting or installed-PWA state.
+
 ## Outstanding release gates
 
 - Physical iPhone Safari and Chrome: navigation, long content, safe areas,
@@ -63,7 +70,8 @@ Further auxiliary-loading work is outside these focused validation fixes.
 
 A private LAN preview provides isolated sample flows without account sign-in.
 It is Development software, not the production study origin. Physical-device
-acceptance remains pending; neither PR is declared ready for release.
+acceptance of the requested preview flows is recorded above; the broader checks
+listed here remain unverified. Neither PR is declared fully release-validated.
 
 ## Release and rollback
 
