@@ -6,7 +6,7 @@
 .report-head h2{font-size:clamp(1.65rem,3vw,2.35rem);letter-spacing:-.04em}
 .report-head p{margin:6px 0 0;color:var(--muted)}
 .report-ranges{padding:4px;background:#eaf0ed;border-radius:999px}
-.report-ranges button{border:0;background:transparent;color:var(--muted);min-height:42px}
+.report-ranges button{border:0;background:transparent;color:var(--muted);min-height:44px}
 .report-ranges button.active{background:var(--accent);color:white;box-shadow:0 2px 8px #173b5833}
 .report-overview{display:grid;gap:12px}
 .report-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px 30px;background:linear-gradient(125deg,#153b59,#1f5b66);color:white;border:0;box-shadow:0 16px 34px #123b5526}
@@ -36,7 +36,7 @@
 .rating-stat,.status-grid>div{background:#f2f6f3}
 .rating-stat.again{border-color:#d96b61}.rating-stat.hard{border-color:#e5a24f}.rating-stat.good{border-color:#2eaf8c}.rating-stat.easy{border-color:#1d6381}
 .report-numbers{border:1px solid #dce8e3;border-radius:14px;background:#f7faf8;padding:0 16px}
-.report-numbers summary{color:#174b76}
+.report-numbers summary{color:#174b76;min-height:44px;box-sizing:border-box;padding-block:10px}
 .report-table-wrap{overflow:auto;max-height:330px;margin:0 0 14px}
 .report-table-wrap table{width:100%;border-collapse:collapse;text-align:left;font-size:.82rem}
 .report-table-wrap th,.report-table-wrap td{padding:9px 10px;border-bottom:1px solid #dfebe5}
