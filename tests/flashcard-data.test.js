@@ -59,6 +59,25 @@ test('failed reads are not cached, and a retry can recover',async()=>{
   assert.equal(f.requests,4);
 });
 
+for(const explicitRefresh of [false,true])test(`invalidation during a pending read returns current data${explicitRefresh?' to an explicit refresh':''}`,async()=>{
+ let version=1,requests=0,release;
+ const gate=new Promise(resolve=>release=resolve);
+ const loader=createFlashcardDataLoader({
+  config:async()=>({SUPABASE_URL:'https://example.test',SUPABASE_ANON_KEY:'test'}),
+  fetchImpl:async()=>{requests++;const snapshot=version;if(snapshot===1)await gate;return{ok:true,json:async()=>[{id:snapshot}]};}
+ });
+ const earlier=loader.load();await new Promise(resolve=>setImmediate(resolve));
+ loader.invalidate();version=2;
+ const refreshed=explicitRefresh?loader.load({fresh:true}):null;
+ release();
+ if(refreshed)assert.equal((await refreshed).cards[0].id,2);
+ const current=await earlier;
+ assert.equal(current.cards[0].id,2,'a write-invalidated result must never render the older snapshot');
+ assert.equal(current.history[0].id,2);
+ assert.equal(await loader.load(),current);
+ assert.equal(requests,4,'one superseded read and one shared current read');
+});
+
 test('Cards and report use the same loader and provide an immediate report refresh',()=>{
   const overview=readFileSync(new URL('../src/ui/flashcards-preview.js',import.meta.url),'utf8');
   const report=readFileSync(new URL('../src/ui/reporting.js',import.meta.url),'utf8');
@@ -67,7 +86,7 @@ test('Cards and report use the same loader and provide an immediate report refre
   assert.match(overview,/invalidateFlashcardData\(\);Object.assign\(card,patch\)/);
   assert.match(report,/const load=loadFlashcardData/);
   assert.match(report,/refresh-flashcard-report/);
-  assert.match(report,/loaded=await load\(\{fresh\}\)/);
+  assert.match(report,/const data=await load\(\{fresh\}\)/);
   const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
   assert.match(worker,/\.\/src\/ui\/flashcard-data\.js/);
 });

@@ -25,7 +25,7 @@ export function createFlashcardDataLoader({
 
   function load({fresh = false} = {}) {
     if (!fresh && cached && now() - loadedAt < maxAgeMs) return Promise.resolve(cached);
-    if (pending) return pending;
+    if (pending && pending.generation === generation) return pending.request;
     const started = generation;
     const request = (async () => {
       const c = await config();
@@ -34,11 +34,14 @@ export function createFlashcardDataLoader({
         fetchAll(c.SUPABASE_URL, c.SUPABASE_ANON_KEY, 'reviewhistory')
       ]);
       const data = {cards, history, supabaseUrl: c.SUPABASE_URL, key: c.SUPABASE_ANON_KEY};
+      // A rating/edit may finish while these pages are in flight. All consumers
+      // must join a new read instead of rendering that superseded snapshot.
+      if (started !== generation) return load({fresh: true});
       if (started === generation) { cached = data; loadedAt = now(); }
       return data;
     })();
-    pending = request;
-    request.finally(() => { if (pending === request) pending = null; }).catch(() => {});
+    pending = {request, generation: started};
+    request.finally(() => { if (pending?.request === request) pending = null; }).catch(() => {});
     return request;
   }
 

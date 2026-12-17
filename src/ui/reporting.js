@@ -28,5 +28,5 @@ function render(){
  host.querySelectorAll('#back-to-flashcards,[data-go-cards]').forEach(b=>b.addEventListener('click',()=>document.getElementById('flashcards-preview-tab')?.click()));
  document.getElementById('refresh-flashcard-report')?.addEventListener('click',()=>open(true));
 }
-async function open(fresh=false){host.innerHTML='<article class="card evidence-card"><h2>Loading reports…</h2></article>';try{loaded=await load({fresh});render();}catch(e){host.innerHTML=`<article class="card evidence-card"><h2>Reports unavailable</h2><p>${esc(e.message)}</p></article>`;}}
+async function open(fresh=false){host.innerHTML='<article class="card evidence-card"><h2>Loading reports…</h2></article>';const loading=host.firstElementChild;try{const data=await load({fresh});if(host.firstElementChild!==loading)return;loaded=data;render();}catch(e){if(host.firstElementChild!==loading)return;host.innerHTML=`<article class="card evidence-card"><h2>Reports unavailable</h2><p>${esc(e.message)}</p></article>`;}}
 tab?.addEventListener('click',()=>open());
