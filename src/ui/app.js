@@ -210,6 +210,7 @@ function renderHome(){
 function renderTests(){
  el.innerHTML=testsPage(state,content,{today:dayKey(now()),offer:dailyProofOffer(state,content,now())});
  if(state.lastProof)el.querySelector('[data-latest-result]')?.insertAdjacentHTML('beforeend',proofReport());
+ el.querySelector('[data-tests-resume]')?.addEventListener('click',()=>beginDaily({skipGate:false}).catch(error=>notify(error.message)));
  bindCourseTestActions();
 }
 async function beginExtra(id){

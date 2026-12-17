@@ -3,7 +3,7 @@
 .settings-shortcut{grid-column:3;grid-row:1;display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;background:#fff;color:var(--accent);border:1px solid var(--separator);border-radius:13px;font-size:1.35rem}
 .settings-shortcut.active{background:var(--accent-soft)}
 .topbar .sync-status{grid-column:4}
-.tabs>.tab{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;font-size:.65rem;font-weight:750}
+.tabs>.tab{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;font-size:.65rem;font-weight:750;color:var(--muted)}
 .tabs .nav-icon{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs>.nav-home.active{background:#e5f1f3}.tabs>.nav-tests.active{background:#eeeafa}
 .zin-page-head{margin:12px 0 24px}.zin-page-head h2{font-size:clamp(1.9rem,4vw,2.65rem);letter-spacing:-.05em;margin:5px 0}.zin-page-head p{color:var(--muted);margin:0}

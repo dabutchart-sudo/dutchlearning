@@ -66,3 +66,17 @@ test('completed proof leads to a visible pass and score, with existing feedback 
  state.lastProof.passed=false;
  assert.match(testsPage(state,content,{today}),/zin-result-teaser is-not-passed/);
 });
+
+for(const type of ['mastery','retention'])test(`Tests offers direct resume for an answered ${type} proof without a practice escape`,()=>{
+ const state=freshState(content,new Date(`${today}T12:00:00Z`));
+ Object.assign(state.progress.F1,{status:'proof-ready',taught:true,lessonAcknowledged:true,practiceAttempts:40});
+ if(type==='retention')state.progress.F1.retentionDue=today;
+ state.proof={concept:'F1',type,index:1,questions:[{sourceId:'saved-1'},{sourceId:'saved-2'}]};
+ state.pending={id:'keep-this-question',sourceId:'saved-2',phase:type};state.daily.count=1;
+ const before=JSON.stringify(state),offer={id:'F1',type,needed:type==='mastery'?20:10,canStartToday:false,reason:'Finish the test already in progress.'};
+ const html=testsPage(state,content,{today,offer});
+ assert.match(html,new RegExp(`data-tests-resume>Continue ${type} test`));
+ assert.doesNotMatch(html,/data-course-practice/);assert.equal(JSON.stringify(state),before);
+ state.daily.count=20;
+ assert.match(testsPage(state,content,{today,offer}),/data-tests-resume disabled>Continue next study day/);
+});
