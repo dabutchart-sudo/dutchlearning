@@ -2,15 +2,17 @@
 
 Zin is a personal, mobile-first Dutch-learning PWA for one learner. Its long-term purpose is to make comfortable everyday Dutch conversation possible through a dependable daily routine, sentence-based learning, spaced review, listening, speaking, interaction, and honest evidence of progress.
 
-Zin V6.0.0 is currently a release candidate in draft PRs #302/#303. Production remains V5.1.210 until mandatory device gates, owner deployment approval, merge checks and GitHub Pages verification are complete.
+Zin V6.0.0 is the current production release. PRs #302/#303 were merged on 18 December 2026 after owner deployment approval and automated release validation; post-release installed-iPhone, native accessibility, offline-PWA and genuine two-device acceptance remain recorded in the release record.
 
 ## Current production position
 
-Production is Zin V5.1.210 on GitHub Pages:
+Production is Zin V6.0.0 on GitHub Pages:
 
-- Course is the home screen and shows the syllabus, current position, and an explanation of each topic’s learning state.
-- Progress shows separate recorded evidence for recall, construction, reading, listening, writing, speaking, and interaction.
-- The app shell keeps Course, Flashcards, Progress, and Settings in a four-icon bottom bar, with visible sync status and version.
+- Home is the course-journey entry and shows the learner's current position and next study action; Learn retains the finite daily course session.
+- The app shell provides Home, Learn, Cards, Tests and Progress as primary destinations, with separate Settings, visible sync status and version.
+- Tests gives mastery and retention readiness, saved-test resume and results their own destination.
+- Cards provides the integrated Flashcards session and concise batch/report summaries without changing the existing SRS or daily limits.
+- Progress shows separate course, capability and retention/activity views rather than one overall score.
 - Course gives the current stage separate direct actions for stage information and starting or continuing Learning, without a duplicate current-topic banner. Compact information controls keep the path shorter on mobile. Learning keeps its answer action above the bottom bar and shows detailed evidence on demand.
 - Course shows when mastery and retention can next be taken, or what still needs to happen before a date can be given.
 - After mastery passes, the next topic’s lesson and practice can begin during the three-day retention wait. A due retention test takes priority; the new topic’s mastery test waits for the earlier retention pass.
