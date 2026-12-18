@@ -15,6 +15,14 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## V6.0.0 release preparation — 18 December 2026
+
+V6.0.0 is the recommended release version for stacked draft PRs #302/#303 because they replace the primary navigation contract with Home, Learn, Cards, Tests and Progress, separate Settings, and materially reshape Cards/report presentation. This is a major learner-facing information-architecture release while preserving V5 saved-state, learning, scheduling, proof, SRS and service contracts.
+
+Release preparation sets package/asset version 6.0.0 and cache `dutch-v6.0.0-20261218-home-tests-cards`. Automated 320/375/390/430px Chromium sweeps found no horizontal overflow in Home, Learn, Tests or Progress. They also found and corrected a 42px Progress sub-navigation target; it now has a 44px minimum with regression coverage. The complete pre-release-metadata suite passed 738/738; the final candidate passes 739/739 plus 54 focused release/cache/mobile/origin/speech checks and `git diff --check`. Browser 200% zoom retains zero horizontal overflow and 44px controls. These automated checks do not claim native Dynamic Type or VoiceOver acceptance.
+
+Production remains V5.1.210. No merge or deployment is authorised by this preparation. Native VoiceOver/Dynamic Type, installed-iPhone-PWA lifecycle and genuine signed-in two-device freshness remain mandatory consolidated owner gates unless explicitly accepted as residual risk. See [the release-candidate record](docs/v6.0.0-release-candidate.md) for included scope, atomic merge strategy, owner session and rollback.
+
 ## Draft PRs #302/#303 — phone validation, 17 December 2026
 
 The Home/Tests navigation and reporting candidates have passed 738 automated

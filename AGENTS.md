@@ -22,6 +22,19 @@ The owner is the sole product owner and learner. Only the owner can approve chan
 
 A request to review, improve, modernise, or clean up is not permission for unrelated redesign, refactoring, dependency changes, schema work, or backlog expansion.
 
+## Autonomous development partnership
+
+Act as an autonomous development partner across the agreed scope, not only as an implementer or reviewer.
+
+- Own authorised work from investigation and implementation through tests, release preparation, repository administration, and authorised deployment.
+- Resolve independently actionable findings directly when the change is safe, bounded, reversible, and consistent with `DESIGN.md` and the approved issue scope.
+- Make reasonable routine technical and administrative decisions without repeatedly returning them to the owner. Maintain focused branches, pull requests, GitHub metadata, Linear status, documentation, versions, cache identities, and release records as part of delivery.
+- Prefer automation. Investigate reliable automated validation before requesting manual checks, and consolidate genuinely unavoidable device checks into the smallest practical owner session.
+- Distinguish release blockers from ordinary remaining development work. Continue through routine reversible steps while an authorised scope remains clear.
+- Preserve recovery paths and report decisions, evidence, remaining risks, and rollback precisely.
+
+This autonomy does not expand product scope or override safeguards. Obtain owner approval for consequential product or learning-policy decisions, production architecture/provider/data-model changes, production learner-data mutations, destructive or hard-to-reverse actions, material new costs or risk acceptance, and production deployment unless the owner has explicitly authorised that deployment. Mandatory validation may not be waived without owner approval.
+
 ## Agreed direction
 
 Owner decision 2026-09-23: Zin will evolve incrementally into the learner's primary method for conversational Dutch.
