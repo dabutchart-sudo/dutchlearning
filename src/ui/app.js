@@ -6,6 +6,7 @@ import {labels} from '../engine/scoring.js';
 import {masteryRecovery} from '../engine/mastery-recovery.js';
 import {chooseTile,removeTile,bankAnswer,correctiveFeedback} from '../engine/exercises.js';
 import {coursePage,topicPage} from './course-overview.js';
+import {homePage,testsPage} from './zin6-overview.js';
 import {paintDailyChrome} from './daily-chrome.js';
 import {bindPeek} from './peek.js';
 import {questionHeader,answerFeedback,exerciseLabel,compactSessionOffer} from './learning-session-ui.js';
@@ -22,7 +23,7 @@ import {SPEAKING_MAX_RECORDING_MS} from '../engine/speaking-budget.js';
 import {transcribeSpokenAnswer} from '../engine/speaking-transcription.js';
 const el=document.querySelector('#content'),message=document.querySelector('#system-message');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let content,state,repo,view='curriculum',dev=false,selectedConcept=null,lastFeedback=null,skipProofGate=false;
+let content,state,repo,view='home',dev=false,selectedConcept=null,lastFeedback=null,skipProofGate=false;
 let listeningSession=null,listeningRun=0,discriminationSession=null,discriminationRun=0,missingWordSession=null,missingWordRun=0,dictationSession=null,dictationRun=0,exchangeSession=null,exchangeRun=0;
 let speakingSession=null,speakingRun=0,speakingCapture=null;
 let dialogueSession=null;
@@ -94,11 +95,16 @@ function setAnsweredState(answer,{label='Your answer',lang=''}={}){
  card.querySelector('#help-area')?.replaceChildren();card.querySelector('.pattern-guidance')?.remove();
 }
 function markTopTab(){
+ const settings=document.getElementById('settings-tab');
+ settings?.classList.toggle('active',view==='settings');
+ if(settings){if(view==='settings')settings.setAttribute('aria-current','page');else settings.removeAttribute('aria-current');}
  document.querySelectorAll('.tabs > .tab').forEach(tab=>{
+  const onHome=view==='home'&&tab.id==='home-tab';
   const onCourse=view==='curriculum'&&tab.id==='course-tab';
+  const onTests=view==='tests'&&tab.id==='tests-tab';
   const onSettings=view==='settings'&&tab.dataset.view==='settings';
   const onProgress=(view==='evidence'||view==='mistakes')&&tab.id==='progress-tab';
-  tab.classList.toggle('active',onCourse||onSettings||onProgress);
+  tab.classList.toggle('active',onHome||onCourse||onTests||onSettings||onProgress);
  });
 }
 function refreshChrome({extra=false}={}){
@@ -114,11 +120,11 @@ function goHome(){selectedConcept=null;view='curriculum';render();}
 function render(){
  disposePeek();sessionChrome(false);
  notify('');markTopTab();
- if(view==='curriculum'||view==='evidence')renderCourse();else if(view==='mistakes')renderMistakes();else if(view==='settings')renderSettings();
+ if(view==='home')renderHome();else if(view==='tests')renderTests();else if(view==='curriculum'||view==='evidence')renderCourse();else if(view==='mistakes')renderMistakes();else if(view==='settings')renderSettings();
  refreshChrome();
  if(dev)el.insertAdjacentHTML('afterbegin',`<div class="debug-banner">Developer sandbox · ${dayKey(now())} · Real learning progress is separate.</div>`);
 }
-async function show(v){abandonSpeakingCapture();speakingSession=null;view=v;selectedConcept=null;lastFeedback=null;skipProofGate=false;if(v==='curriculum')coursePane='path';if(v==='evidence')coursePane='evidence';await transaction(s=>ensureDay(s,now()));render();}
+async function show(v){abandonSpeakingCapture();speakingSession=null;view=v;selectedConcept=null;lastFeedback=null;skipProofGate=false;if(v==='curriculum')coursePane='path';if(v==='evidence')coursePane='evidence';await transaction(s=>ensureDay(s,now()));render();el.scrollTop=0;}
 function proofAction(id,offer=dailyProofOffer(state,content,now())){const p=state.progress[id],ph=phase(p,dayKey(now()));
  if(ph==='proof-ready'||ph==='retention-ready'){
  const type=ph==='proof-ready'?'mastery':'retention',reason=offer&&offer.id===id?offer.reason:null,hideButton=offer?.canStartToday&&offer.id===id;
@@ -194,6 +200,18 @@ function bindCourseTestActions(){
   try{await beginCourseTest(b.dataset.courseTest)}catch(error){b.disabled=false;b.textContent=label;notify(error.message);}
  });
  el.querySelectorAll('[data-course-practice]').forEach(b=>b.onclick=()=>beginDaily({skipGate:true}).catch(error=>notify(error.message)));
+}
+function renderHome(){
+ el.innerHTML=homePage(state,content,{today:dayKey(now()),offer:dailyProofOffer(state,content,now())});
+ el.querySelector('[data-home-start]')?.addEventListener('click',()=>beginDaily({skipGate:false}).catch(error=>notify(error.message)));
+ el.querySelectorAll('[data-home-learn]').forEach(b=>b.onclick=()=>show('curriculum'));
+ el.querySelectorAll('[data-home-tests]').forEach(b=>b.onclick=()=>show('tests'));
+}
+function renderTests(){
+ el.innerHTML=testsPage(state,content,{today:dayKey(now()),offer:dailyProofOffer(state,content,now())});
+ if(state.lastProof)el.querySelector('[data-latest-result]')?.insertAdjacentHTML('beforeend',proofReport());
+ el.querySelector('[data-tests-resume]')?.addEventListener('click',()=>beginDaily({skipGate:false}).catch(error=>notify(error.message)));
+ bindCourseTestActions();
 }
 async function beginExtra(id){
  skipProofGate=false;
@@ -657,10 +675,11 @@ function renderQuestion(q){
    if(rec.grammar===false&&['practice','maintenance'].includes(q.phase))feedback.patternTip=patternTipFor(q.concept,item.nl,content.conceptById[q.concept]);
    el.querySelectorAll('input,button').forEach(b=>b.disabled=true);setAnsweredState(raw,{lang:q.direction==='en-nl'?'nl':''});document.getElementById('feedback').innerHTML=answerFeedback(rec,feedback);
    const extraDone=q.phase==='extra'&&!state.extra;
-   document.querySelector('.actions').innerHTML=button('next',extraDone?'Back to the path':state.daily.count===20?'Finish today’s 20':!state.proof&&['mastery','retention'].includes(q.phase)?'View test result':'Continue');
+   document.querySelector('.actions').innerHTML=button('next',extraDone?'Back to the path':!state.proof&&['mastery','retention'].includes(q.phase)?'View test result':state.daily.count===20?'Finish today’s 20':'Continue');
    on('next',()=>{
     if(q.phase==='extra'){if(state.extra)openExtraQuestion();else{selectedConcept=q.concept;view='curriculum';render();}}
-    else if(state.daily.count===20||!state.proof&&['mastery','retention'].includes(q.phase))show('curriculum');
+    else if(!state.proof&&['mastery','retention'].includes(q.phase))show('tests');
+    else if(state.daily.count===20)show('curriculum');
     else openQuestion();
    });document.getElementById('next').focus();
   }catch(e){locked=false;notify(e.message)}
