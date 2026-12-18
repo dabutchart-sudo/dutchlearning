@@ -15,6 +15,28 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## V6.0.0 release preparation — 18 December 2026
+
+V6.0.0 is the recommended release version for stacked draft PRs #302/#303 because they replace the primary navigation contract with Home, Learn, Cards, Tests and Progress, separate Settings, and materially reshape Cards/report presentation. This is a major learner-facing information-architecture release while preserving V5 saved-state, learning, scheduling, proof, SRS and service contracts.
+
+Release preparation sets package/asset version 6.0.0 and cache `dutch-v6.0.0-20261218-home-tests-cards`. Automated 320/375/390/430px Chromium sweeps found no horizontal overflow in Home, Learn, Tests or Progress. They also found and corrected a 42px Progress sub-navigation target; it now has a 44px minimum with regression coverage. The complete pre-release-metadata suite passed 738/738; the final candidate passes 739/739 plus 54 focused release/cache/mobile/origin/speech checks and `git diff --check`. Browser 200% zoom retains zero horizontal overflow and 44px controls. These automated checks do not claim native Dynamic Type or VoiceOver acceptance.
+
+Production remains V5.1.210. No merge or deployment is authorised by this preparation. Native VoiceOver/Dynamic Type, installed-iPhone-PWA lifecycle and genuine signed-in two-device freshness remain mandatory consolidated owner gates unless explicitly accepted as residual risk. See [the release-candidate record](docs/v6.0.0-release-candidate.md) for included scope, atomic merge strategy, owner session and rollback.
+
+## Draft PRs #302/#303 — phone validation, 17 December 2026
+
+The Home/Tests navigation and reporting candidates have passed 738 automated
+tests and isolated Chromium/WebKit phone-viewport proof, resume, Cards rollback,
+retry, loading and offline-cache checks. Focused fixes cover saved-proof resume,
+selected navigation, contrast, touch targets and stale asynchronous responses.
+The owner reported a phone-preview pass for navigation, saved-test typing and
+the three-card batch on 17 December. Broader browser/keyboard coverage,
+accessibility, installed-PWA and genuine cross-device checks remain unverified.
+No production deployment or learner
+data change occurred; production remains V5.1.210. See
+[the validation record](docs/zin6-phone-validation-302-303.md) for evidence,
+performance limitations, remaining gates and rollback.
+
 ## Compact Course actions — V5.1.209, 4 December 2026
 
 The owner supplied a V5.1.208 screenshot, crossed out the current-card test-status panel and shared-allowance warning, requested side-by-side buttons labelled Mastery Test and Practice, and explicitly authorised publication when complete. Course path now omits that panel and warning. Eligible Test/Practice controls use two equal columns, 48px minimum touch height, short visible labels (Retention Test for retention), and preserved accessible start/continue/retake names. The shared action renderer applies the same button layout to topic detail. Topic information retains detailed timing; the separate pending-retention date remains visible.

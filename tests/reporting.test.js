@@ -14,3 +14,24 @@ test('recall excludes new-card introductions',()=>{const rows=dailyRetention(his
 test('current progress and future load use current card truth',()=>{assert.deepEqual(cardStatus(cards),{new:1,learning:2,mature:1,suspended:1});const future=upcomingReviews(cards,7,now);assert.equal(future[0].count,2);assert.equal(future[2].count,1);});
 test('summary exposes high-value headline metrics',()=>{const s=reportSummary(cards,history,'7',now);assert.equal(s.total,4);assert.equal(s.newCards,1);assert.equal(s.reviewed,3);assert.equal(s.retention,2/3);assert.equal(s.mature,1);});
 test('report UI stacks daily load, fits the viewport and anchors upcoming counts to bars',()=>{const css=readFileSync(new URL('../src/ui/reporting.css',import.meta.url),'utf8');const ui=readFileSync(new URL('../src/ui/reporting.js',import.meta.url),'utf8');assert.match(css,/report-bar-stack\{[^}]*flex-direction:column-reverse/);assert.match(css,/report-bars\{[^}]*overflow:hidden/);assert.match(css,/report-bar-col\{[^}]*min-width:0/);assert.match(css,/report-bar-value\{[^}]*position:absolute[^}]*top:-16px/);assert.match(ui,/barClass:'upcoming'/);assert.match(ui,/report-bar-value/);});
+import {reportingOverview,dailyNumbers} from '../src/ui/reporting-overview.js';
+test('report overview distinguishes due backlog, review recall and current intervals',()=>{
+ const s=reportSummary(cards,history,'7',now),future=upcomingReviews(cards,14,now),html=reportingOverview(s,future,'7 days');
+ assert.match(html,/3 review attempts in 7 days/);
+ assert.match(html,/67% of review attempts were rated Hard, Good or Easy/);
+ assert.match(html,/DUE NOW[\s\S]*<strong>2<\/strong>/);
+ assert.match(html,/daily review batch may be smaller/);
+ assert.match(html,/Open review batch/);
+ assert.match(html,/Current cards scheduled more than 21 days apart/);
+ assert.doesNotMatch(html,/Review 2 due cards/);
+});
+test('empty report does not imply zero recall and includes numeric chart alternatives',()=>{
+ const html=reportingOverview(reportSummary(cards,[],'7',now),upcomingReviews(cards,14,now),'<script>');
+ assert.match(html,/RECALL ON REVIEWS<\/span><strong>—<\/strong>/);
+ assert.doesNotMatch(html,/<script>/);
+ const numbers=dailyNumbers(dailyActivity(history,'7',now),dailyRetention(history,'7',now),upcomingReviews(cards,14,now));
+ assert.match(numbers,/<caption class="sr-only">Card activity by day<\/caption>/);
+ assert.match(numbers,/<caption class="sr-only">Recall on reviews by day<\/caption>/);
+ assert.match(numbers,/<caption class="sr-only">Upcoming scheduled reviews<\/caption>/);
+ assert.match(numbers,/scope="col"/);
+});

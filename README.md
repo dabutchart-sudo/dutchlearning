@@ -2,6 +2,8 @@
 
 Zin is a personal, mobile-first Dutch-learning PWA for one learner. Its long-term purpose is to make comfortable everyday Dutch conversation possible through a dependable daily routine, sentence-based learning, spaced review, listening, speaking, interaction, and honest evidence of progress.
 
+Zin V6.0.0 is currently a release candidate in draft PRs #302/#303. Production remains V5.1.210 until mandatory device gates, owner deployment approval, merge checks and GitHub Pages verification are complete.
+
 ## Current production position
 
 Production is Zin V5.1.210 on GitHub Pages:

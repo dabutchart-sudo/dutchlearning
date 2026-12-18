@@ -14,6 +14,8 @@
 
 @media(max-width:600px){.course-trend-chart .chart-axis{font-size:20px}}
 
+.progress-switch button{min-height:44px}
+
 @media(max-width:600px){.course-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .course-path{display:grid;gap:20px}
@@ -56,3 +58,12 @@
 .course-topic-evidence{margin-top:15px;border-top:1px solid var(--separator)}.course-topic-evidence summary{font-weight:700;color:var(--accent)}.course-topic-evidence .course-practice-label{display:block;margin-top:8px}
 .course-listen-discrimination{margin-top:18px;padding:16px;border:1px solid #d5e3d8;border-radius:16px;background:#f4f8f5}.course-listen-discrimination h3{margin:6px 0 8px;font-size:1.05rem}.course-listen-discrimination p{margin:0 0 12px;line-height:1.5}.course-listen-discrimination .secondary{min-height:44px}
 .course-speak-practice{margin-top:18px;padding:16px;border:1px solid #e6d7c3;border-radius:16px;background:#fbf8f3}.course-speak-practice h3{margin:6px 0 8px;font-size:1.05rem}.course-speak-practice p{margin:0 0 12px;line-height:1.5}.course-speak-practice .secondary{min-height:44px}
+
+/* Align Learning evidence with the report palette and keep stage explanation secondary. */
+[data-course-evidence] .course-location{background:linear-gradient(125deg,#153b59,#1f5b66)}
+[data-course-evidence] .course-location .eyebrow{color:#a8e4d7}
+[data-course-evidence] .course-ring .ring-value{stroke:#2eaf8c}
+.course-journey-details{border:1px solid #dce8e3;border-radius:14px;background:#f7faf8;padding:0 16px}
+.course-journey-details>summary{color:#174b76}
+.course-journey-details .course-panel{box-shadow:none;margin:0 0 14px;border:1px solid #e1e9e6}
+.course-journey-details summary:focus-visible{outline:3px solid #f28e67;outline-offset:2px}
