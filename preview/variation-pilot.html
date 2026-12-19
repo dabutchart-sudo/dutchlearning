@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <title>Zin · F2 variation pilot</title>
+ <style>
+  :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#173b59;background:#f4f7f5;font-synthesis:none}
+  *{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}button{cursor:pointer}
+  .shell{max-width:1060px;margin:auto;padding:22px 22px calc(35px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+  .brand{font-size:2rem;font-weight:850;letter-spacing:-.07em}.brand span{color:#ec9372}
+  .dev{font-size:.77rem;font-weight:700;color:#815319;background:#fff0d8;padding:8px 12px;border-radius:99px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.8fr);gap:20px;align-items:start}
+  .panel{background:#fff;border:1px solid #dce7e2;box-shadow:0 12px 36px #173b5910;border-radius:24px;padding:30px}
+  .eyebrow{color:#16806b;font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+  h1{font-size:clamp(1.85rem,4vw,2.7rem);line-height:1.1;letter-spacing:-.045em;margin:10px 0}h2{font-size:1.15rem;margin:0 0 12px}
+  p{line-height:1.55;color:#58717b}.sub{margin:0 0 24px}.question{border-radius:18px;background:#ecf5f0;padding:22px;margin:20px 0}
+  .question small{display:block;color:#426768;font-weight:750;margin-bottom:8px}.question strong{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.3}
+  label{display:block;font-weight:750;margin:0 0 8px}textarea{width:100%;min-height:115px;resize:vertical;border:2px solid #c7dcd4;border-radius:14px;padding:15px;color:#173b59;background:#fff;line-height:1.45}
+  button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #e98c69;outline-offset:3px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.primary,.secondary{min-height:48px;border-radius:13px;padding:12px 18px;font-weight:760}
+  .primary{border:0;background:#174b68;color:#fff}.secondary{border:1px solid #c7dcd4;background:#fff;color:#174b68}
+  .answer{border-left:4px solid #2eaf8c;padding:7px 17px;margin-top:22px;background:#f6faf8;border-radius:0 12px 12px 0}.answer strong{font-size:1.3rem}.answer p{margin:7px 0}
+  .meter{height:7px;background:#e4eeea;border-radius:10px;overflow:hidden;margin:18px 0 0}.meter span{display:block;height:100%;width:0;background:#2eaf8c;transition:width .2s}
+  .aside{background:#e9f3ef}.aside ul{color:#405f64;line-height:1.6;padding-left:20px}.aside li+li{margin-top:10px}.aside a{color:#145d77;font-weight:700}
+  .small{font-size:.83rem}.quiet{color:#667e82}.result{font-size:1.15rem;color:#173b59;font-weight:760}
+  [hidden]{display:none!important}
+  @media(max-width:730px){.shell{padding:18px 16px calc(28px + env(safe-area-inset-bottom))}.layout{grid-template-columns:1fr}.panel{padding:22px}.aside{order:2}header{margin-bottom:20px}.dev{max-width:150px;text-align:center}.row button{flex:1 1 145px}}
+ </style>
+</head>
+<body>
+ <div class="shell">
+  <header><div class="brand" aria-label="Zin">Zin<span>.</span></div><span class="dev">Development · optional pilot</span></header>
+  <main class="layout">
+   <section class="panel" aria-labelledby="title">
+    <div class="eyebrow">F2 · VARIED PRACTICE</div>
+    <h1 id="title">Use F2 words in a new sentence.</h1>
+    <p class="sub">Five short prompts combine words from F2 practice. Write a Dutch answer, then compare it with one sample answer.</p>
+    <div class="small quiet" id="position" aria-live="polite"></div>
+    <div class="meter" role="progressbar" aria-label="Pilot prompts completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+    <div id="exercise">
+     <div class="question"><small>WRITE IN DUTCH</small><strong id="prompt"></strong></div>
+     <label for="response">Your sentence</label><textarea id="response" autocomplete="off" spellcheck="false"></textarea>
+     <div class="row"><button class="primary" id="reveal" type="button">Compare answer</button></div>
+     <div class="answer" id="answer" hidden aria-live="polite"><div class="small quiet">YOUR ANSWER</div><p id="your-answer"></p><div class="small quiet">ONE SAMPLE ANSWER</div><strong id="expected"></strong><p id="comparison"></p><div class="row"><button class="secondary" id="produced" type="button">I could produce it</button><button class="secondary" id="practice" type="button">I need more practice</button></div></div>
+    </div>
+    <div id="summary" hidden aria-live="polite"><div class="question"><div class="eyebrow">PILOT COMPLETE</div><p class="result" id="result"></p><p>This is your own judgement, not a mastery result. The pilot saves no answers or ratings.</p></div><button class="primary" id="restart" type="button">Try the five again</button></div>
+   </section>
+   <aside class="panel aside" aria-labelledby="about"><div class="eyebrow">WHY THIS PILOT</div><h2 id="about">A small transfer check</h2><ul><li>All Dutch tokens appear in F2 practice content.</li><li>The five Dutch sentences are absent from the registered course corpus.</li><li>They are editorial candidates; grammar and translation still need independent language review before release.</li></ul><p class="small">No sign-in, API call, schedule change or saved learning history. Refreshing clears this session.</p><p class="small"><a href="../index.html">Return to development Zin</a></p></aside>
+  </main>
+ </div>
+ <script type="module">
+  import {f2VariationCandidates as cards} from '../src/content/f2-variation-pilot.js';
+  const $=id=>document.getElementById(id);let index=0,produced=0,needsPractice=0;
+  function render(){
+   const done=index>=cards.length;
+   $('exercise').hidden=done;$('summary').hidden=!done;
+   $('position').textContent=done?'All five prompts compared':`Prompt ${index+1} of ${cards.length}`;
+   document.querySelector('.meter').setAttribute('aria-valuenow',String(index));
+   document.querySelector('.meter span').style.width=`${index/cards.length*100}%`;
+   if(done){$('result').textContent=`${produced} felt retrievable · ${needsPractice} need more practice`;return;}
+   $('prompt').textContent=cards[index].en;$('expected').textContent=cards[index].nl;
+   $('response').value='';$('response').hidden=false;$('answer').hidden=true;$('reveal').hidden=false;
+  }
+  $('reveal').onclick=()=>{
+   const typed=$('response').value.trim();
+   $('your-answer').textContent=typed||'No answer entered';
+   $('comparison').textContent=typed?'Compare your wording and meaning. Another valid Dutch answer may also exist.':'No answer entered. Take a moment to read the sample, then choose how it felt.';
+   $('answer').hidden=false;$('reveal').hidden=true;$('response').hidden=true;
+  };
+  const advance=()=>{index++;render();(index<cards.length?$('response'):$('restart')).focus();};
+  $('produced').onclick=()=>{produced++;advance();};
+  $('practice').onclick=()=>{needsPractice++;advance();};
+  $('restart').onclick=()=>{index=0;produced=0;needsPractice=0;render();$('response').focus();};
+  render();
+ </script>
+</body>
+</html>
