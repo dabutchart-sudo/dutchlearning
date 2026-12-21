@@ -1,12 +1,12 @@
 # Windows development on the ROG Ally
 
-Work from `C:\Users\bd528\Documents\dutchlearning`. Keep PR #307 unmerged. Use `npm.cmd test` in PowerShell; `npm test` may select the blocked npm.ps1 shim. Do not loosen the system execution policy. The CRLF regression in listening-dictation.test.js is fixed on this branch and was reproduced with 741/742 before, 742/742 after in a disposable CRLF checkout.
+Work from `C:\Users\bd528\Documents\dutchlearning-windows-dev` on the `codex/windows-dev-migration` branch. Keep PRs #307 and #308 draft and unmerged. Use `npm.cmd test` in PowerShell; `npm test` may select the blocked npm.ps1 shim. Do not loosen the system execution policy. The CRLF regression in listening-dictation.test.js is fixed on this branch and was reproduced with 741/742 before, 742/742 after in a disposable CRLF checkout.
 
 ## Start and stop
 
 For the **full local Zin shell**, double-click `Start-Zin-Dev.bat`. It runs `preview\serve-safe-dev.py` on `http://127.0.0.1:8771/`. Leave the command window open; close it with Ctrl+C. This server binds only localhost, disables service workers, provides two synthetic cards and empty review history, rewrites the Flashcard configuration to a local fixture, blocks all HTTP writes, and sets a browser Content Security Policy that prevents connections to production databases and paid services. It is for UI and navigation checks, not real study or persistence checks. Cards ratings will fail safely because writes are blocked.
 
-Keep the existing `Start-Zin.bat` for the isolated approval preview on port 8770. It should still open `/preview/flashcard-example-trial.html`. The two launchers use different ports. Do not open the actual GitHub Pages URL while checking the synthetic development copy.
+Keep the existing `Start-Zin.bat` in the sibling `C:\Users\bd528\Documents\dutchlearning` checkout for the isolated approval preview on port 8770. It should still open `/preview/flashcard-example-trial.html`. The two launchers use different ports. Do not open the actual GitHub Pages URL while checking the synthetic development copy.
 
 ## Verify
 
