@@ -48,6 +48,8 @@ The existing generator's 20 requests/day is a request quota, not a currency ceil
 - On iPhone/PWA, check Hint, flip and rating on approved, unreviewed, offline, stale-cache and no-example states; the chosen pair stays stable. Verify that a service failure never blocks a review or changes Again/Hard/Good/Easy and that no extra paid retries occur.
 - No card ID, interval, due date, review history, learner evidence or saved original is rewritten by the audit. Any later correction needs a separately reviewable data plan and rollback. Preserve standalone Flashcards.
 
-## Next decision
+## Owner decision and next gate
 
-Approve or revise the proposed **small curated cohort with an optional-example fallback** and identify the Dutch/English review authority. Only then implement that bounded presentation/data path. The sentence-variation work in DAB-255 depends on this sense/translation rule; its F2/A1.22 candidates remain unregistered until the same review standard is applied.
+The owner approved an approximately 20-example reversible cohort, uncertain examples optional and schedules/scores unchanged, and appointed the assistant to conduct a first Dutch/English review on 21 December 2026. A deliberately stratified read-only 20-card pass found five exact saved pairs provisionally usable; the other 15 need correction, clarification or rejection. This is a stress sample, not a population defect estimate. Its card IDs, text-level reasoning and category decisions are in the owner's private report “Zin V6 Flashcard example cohort review 2026-12-21.md”; no raw private card text or IDs are in this public branch. The browser-local generated alternatives remain unaudited.
+
+The next development scope is a bounded optional-example presentation and exact-pair provenance path, followed by iPhone/PWA review and a correction plan. Keep uncertain saved pairs unendorsed; no learner history, ratings or saved cards were changed by the first pass. The sentence-variation work in DAB-255 depends on this sense/translation rule and remains unregistered.
