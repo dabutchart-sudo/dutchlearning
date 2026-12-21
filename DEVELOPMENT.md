@@ -15,6 +15,12 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## DAB-214 draft — exact-pair Flashcard example trial
+
+Owner approved preparation of a restricted Supabase approval table and app change for a limited trial; this branch does **not** apply the migration or seed real card decisions. The additive migration exposes only card ID, status and an exact-pair SHA-256 to the anonymous Flashcard reader, with no client write privilege. Reviewer identity and notes are not readable by the app. A trial row marked hold/rejected omits the optional example; an accepted row is shown only when the current card ID, Dutch/English word and exact sentence pair match its fingerprint. The saved pair, generated alternatives, ratings, due dates and history are not rewritten. Cards outside the trial remain on their V6 presentation path.
+
+The client reads a short approval status list on Cards entry and retains the last successful list for offline use. A missing table clears the list and leaves existing behavior; a changed card invalidates its accepted pair. The synthetic standalone preview at `preview/flashcard-example-trial.html` contains no real cards and no production writes. From a checkout of this branch, run `python3 -m http.server 8770` at the repository root and open `http://127.0.0.1:8770/preview/flashcard-example-trial.html`. The initial local HTTP smoke returned 200 for the preview and engine module; this remote workspace could not provide a durable user-accessible localhost server or a working headless Chromium binary. The migration must be applied, independently checked for grants/RLS, and then seeded privately with reviewed exact pairs before this can affect a real card. iPhone/PWA, offline first load, two-device freshness and standalone Flashcards fallback remain release gates. No production deployment or extra AI cost is included in this draft.
+
 ## V6.0.0 verified production release — 18 December 2026
 
 V6.0.0 is the release version for PRs #302/#303 because they replace the primary navigation contract with Home, Learn, Cards, Tests and Progress, separate Settings, and materially reshape Cards/report presentation. This is a major learner-facing information-architecture release while preserving V5 saved-state, learning, scheduling, proof, SRS and service contracts.

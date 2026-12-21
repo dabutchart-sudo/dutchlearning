@@ -9,7 +9,7 @@ for(const view of ['cards','report'])for(const departed of [false,true])for(cons
  const pending=new Promise((yes,no)=>{resolve=yes;reject=no;});
  const context={host,contentEl:host,message:{innerHTML:''},loaded:null,
   document:{body:{classList:{remove(){}}},querySelector:()=>({removeAttribute(){}}),querySelectorAll:()=>[]},
-  load:()=>pending,loadFlashcards:()=>pending,loadCourseContent:async()=>({}),flashcardsStatus(){},
+  load:()=>pending,loadFlashcards:()=>pending,loadCourseContent:async()=>({}),loadFlashcardExampleApprovals:async()=>new Map(),flashcardsStatus(){},
   render:()=>{rendered++;host.innerHTML='loaded view';},navigator:{onLine:true},esc:value=>value};
  const source=readFileSync(new URL(`../src/ui/${view==='cards'?'flashcards-preview':'reporting'}.js`,import.meta.url),'utf8');
  const start=source.indexOf(view==='cards'?'async function openPreview(':'async function open(fresh=false)');
