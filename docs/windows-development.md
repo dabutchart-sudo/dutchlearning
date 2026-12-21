@@ -14,6 +14,6 @@ Run `npm.cmd test` and expect 742 passing tests. In the browser at port 8771, co
 
 If port 8771 is in use, close the earlier server with Ctrl+C. If the preview is blank, confirm you started the launcher from this branch and that Python is installed (`py -3 --version`). If the browser shows an old PWA, close existing Zin tabs, clear site data **only for localhost**, then reopen. Never clear the GitHub Pages origin or its learning history.
 
-## MacBook retirement gate
+## MacBook preservation and cleanup gate
 
-The MacBook checkout and its seven stashes are not part of the Windows clone. A private archive `zin-mac-archive-20261221.zip` holds all Git refs including stashes, the dirty main-tree patch and non-ephemeral untracked source. The three MacBook worktree commits match GitHub branch heads and their working trees were clean. Do not delete the MacBook repository or worktrees until the archive is downloaded and recovery-tested on the Ally. The untracked `supabase/.temp` and `.DS_Store` were excluded as generated metadata. No MacBook cleanup was performed.
+Use [the explicit MacBook inventory](macbook-cleanup-inventory.md). The **v2** private archive contains the full Git metadata, including the seven-entry stash reflog; the earlier v1 bundle alone does not. The owner transferred v2 to the Ally and ran `py tools\verify-mac-migration-archive.py` there. The checksum, 20 modified files, eight untracked source files, seven stashes and ten unpublished branch histories passed recovery verification on 21 December 2026. A separate Library copy is retained. Do not apply this history to the active development branch or remove the MacBook's dirty checkout and stashes until the unpublished work has a documented disposition. No MacBook cleanup was performed.
