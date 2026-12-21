@@ -8,6 +8,19 @@ This is a standalone development preview at `preview/variation-pilot.html`. It i
 
 Five editorial candidates recombine only Dutch tokens present in F2 practice. A read-only aggregate check of the 13 December learner snapshot found each candidate token in at least one completed F2 practice attempt, but that is exposure, not independent recall. A focused test rejects exact reuse of any registered Dutch sentence and any token absent from F2 practice. The preview allows a learner to write, reveal one sample answer, and self-report whether they could produce it. It does not mark alternate translations wrong or claim a mastery score. It preserves the current 20-question day, 20/10 proofs, unseen reserve, ratings, scheduling and learner history.
 
+## First editorial pass — limited cohort, 21 December 2026
+
+The owner approved a small reviewed trial, with uncertain examples optional and no change to schedules or scores, and asked the assistant to perform the Dutch/English review. This first pass is a reasoned editorial judgement on the **20 exact candidate pairs already in this branch**, not an independent learner outcome or a blanket approval of the registered A1.22 proof corpus. No candidate is registered by this decision. Recheck any corrected pair as a new exact text before activating it.
+
+| Candidate IDs | First-pass decision | Reason and next action |
+| --- | --- | --- |
+| F2 buy-book, buy-paper, open-letter, find-house | Provisionally acceptable for the isolated trial | Ordinary present-tense Dutch and matching English sense. The trial should accept reasonable alternative English aspect rather than grade one phrasing. |
+| F2 find-bike | Correct English before any live use | `Ik zoek een fiets.` is idiomatic; “I look for a bicycle” can describe a habit but is awkward as the intended single action. “I am looking for a bicycle” is clearer. The current preview remains an ungraded sample. |
+| A1.22 candidates 01 and 11 | Needs naturalness decision | `Wij draaien rechts ...` and `Ik draai links ...` mirror the registered course's *draaien* convention and preserve exact proof tokens. In street directions, *rechtsaf/linksaf slaan* may be more idiomatic. A wording change would break the present exact-token coverage result and needs a coordinated course/proof review. Keep these unregistered and optional. |
+| A1.22 candidates 02–10 and 12–15 | Provisionally acceptable for the isolated trial | The Dutch location/direction constructions and English pairs are broadly coherent. `De taxi wacht bij het hotel` allows “at/near the hotel”; “by” is defensible. `De garage is achter de supermarkt` and `Het restaurant ligt aan de weg` are plausible location statements, but context would make them less arbitrary. None is yet certified as effective teaching material. |
+
+This is 17 provisional, one correction and two unresolved among 20, with no automatic or paid second opinion. The two unresolved rows should not be called approved merely because a lexical audit needs their tokens. The existing A1.22 proof material also contains constructions needing a separate language review; approving practice candidates alone cannot certify assessment fairness. Record accepted/corrected/rejected outcomes against exact text after the review, and replay the scheduler only with the final pack.
+
 The candidates are **not certified Dutch content**. Before any live app integration, a competent Dutch reviewer should independently confirm grammar, naturalness, intended word sense and English translation; review near duplicates against the protected proof pool; and check ambiguity and valid alternatives. An accepted candidate must acquire stable provenance and a rollback path. Do not silently place these rows in the registered `practice` pool: that would change normal question selection and exposure.
 
 ## Existing generator and release gate
