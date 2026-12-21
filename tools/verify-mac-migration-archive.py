@@ -4,6 +4,7 @@
 import hashlib
 import subprocess
 import sys
+import tarfile
 import tempfile
 import zipfile
 from pathlib import Path
@@ -12,6 +13,16 @@ from pathlib import Path
 EXPECTED_SHA256 = "7e02756cb1a9f51731c3b05c6eda2119072e99a2b7496aaa264bca0bf3681ced"
 BASE_COMMIT = "44312f6e91296c337445243778dce4a3aeceec74"
 ROOT = "zin-mac-archive-20261221"
+UNTRACKED = {
+    "docs/question-gallery-review.md",
+    "src/engine/question-type-gallery.js",
+    "src/ui/question-type-gallery.css",
+    "src/ui/question-type-gallery.js",
+    "tests/f4-proof-recovery.test.js",
+    "tests/question-type-gallery.test.js",
+    "tests/save-warning-recovery.test.js",
+    "tests/study-viewport.test.js",
+}
 
 
 def run(*args):
@@ -55,7 +66,25 @@ def main(path):
         run("git", "-C", str(checkout), "checkout", "--quiet", "--detach", BASE_COMMIT)
         run("git", "-C", str(checkout), "apply", "--check", "--binary", str(temp / "main-working-tree.patch"))
         run("git", "-C", str(checkout), "apply", "--binary", str(temp / "main-working-tree.patch"))
-        run("tar", "-xzf", str(temp / "untracked-source.tar.gz"), "-C", str(checkout))
+        # macOS tar stores extended attributes as ._ AppleDouble entries. Some
+        # Windows tar versions materialise those as eight extra source files.
+        # Extract only the eight named source files, independent of platform.
+        extracted = set()
+        with tarfile.open(temp / "untracked-source.tar.gz", "r:gz") as source:
+            for member in source:
+                if Path(member.name).name.startswith("._"):
+                    continue
+                if member.name not in UNTRACKED or not member.isfile():
+                    raise ValueError(f"Unexpected untracked archive member: {member.name}")
+                data = source.extractfile(member)
+                if data is None:
+                    raise ValueError(f"Cannot read {member.name}")
+                target = checkout / member.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data.read())
+                extracted.add(member.name)
+        if extracted != UNTRACKED:
+            raise ValueError(f"Missing untracked source: {sorted(UNTRACKED - extracted)}")
         status = run("git", "-C", str(checkout), "status", "--short").splitlines()
         modified = sum(line.startswith(" M ") for line in status)
         untracked = sum(line.startswith("?? ") for line in status)
@@ -90,6 +119,6 @@ if __name__ == "__main__":
         raise SystemExit(2)
     try:
         main(sys.argv[1])
-    except (OSError, subprocess.CalledProcessError, ValueError, zipfile.BadZipFile) as exc:
+    except (OSError, subprocess.CalledProcessError, ValueError, zipfile.BadZipFile, tarfile.TarError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         raise SystemExit(1)
