@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zin · example quality trial</title>
+<style>
+ :root{font:16px/1.45 system-ui,-apple-system,sans-serif;color:#21313a;background:#f7f5ef}
+ *{box-sizing:border-box}body{margin:0}.shell{max-width:900px;margin:auto;padding:24px 18px 100px}
+ header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8ddd8;padding-bottom:15px}
+ h1{font-size:27px;letter-spacing:-.04em;margin:0;color:#193c45}h2{font-size:21px;margin:0 0 12px}
+ .tag{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#dceae8;color:#195b60;border-radius:30px;padding:7px 10px}
+ .intro{color:#4d6266;max-width:650px}.controls{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}
+ button{font:inherit;border:1px solid #aec6c3;border-radius:12px;background:white;color:#20464e;padding:11px 15px;min-height:44px;cursor:pointer}
+ button:hover,button:focus-visible{outline:2px solid #34a8a2;outline-offset:2px}button[aria-pressed=true],.primary{background:#116b70;color:white;border-color:#116b70}
+ .card{max-width:620px;min-height:310px;background:#fff;border:1px solid #d8e1dc;border-radius:24px;box-shadow:0 16px 36px #203d3c12;padding:25px;margin:20px auto}
+ .eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#477f7d}.word{font-size:clamp(28px,7vw,45px);letter-spacing:-.04em;margin:28px 0 15px;font-weight:750}
+ .example{border-top:1px solid #e0e7e3;padding-top:18px;line-height:1.7}.example p{margin:4px 0}.muted{color:#5d7275}
+ .actions{max-width:620px;margin:auto;display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1}
+ .footnote{max-width:620px;margin:20px auto;color:#5d7275;font-size:14px}
+ @media(max-width:580px){.shell{padding:16px 14px 92px}header{align-items:flex-start}.tag{font-size:10px}.card{min-height:280px;padding:21px}.actions{display:grid;grid-template-columns:repeat(2,1fr)}}
+</style>
+<main class="shell">
+ <header><h1>Zin <span class="muted">/ Cards</span></h1><span class="tag">Local synthetic trial</span></header>
+ <p class="intro">Choose a review state, then flip the card. This preview uses invented data and saves nothing. It demonstrates how an optional example behaves when approved, held, changed or unavailable offline.</p>
+ <div class="controls" role="group" aria-label="Example review state">
+  <button type="button" data-state="accepted" aria-pressed="true">Approved pair</button>
+  <button type="button" data-state="hold" aria-pressed="false">Needs review</button>
+  <button type="button" data-state="edited" aria-pressed="false">Card edited</button>
+  <button type="button" data-state="offline" aria-pressed="false">Offline cache</button>
+ </div>
+ <section id="card" class="card" aria-live="polite"></section>
+ <div class="actions"><button type="button" id="hint">Show hint</button><button type="button" id="flip" class="primary">Flip card</button></div>
+ <div class="actions" id="ratings" hidden><button type="button">Again</button><button type="button">Hard</button><button type="button">Good</button><button type="button">Easy</button></div>
+ <p id="message" class="footnote" role="status">The saved pair is shown only while its exact reviewed text matches.</p>
+</main>
+<script type="module">
+ import {examplePairFingerprint,indexExampleApprovals,trialExampleForCard} from '../src/engine/flashcard-example-approvals.js';
+ const original={id:900001,dutch:'lopen',english:'to walk',dutch_sentence:'Wij lopen naar huis.',english_sentence:'We walk home.'};
+ const approved={card_id:'900001',pair_sha256:await examplePairFingerprint(original),status:'accepted'};
+ let mode='accepted',flipped=false,hint=false;
+ const cardEl=document.getElementById('card'),hintButton=document.getElementById('hint'),ratings=document.getElementById('ratings'),message=document.getElementById('message');
+ async function render(){
+  const card=mode==='edited'?{...original,dutch_sentence:'Wij lopen snel naar huis.'}:original;
+  const row=mode==='hold'?{...approved,status:'hold'}:approved;
+  const decision=(await indexExampleApprovals([card],[row])).get(String(card.id));
+  const example=trialExampleForCard(card,decision);
+  const shown=flipped?(example?'<div class="example"><p lang="nl">'+example.nl+'</p><p>'+example.en+'</p></div>':'<p class="muted">No reviewed example for this word yet.</p>'):hint&&example?'<div class="example" lang="nl">'+example.nl+'</div>':'';
+  cardEl.innerHTML='<div class="eyebrow">'+(flipped?'English':'Dutch')+'</div><div class="word" lang="'+(flipped?'en':'nl')+'">'+(flipped?card.english:card.dutch)+'</div>'+shown;
+  hintButton.hidden=flipped||!example;hintButton.textContent=hint?'Hide hint':'Show hint';ratings.hidden=!flipped;
+  message.textContent=mode==='offline'?'The last valid approval can be used offline when the exact card text still matches.':example?'The reviewed pair matches this card exactly.':'The word review still works; this optional example is withheld.';
+ }
+ document.querySelectorAll('[data-state]').forEach(button=>button.onclick=()=>{mode=button.dataset.state;flipped=false;hint=false;document.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();});
+ hintButton.onclick=()=>{hint=!hint;render();};document.getElementById('flip').onclick=()=>{flipped=!flipped;hint=false;render();};
+ ratings.querySelectorAll('button').forEach(button=>button.onclick=()=>{message.textContent='Preview only: '+button.textContent+' was not saved.';});
+ render();
+</script>
+</html>
