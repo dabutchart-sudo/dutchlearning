@@ -198,7 +198,7 @@ test('typing opens only once audio starts, and the screen states the evidence ru
 test('every playback path reports audio start, so waiting screens work on a development copy',()=>{
  const speech=readFileSync(new URL('../src/ui/speech.js',import.meta.url),'utf8');
  assert.match(speech,/if\(canUseLanListen\(\)\)return speakLan\(dutch,onError,events\)/);
- assert.match(speech,/return speakDevice\(dutch,onError,events\);\n\}/);
+ assert.match(speech,/return speakDevice\(dutch,onError,events\);\r?\n\}/);
  const lan=speech.slice(speech.indexOf('function speakLan'),speech.indexOf('function rememberBlob'));
  assert.match(lan,/const gen=\+\+listenGen/);
  assert.match(lan,/if\(gen===listenGen\)events\.onStart\?\.\(\)/);
