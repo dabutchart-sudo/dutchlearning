@@ -22,7 +22,23 @@ async function loadSnapshot(){const c=await import('https://dabutchart-sudo.gith
 
 function injectButton(){const hero=document.querySelector('.flashcards-preview .flashcard-hero');if(!hero||document.getElementById('start-flashcard-sandbox'))return;const live=document.getElementById('start-flashcard-review');if(!live)return;const wrap=document.createElement('div');wrap.className='spaced';wrap.innerHTML='<button id="start-flashcard-sandbox" class="secondary">Safe test tomorrow\'s queue</button><p class="muted small">Sandbox only: reads your live cards, but never writes ratings, intervals, review history, edits, sentence flags or completion state.</p>';live.insertAdjacentElement('afterend',wrap);document.getElementById('start-flashcard-sandbox').addEventListener('click',startSandbox);}
 
-async function startSandbox(){const button=document.getElementById('start-flashcard-sandbox');if(button)button.disabled=true;try{const data=await loadSnapshot(),targetDate=dayKey(addDays(new Date(),1)),previousDate=dayKey(new Date()),cfg=config(),active=data.cards.filter(c=>!c.suspended),dueReview=active.filter(c=>c.type!=='new'&&c.due_date&&String(c.due_date).slice(0,10)<=targetDate).length,introducedTarget=active.filter(c=>c.first_seen&&String(c.first_seen).slice(0,10)===targetDate).length,loadCap=adjustedMaxNew(data.history,previousDate,dueReview,cfg),dueNew=remainingNewCards({configuredMax:cfg.maxNew,loadCap,introducedToday:introducedTarget,studyDayComplete:false}),cloned=active.map(c=>({...c})),queue=buildFlashcardQueue(cloned,{today:targetDate,newLimit:dueNew});if(!queue.length){alert(`No Flashcards are currently predicted for ${targetDate}.`);return;}if(!confirm(`SAFE FLASHCARD SANDBOX\n\nThis will simulate the ${queue.length}-card queue currently predicted for ${targetDate}.\n\nNothing in Supabase or your sentence-review queue will be changed. Ratings, edits and flags exist only in memory and disappear when you leave the sandbox.\n\nStart the test?`))return;const approvals=await loadFlashcardExampleApprovals(cloned,{base:data.supabaseUrl,key:data.key});sandbox={targetDate,queue,total:queue.length,completed:0,flipped:false,flags:new Set(),editReturnFlipped:false,approvals};renderSandboxCard();}catch(e){alert(`Sandbox could not start: ${e.message}`);}finally{if(button)button.disabled=false;}}
+async function startSandbox(){
+ const button=document.getElementById('start-flashcard-sandbox');
+ const overview=content.firstElementChild;
+ if(button)button.disabled=true;
+ try{
+  const data=await loadSnapshot();
+  if(content.firstElementChild!==overview)return;
+  const targetDate=dayKey(addDays(new Date(),1)),previousDate=dayKey(new Date()),cfg=config(),active=data.cards.filter(c=>!c.suspended),dueReview=active.filter(c=>c.type!=='new'&&c.due_date&&String(c.due_date).slice(0,10)<=targetDate).length,introducedTarget=active.filter(c=>c.first_seen&&String(c.first_seen).slice(0,10)===targetDate).length,loadCap=adjustedMaxNew(data.history,previousDate,dueReview,cfg),dueNew=remainingNewCards({configuredMax:cfg.maxNew,loadCap,introducedToday:introducedTarget,studyDayComplete:false}),cloned=active.map(c=>({...c})),queue=buildFlashcardQueue(cloned,{today:targetDate,newLimit:dueNew});
+  if(!queue.length){alert(`No Flashcards are currently predicted for ${targetDate}.`);return;}
+  if(!confirm(`SAFE FLASHCARD SANDBOX\n\nThis will simulate the ${queue.length}-card queue currently predicted for ${targetDate}.\n\nNothing in Supabase or your sentence-review queue will be changed. Ratings, edits and flags exist only in memory and disappear when you leave the sandbox.\n\nStart the test?`))return;
+  const approvals=await loadFlashcardExampleApprovals(cloned,{base:data.supabaseUrl,key:data.key});
+  if(content.firstElementChild!==overview)return;
+  sandbox={targetDate,queue,total:queue.length,completed:0,flipped:false,flags:new Set(),editReturnFlipped:false,approvals};
+  renderSandboxCard();
+ }catch(e){if(content.firstElementChild===overview)alert(`Sandbox could not start: ${e.message}`);}
+ finally{if(button)button.disabled=false;}
+}
 
 function current(){return sandbox?.queue?.[0]||null;}
 function speakDutch(){const c=current();if(!c)return;const u=new SpeechSynthesisUtterance(String(c.dutch||'').replace(/\s*\(.*?\)/g,'').trim());u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u);}

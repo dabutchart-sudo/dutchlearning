@@ -18,9 +18,12 @@ export async function indexExampleApprovals(cards,rows,{cryptoImpl=globalThis.cr
  for(const row of rows){
   const id=String(row?.card_id??''),card=byId.get(id);
   if(!card||index.has(id)||!['accepted','hold','rejected'].includes(row?.status))continue;
-  const snapshot=fields(card),matches=row.status==='accepted'&&
-   /^[0-9a-f]{64}$/.test(String(row.pair_sha256||''))&&
-   await examplePairFingerprint(card,cryptoImpl)===row.pair_sha256;
+  const snapshot=fields(card);
+  let matches=false;
+  if(row.status==='accepted'&&/^[0-9a-f]{64}$/.test(String(row.pair_sha256||''))){
+   try{matches=await examplePairFingerprint(card,cryptoImpl)===row.pair_sha256;}
+   catch{/* Withhold the optional example if its exact match cannot be verified. */}
+  }
   index.set(id,{status:row.status,matches,snapshot});
  }
  return index;
