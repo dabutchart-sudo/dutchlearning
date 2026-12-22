@@ -2,11 +2,11 @@
 
 Zin is a personal, mobile-first Dutch-learning PWA for one learner. Its long-term purpose is to make comfortable everyday Dutch conversation possible through a dependable daily routine, sentence-based learning, spaced review, listening, speaking, interaction, and honest evidence of progress.
 
-Zin V6.0.0 is the current production release. PRs #302/#303 were merged on 18 December 2026 after owner deployment approval and automated release validation; post-release installed-iPhone, native accessibility, offline-PWA and genuine two-device acceptance remain recorded in the release record.
+Zin V6.0.1 is the owner-approved DAB-257 release, building on V6.0.0. Settings uses four sections with developer controls and destructive reset actions behind disclosures. Daily practice offers one spoken Dutch response by default, with a typed replacement available in the question.
 
 ## Current production position
 
-Production is Zin V6.0.0 on GitHub Pages:
+Zin V6.0.1 is prepared for GitHub Pages:
 
 - Home is the course-journey entry and shows the learner's current position and next study action; Learn retains the finite daily course session.
 - The app shell provides Home, Learn, Cards, Tests and Progress as primary destinations, with separate Settings, visible sync status and version.
@@ -27,7 +27,7 @@ Production is Zin V6.0.0 on GitHub Pages:
 - A1.7–A1.21 have at least 90 distinct, practised proof sentences per topic, enough for three failed mastery attempts, a fresh pass and later retention.
 - The daily session includes one hidden-text listening beat.
 - A taught topic can offer an optional listening round: hear a hidden Dutch sentence and choose which written line it was. It does not use the daily 20 or change saved progress. If audio fails, the same item becomes a visible-text meaning choice.
-- Speaking can add one skippable spoken beat when enabled; skipping converts the same item to typing without adding work.
+- Ordinary daily practice offers one skippable spoken Dutch response by default; skipping converts the same item to typing without adding work. Written proofs and independent maintenance remain written.
 - A taught topic can offer optional speaking practice: say the Dutch for an English sentence. It does not use the daily 20 or change saved progress. If speech cannot be transcribed, the same item becomes typing, which is writing practice.
 - Some taught topics offer optional missing-word listening: hear a hidden Dutch sentence, then choose the word that fills the gap. It does not use the daily 20 or change saved progress. If audio fails, the item becomes a reading question.
 - Every taught topic offers optional short dictation: hear a short hidden Dutch sentence and type it. Typing is listening and writing practice, not speaking evidence. It does not use the daily 20 or change saved progress.

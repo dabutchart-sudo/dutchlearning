@@ -15,7 +15,7 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
-## DAB-257 draft — organised Settings and isolated developer controls — 22 December 2026
+## DAB-257 — V6.0.1 release preparation — 22 December 2026
 
 From the V6.0.0 production source `4dc46f6`, Settings now groups Learning (including the existing Flashcard review preferences), Account & sync, Data management and Advanced. The owner reviewed the device preview and requested removal of the guidance-only Appearance & accessibility section because it has no adjustable settings. The existing email sign-in, sign-out, Sync now and sync status remain reachable. Install/offline guidance, destructive Learning reset and developer controls use disclosures. The production standalone Flashcards fallback is linked from Data management. The question examples remain development-only and return to the separate Settings destination.
 
@@ -25,7 +25,9 @@ Owner-approved follow-up: remove the speech preference from Settings and offer o
 
 Initial Windows validation passed 50/50 focused tests and 744/744 full `npm.cmd test`. The dictation assertion uses the already verified LF/CRLF-compatible Windows migration fix. The follow-up added regressions for older disabled preferences, repeated misses, one skippable question and preserving written recovery; its 48/48 focused and 746/746 full tests passed. Isolated Chromium at 320, 390, 430 and 1280px revalidated the four groups, labelled controls, checked 44px minimum targets and no horizontal overflow. The synthetic recovery drill again preserved preferences, learner identity, attempts and unrelated storage across export/reset/import and damaged-main recovery. A browser simulation also verified receiving the default spoken item from an older disabled preference, aborting capture when skipped, preserving the pending item, counting one typed answer and not repeating the spoken question. External application connections were blocked and zero HTTP writes occurred.
 
-Physical iPhone/Safari and Mac accessibility checks, installed-PWA verification, release version/cache identity and explicit production release approval remain outstanding. Validate navigation, Larger Text/VoiceOver, the original preferences and backup controls without modifying genuine learner history; use only the synthetic environment for reset/import drills. This draft remains on the V6.0.0 baseline and is not deployed. Rollback is to retain the deployed V6.0.0 source, preserve both Flashcard routes and retain all learner/recovery storage.
+The owner approved the revised device preview and explicitly authorised production release on 22 December 2026. Release version is V6.0.1 with cache `dutch-v6.0.1-20261222-settings-speaking`. The live installed-PWA update and actual spoken response remain device checks; the owner also requested an isolated spoken-question preview after release. Use only synthetic state for reset/import verification. Rollback source is V6.0.0 main `4dc46f62c8abfbe21d4cd924b8e394bd108ebe51`, preserving existing learner/recovery storage, both Flashcard routes and current Supabase/provider services. Deployment evidence will be recorded after the authorised merge and Pages verification.
+
+Release-specific focused checks passed 78/78 and the full versioned suite passed 746/746. The isolated Chromium V6.0.1 service worker installed candidate assets, retired only the V6.0.0 cache for the same origin scope, preserved an unrelated cache and synthetic learner-storage marker, and served the updated Settings/app assets offline. No genuine learner history was used.
 
 ## V6.0.0 verified production release — 18 December 2026
 

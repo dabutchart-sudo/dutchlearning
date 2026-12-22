@@ -25,8 +25,8 @@ test('the top menu shows five study destinations and keeps evidence panes inside
  for(const label of ['Home','Learn','Cards','Tests','Progress'])assert.match(tabs,new RegExp(`<span>${label}</span>`));
  assert.match(index,/id="sync-status"/);
  assert.match(index,/id="sync-details"/);
- assert.match(index,/shell\.css\?v=6\.0\.0/);
- assert.match(index,/shell\.js\?v=6\.0\.0/);
+ assert.match(index,/shell\.css\?v=6\.0\.1/);
+ assert.match(index,/shell\.js\?v=6\.0\.1/);
  assert.doesNotMatch(tabs,/>Today</);
  assert.doesNotMatch(tabs,/id="report-tab"/);
  assert.doesNotMatch(tabs,/data-view="mistakes"/);
@@ -37,7 +37,7 @@ test('the top menu shows five study destinations and keeps evidence panes inside
  assert.match(index,/id="report-tab"/);
  assert.match(index,/data-view="mistakes"/);
  assert.match(index,/id="words-tab"/);
- assert.match(index,/progress-nav\.js\?v=6\.0\.0/);
+ assert.match(index,/progress-nav\.js\?v=6\.0\.1/);
  assert.match(app,/mistakes-view/);
  assert.doesNotMatch(progressNav,/id:'report'/);
  assert.match(progressNav,/id:'evidence'/);
@@ -51,5 +51,5 @@ test('flashcard Listen speaks the Dutch word without the part-of-word label',()=
 test('mobile header keeps version, daily completion and sync status on one row',()=>{assert.match(shell,/\.topbar\{display:grid!important;grid-template-columns:minmax\(0,1fr\) auto auto/);assert.match(shell,/\.daily-chrome\{grid-column:2;grid-row:1/);assert.match(shell,/\.sync-status\{grid-column:3;grid-row:1/);assert.match(shell,/body\.session-active \.brand p\{display:block!important\}/);assert.match(index,/id="sync-status"/);});
 test('active sessions combine Zin, progress, pause and sync while retaining bottom navigation',()=>{const sessionStyles=readFileSync(new URL('../src/ui/v51.css',import.meta.url),'utf8');assert.match(shell,/body\.session-active \.topbar\{display:contents!important\}/);assert.match(shell,/body\.session-active \.topbar>\.brand\{display:none!important\}/);assert.match(shell,/body\.session-active \.topbar>#sync-status\{display:none!important\}/);assert.match(sessionStyles,/\.session-head\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);assert.match(sessionStyles,/\.session-controls \.sync-status,\.session-controls \.session-pause\{width:44px;height:44px/);assert.match(app,/className='session-controls'/);assert.match(app,/className='sync-status session-sync'/);assert.match(app,/proxy\.addEventListener\('click',\(\)=>syncTrigger\.click\(\)\)/);assert.match(app,/if\(sessionSync\)sessionSync\.disabled=false/);});
 test('Flashcard start opens the protected daily queue without a confirmation',()=>{const start=flashcards.split('function startSession(extra=false){')[1]?.split('function current(){')[0];assert.ok(start);assert.match(start,/if\(!extra&&c\.complete\|\|\(!c\.dueReview&&!c\.dueNew\)\)return/);assert.match(start,/newLimit:extra\?0:c\.dueNew/);assert.match(start,/renderCard\(\)/);assert.doesNotMatch(start,/confirm\(/);assert.doesNotMatch(index,/flashcard-start-warning\.js/);});
-test('mobile polish remains shipped in the current build',()=>{assert.match(index,/V6\.0\.0/);assert.match(index,/mobile-polish\.css\?v=6\.0\.0/);assert.match(index,/mobile-flashcard-refinements\.js\?v=6\.0\.0/);});
+test('mobile polish remains shipped in the current build',()=>{assert.match(index,/V6\.0\.1/);assert.match(index,/mobile-polish\.css\?v=6\.0\.1/);assert.match(index,/mobile-flashcard-refinements\.js\?v=6\.0\.1/);});
 test('Listen starts in the same tap so iPhone can play audio',()=>{assert.doesNotMatch(app,/Promise\.resolve\(\)\.then\(fn\)/);assert.match(app,/const result=fn\(\)/);assert.match(app,/listen-example.*speak\(/);assert.match(app,/is-development/);});
