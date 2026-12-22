@@ -53,9 +53,9 @@ The normal batch ends when its answer allowance is used or its queue is finished
 
 ### Listening and speaking beats
 
-The normal session may contain a short, finite listening beat and speaking beat drawn from the current topic. They count within the daily 20; they are not extra work.
+The normal session may contain a short, finite listening beat. Owner direction, 22 December 2026: ordinary daily practice also offers one spoken Dutch response by default, normally after the first six scored questions and drawn from a familiar, suitable sentence in the current practice topic. This is within the daily 20. A legacy Settings preference does not turn off this offer. Written proofs and independent maintenance reviews retain priority and their written format.
 
-Speaking remains optional when talking is inconvenient. Skipping converts the same item to its typed equivalent without dropping it, adding another question, or awarding speaking evidence. Mastery and retention proofs remain finite written checks until an explicit later design decision changes that rule.
+Speaking remains optional when talking is inconvenient or the device cannot capture speech. Skipping converts the same item to its typed equivalent without dropping it, adding another question, or awarding speaking evidence. The oral offer is not repeated that study day after skipping or answering it. Mastery and retention proofs remain finite written checks until an explicit later design decision changes that rule.
 
 ## Capability model
 

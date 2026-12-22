@@ -16,21 +16,22 @@ const setStatus=(text,kind='checking')=>{
 };
 
 function injectSyncPanel(){
- const settings=document.querySelector('.settings-row')?.parentElement;if(!settings||document.querySelector('#v51-sync'))return;
- const panel=document.createElement('section');panel.id='v51-sync';panel.className='settings-row sync-panel';panel.innerHTML='<div class="eyebrow">Cross-device sync</div><h3>Supabase</h3><div id="v51-sync-body"><p class="muted small">Checking sign-in…</p></div>';
- settings.appendChild(panel);renderSyncPanel();
+ const settings=document.querySelector('#settings-account-panel');if(!settings||settings.querySelector('#v51-sync'))return;
+ const panel=document.createElement('section');panel.id='v51-sync';panel.className='sync-panel';panel.innerHTML='<div id="v51-sync-body"><p class="muted small">Checking sign-in…</p></div>';
+ settings.replaceChildren(panel);renderSyncPanel();
 }
 
 async function renderSyncPanel(){
  const body=document.querySelector('#v51-sync-body');if(!body)return;
  const {data:{user},error}=await supabase.auth.getUser();
+ if(document.querySelector('#v51-sync-body')!==body)return;
  if(error&&!isAuthSessionMissingError(error)){console.warn('Supabase auth:',error);body.innerHTML='<p class="muted small">Sign-in could not be checked. Your Learning answers remain on this device; try again when connected.</p>';return;}
  if(user){
-   body.innerHTML=`<p class="small sync-good">✓ Signed in as <strong>${escapeHtml(user.email||'your account')}</strong></p><p class="muted small">Progress is saved locally immediately and synced after answers, when the app opens, and when it comes back online.</p><div class="assist-row"><button class="secondary" id="sync-now">Sync now</button><button class="secondary" id="sync-out">Sign out</button></div><p id="sync-message" class="muted small"></p>`;
+   body.innerHTML=`<p class="small sync-good">✓ Signed in as <strong>${escapeHtml(user.email||'your account')}</strong></p><p class="muted small">Progress is saved locally immediately and synced after answers, when the app opens, and when it comes back online.</p><div class="assist-row"><button class="secondary" id="sync-now">Sync now</button><button class="secondary" id="sync-out">Sign out</button></div><p id="sync-message" class="muted small" role="status"></p>`;
    document.querySelector('#sync-now').onclick=()=>syncNow(true);
    document.querySelector('#sync-out').onclick=async()=>{await supabase.auth.signOut();location.reload()};
  }else{
-   body.innerHTML='<p class="muted small">Sync is currently off. Your progress is safe on this device, but it will not appear on another device until you sign in.</p><input id="sync-email" class="input" type="email" autocomplete="email" placeholder="Email address"><div class="spaced"><button class="primary" id="sync-signin">Email me a sign-in link</button></div><p id="sync-message" class="muted small"></p>';
+   body.innerHTML='<p class="muted small">Sync is currently off. Your progress is safe on this device, but it will not appear on another device until you sign in.</p><label for="sync-email">Email address</label><input id="sync-email" class="input" type="email" autocomplete="email"><div class="spaced"><button class="primary" id="sync-signin">Email me a sign-in link</button></div><p id="sync-message" class="muted small" role="status"></p>';
    document.querySelector('#sync-signin').onclick=async()=>{const email=document.querySelector('#sync-email').value.trim();if(!email)return;const msg=document.querySelector('#sync-message');msg.textContent='Sending sign-in link…';const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});msg.textContent=error?error.message:'Check your email for the sign-in link.'};
  }
 }

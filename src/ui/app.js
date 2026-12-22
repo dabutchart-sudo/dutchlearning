@@ -26,6 +26,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let content,state,repo,view='home',dev=false,selectedConcept=null,lastFeedback=null,skipProofGate=false;
 let listeningSession=null,listeningRun=0,discriminationSession=null,discriminationRun=0,missingWordSession=null,missingWordRun=0,dictationSession=null,dictationRun=0,exchangeSession=null,exchangeRun=0;
 let speakingSession=null,speakingRun=0,speakingCapture=null;
+let dailyRecognition=null;
 let dialogueSession=null;
 const syncTrigger=document.getElementById('sync-status');
 function abandonSpeakingCapture(){
@@ -36,6 +37,12 @@ function abandonSpeakingCapture(){
  clearTimeout(capture.stopTimer);
  try{capture.stream?.getTracks?.().forEach(track=>track.stop());}catch{}
  try{if(capture.recorder?.state==='recording')capture.recorder.stop();}catch{}
+}
+function abandonDailyRecognition(){
+ const recognition=dailyRecognition;
+ dailyRecognition=null;
+ const record=document.getElementById('record');if(recognition&&record)record.disabled=false;
+ try{recognition?.abort();}catch{}
 }
 let disposePeek=()=>{};
 let coursePane='path',courseDays=30,courseCohort='all',courseConcept=null,courseCohortTouched=false;
@@ -118,13 +125,13 @@ function refreshChrome({extra=false}={}){
 }
 function goHome(){selectedConcept=null;view='curriculum';render();}
 function render(){
- disposePeek();sessionChrome(false);
+ abandonDailyRecognition();disposePeek();sessionChrome(false);
  notify('');markTopTab();
  if(view==='home')renderHome();else if(view==='tests')renderTests();else if(view==='curriculum'||view==='evidence')renderCourse();else if(view==='mistakes')renderMistakes();else if(view==='settings')renderSettings();
  refreshChrome();
  if(dev)el.insertAdjacentHTML('afterbegin',`<div class="debug-banner">Developer sandbox · ${dayKey(now())} · Real learning progress is separate.</div>`);
 }
-async function show(v){abandonSpeakingCapture();speakingSession=null;view=v;selectedConcept=null;lastFeedback=null;skipProofGate=false;if(v==='curriculum')coursePane='path';if(v==='evidence')coursePane='evidence';await transaction(s=>ensureDay(s,now()));render();el.scrollTop=0;}
+async function show(v){abandonDailyRecognition();abandonSpeakingCapture();speakingSession=null;view=v;selectedConcept=null;lastFeedback=null;skipProofGate=false;if(v==='curriculum')coursePane='path';if(v==='evidence')coursePane='evidence';await transaction(s=>ensureDay(s,now()));render();el.scrollTop=0;}
 function proofAction(id,offer=dailyProofOffer(state,content,now())){const p=state.progress[id],ph=phase(p,dayKey(now()));
  if(ph==='proof-ready'||ph==='retention-ready'){
  const type=ph==='proof-ready'?'mastery':'retention',reason=offer&&offer.id===id?offer.reason:null,hideButton=offer?.canStartToday&&offer.id===id;
@@ -609,7 +616,7 @@ function renderSpeakingTurn(question,{retried=false}={}){
 }
 async function openExtraQuestion(){
  lastFeedback=null;
- const q=await transaction(s=>prepareExtraQuestion(s,content,now(),canListenNow(),!!s.settings.speaking));
+ const q=await transaction(s=>prepareExtraQuestion(s,content,now(),canListenNow(),false));
  if(!q){goHome();return;}
  renderQuestion(q);
 }
@@ -619,7 +626,7 @@ async function openQuestion(){
   const offer=dailyProofOffer(state,content,now());
   if(offer?.canStartToday){renderProofGate(offer);return;}
  }
- const q=await transaction(s=>prepareQuestion(s,content,now(),canListenNow(),!!s.settings.speaking));
+ const q=await transaction(s=>prepareQuestion(s,content,now(),canListenNow(),true));
  if(!q){goHome();return;}if(q.teachingConcept){renderLesson(q.teachingConcept,true);return;}
  const item=content.byId[q.sourceId];const unknown=item.vocabulary.filter(w=>!state.words[w.id]?.taughtAt||(state.words[w.id].weakness>=3&&state.words[w.id].taughtAt<dayKey(now())));
  if(['practice','maintenance'].includes(q.phase)&&unknown.length){
@@ -630,7 +637,7 @@ async function openQuestion(){
  renderQuestion(q);
 }
 function renderQuestion(q){
- disposePeek();sessionChrome(true);
+ abandonDailyRecognition();disposePeek();sessionChrome(true);
  refreshChrome({extra:q.phase==='extra'});
  const item=content.byId[q.sourceId];let selection=[],raw='',locked=false;
  const titles={choice:'Choose the English meaning',wordbank:'Build the Dutch sentence',typed:'Write the Dutch sentence',gap:'Fill the missing form',form:'Choose the correct form','correct-sentence':'Choose the matching Dutch sentence',correction:'Type the missing letters',listening:'Listen and choose the meaning',speaking:'Say the Dutch sentence'};
@@ -645,17 +652,22 @@ function renderQuestion(q){
  const area=document.getElementById('answer-area');
  if(q.options){area.innerHTML=`<div class="answers">${q.options.map((o,i)=>`<button class="choice" data-choice="${i}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>`;area.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{raw=q.options[Number(b.dataset.choice)];area.querySelectorAll('button').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))})});}
  else if(q.kind==='speaking'){
-  area.innerHTML=`<div class="record-row">${button('record','Record answer',false)}</div><button id="skip-speaking" class="text-link" type="button">Skip speaking — type instead</button><p id="spoken-transcript" class="transcript" lang="nl">Nothing recorded yet.</p>`;
   const Rec=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
+  area.innerHTML=`<div class="record-row">${button('record','Record answer',false,!Rec)}</div><button id="skip-speaking" class="text-link" type="button">Skip speaking — type instead</button>${Rec?'':'<p class="muted small">Speech recognition is unavailable on this device.</p>'}<p id="spoken-transcript" class="transcript" lang="nl" aria-live="polite">Nothing recorded yet.</p>`;
   on('record',()=>{
    notify('');
    if(!Rec){notify('This device cannot record speech here. Skip and type instead.');return;}
+   if(dailyRecognition)return;
    const recognition=new Rec();recognition.lang='nl-NL';recognition.interimResults=false;
-   recognition.onresult=e=>{raw=e.results[0][0].transcript;const t=document.getElementById('spoken-transcript');if(t)t.textContent=raw;};
-   recognition.onerror=()=>notify('Speech could not be captured. Skip and type instead.');
-   recognition.start();
+   const record=area.querySelector('#record'),transcript=area.querySelector('#spoken-transcript');
+   const active=()=>dailyRecognition===recognition&&area.isConnected&&state.pending?.id===q.id;
+   dailyRecognition=recognition;raw='';record.disabled=true;transcript.textContent='Listening…';
+   recognition.onresult=e=>{if(active()){raw=e.results[0][0].transcript;transcript.textContent=raw;}};
+   recognition.onend=()=>{if(!active())return;dailyRecognition=null;record.disabled=false;if(!raw)transcript.textContent='Nothing recorded yet.';};
+   recognition.onerror=()=>{if(!active())return;dailyRecognition=null;raw='';record.disabled=false;transcript.textContent='Nothing recorded yet.';notify('Speech could not be captured. Skip and type instead.');};
+   try{recognition.start();}catch{abandonDailyRecognition();record.disabled=false;transcript.textContent='Nothing recorded yet.';notify('Speech could not be started. Skip and type instead.');}
   });
-  on('skip-speaking',async()=>{const next=await transaction(s=>skipSpeaking(s));renderQuestion(next);});
+  on('skip-speaking',async()=>{if(locked)return;abandonDailyRecognition();const next=await transaction(s=>{if(s.pending?.id!==q.id)throw Error('This question has already changed.');return skipSpeaking(s);});notify('');renderQuestion(next);});
  }
  else if(q.kind==='wordbank'){
   area.innerHTML='<div id="built" class="built" aria-label="Your sentence"></div><div id="bank" class="wordbank" aria-label="Available words"></div><p class="muted small">Tap a chosen word to put it back. Extra words are deliberate.</p>';
@@ -670,7 +682,7 @@ function renderQuestion(q){
    onError:e=>notify(e.message)
   });
  }
- async function check(){if(locked)return;if(!raw.trim()){notify('Enter or choose an answer first.');return;}locked=true;disposePeek();const previousMessage=message.innerHTML;
+ async function check(){if(locked)return;if(!raw.trim()){notify('Enter or choose an answer first.');return;}locked=true;abandonDailyRecognition();disposePeek();const previousMessage=message.innerHTML;
   try{const rec=await transaction(s=>submit(s,content,q.id,raw,now()));if(message.innerHTML===previousMessage)notify('');lastFeedback=rec;refreshChrome({extra:q.phase==='extra'});const feedback=correctiveFeedback(q,item,raw,rec);
    if(rec.grammar===false&&['practice','maintenance'].includes(q.phase))feedback.patternTip=patternTipFor(q.concept,item.nl,content.conceptById[q.concept]);
    el.querySelectorAll('input,button').forEach(b=>b.disabled=true);setAnsweredState(raw,{lang:q.direction==='en-nl'?'nl':''});document.getElementById('feedback').innerHTML=answerFeedback(rec,feedback);
@@ -722,11 +734,52 @@ function renderMistakes(){
  el.innerHTML=`<section class="stack mistakes-view"><article class="card evidence-card"><h2>Mistakes & weak areas</h2><p class="muted">Useful evidence, not penalties. Successful recall gradually reduces repetition priority.</p>${bad.length?`<div class="error-grid">${Object.entries(counts).map(([k,n])=>`<div class="error-chip"><span class="eyebrow">${esc(labels[k]||k)}</span><span class="n">${n}</span><span class="small muted">recorded so far</span></div>`).join('')}</div>`:'<div class="empty">No mistakes recorded yet. Start today’s practice to build your learning evidence.</div>'}</article>${weak.length?`<article class="card evidence-card"><h3>Current word priorities</h3><p>${weak.map(([id])=>esc(vocab.get(id)?.nl||id)).join(' · ')}</p></article>`:''}<div class="recent-mistakes">${bad.slice(-25).reverse().map(a=>`<article class="card evidence-card"><div class="eyebrow">${esc(a.concept)} · ${esc(labels[a.errorType]||(a.capitalization===false?'Capitalisation':'Review'))}</div><h3>${esc(a.prompt)}</h3><p class="small">Your answer: ${esc(a.answer)}<br>Model: <strong>${esc(a.correctSentence||content.byId[a.sourceId]?.nl||a.expected)}</strong><br>${esc(a.englishMeaning||content.byId[a.sourceId]?.en||'')}</p>${a.tip?`<p class="tipbox">${esc(a.tip)}</p>`:''}</article>`).join('')}</div></section>`;
 }
 function renderSettings(){
- el.innerHTML=`<section class="stack"><article class="card evidence-card"><h2>Your app</h2><div class="settings-row row"><label for="listening">Include one listening question in today’s 20</label><input id="listening" type="checkbox" ${state.settings.listening?'checked':''}></div><div class="settings-row row"><label for="speaking">Include one spoken Dutch question when I can talk</label><input id="speaking" type="checkbox" ${state.settings.speaking?'checked':''}></div><p class="muted small">${canUseServerListen()||dutchVoice()?'Listening uses the same Dutch audio as Flashcards.':'Listening audio is not available on this copy yet. Other exercise types remain available.'} Spoken questions can always be skipped and typed. Mastery and retention tests stay written.</p><h3>Where to study</h3><p>Use the GitHub Pages app for genuine Learning and Flashcards. A local or 192.168 address is a development copy with separate browser storage — do not treat it as production.</p><h3>Install & use offline</h3><p>On iPhone or iPad, open the hosted app in Safari, tap Share, then Add to Home Screen. On supported Mac Safari versions, use Add to Dock. Open online once and wait for “Ready offline” below.</p><h3>Progress and backups</h3><p class="muted">Learning saves on this device immediately and syncs across devices when signed in. Flashcards use the live collection. Check the status at the top before changing devices, and export a backup before clearing browser data.</p>${button('export','Export progress',false)} <label class="text-link" for="import">Import V5 backup</label><input id="import" type="file" accept="application/json,.json" class="input spaced"><p class="small muted">Import replaces this app’s current progress. Keep your export first.</p>${state.migration?`<p class="notice">${esc(state.migration.from)} progress imported on this browser origin.</p>`:''}</article><article class="card evidence-card"><details ${dev?'open':''}><summary>Developer & test controls</summary><p class="muted">Use a separate sandbox to jump through states without changing real learning history.</p>${button('toggle-dev',dev?'Return to real learning':'Open developer sandbox',false)}${dev?`<div class="stack spaced"><label>Concept <select id="dev-concept">${content.concepts.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.title)}</option>`).join('')}</select></label><label>State <select id="dev-state"><option value="learning">Learning</option><option value="construct">Construct</option><option value="produce">Produce / Repeat</option><option value="proof-ready">Proof Ready</option><option value="retention-wait">Retention pending</option><option value="retention-ready">Retention Ready</option><option value="mastered">Mastered</option><option value="reinforcement">Reinforcement</option></select></label>${button('jump','Apply sandbox state',false)}${button('preview-mastery-failure','Preview failed mastery result',false)}${button('next-day','Advance sandbox by one day',false)}${button('reset-sandbox','Fresh sandbox',false)}</div>`:''}</details></article></section>`;
+ el.innerHTML=`<section id="settings-page" class="stack zin-settings" aria-labelledby="settings-title">
+  <header class="zin-page-head"><h2 id="settings-title">Settings</h2></header>
+  <article class="card evidence-card" aria-labelledby="settings-learning-title">
+   <h3 id="settings-learning-title">Learning</h3>
+   <label class="settings-row" for="listening"><span>Include one listening question in today’s 20</span><input id="listening" type="checkbox" ${state.settings.listening?'checked':''}></label>
+   <p class="muted small">${canUseServerListen()||dutchVoice()?'Listening uses the same Dutch audio as Flashcards.':'Listening audio is not available on this copy yet. Other exercise types remain available.'} Daily practice includes a spoken Dutch response. Choose “Skip speaking — type instead” during the question if you cannot talk. Mastery and retention tests stay written.</p>
+   <div id="settings-flashcards"></div>
+  </article>
+  <article class="card evidence-card" aria-labelledby="settings-account-title">
+   <h3 id="settings-account-title">Account & sync</h3>
+   <div id="settings-account-panel"><p class="muted small">Account controls load when sync is available. Learning is saved on this device.</p></div>
+   ${button('settings-sync-details','View sync status',false)}
+   <details class="settings-disclosure"><summary>Install & use offline</summary><p>On iPhone or iPad, open the hosted app in Safari, tap Share, then Add to Home Screen. On supported Mac Safari versions, use Add to Dock. Open online once and wait for “Ready offline”.</p></details>
+  </article>
+  <article class="card evidence-card" aria-labelledby="settings-data-title">
+   <h3 id="settings-data-title">Data management</h3>
+   <p class="muted">${dev?'The developer sandbox has separate local progress and backups.':'Learning saves on this device immediately and syncs when signed in. Zin keeps a local recovery copy.'} Export a backup before clearing browser data or changing devices.</p>
+   ${button('export',dev?'Export sandbox progress':'Export progress',false)}
+   <div class="settings-import"><label for="import">${dev?'Import sandbox V5 backup':'Import V5 backup'}</label><input id="import" type="file" accept="application/json,.json" class="input"><p class="small muted">Import replaces ${dev?'the sandbox’s':'this app’s'} current progress. Keep your export first.</p></div>
+   ${state.migration?`<p class="notice">${esc(state.migration.from)} progress imported on this browser origin.</p>`:''}
+   <div class="settings-recovery"><p class="muted small">Flashcards use the live collection. The standalone app remains available if Zin Cards cannot be used.</p><a class="settings-fallback" href="https://dabutchart-sudo.github.io/flashcards/" target="_blank" rel="noopener">Open standalone Flashcards</a></div>
+   ${dev?'':'<div id="settings-reset"></div>'}
+  </article>
+  <article class="card evidence-card" aria-labelledby="settings-advanced-title">
+   <h3 id="settings-advanced-title">Advanced</h3>
+   <details id="settings-developer" ${dev?'open':''}><summary>Developer & test controls</summary>
+    <p class="muted">Use a separate sandbox to jump through states without changing real learning history. Local and 192.168 copies are for development; use the GitHub Pages app for genuine study.</p>
+    ${button('toggle-dev',dev?'Return to real learning':'Open developer sandbox',false)}
+    ${dev?`<div class="stack spaced"><label>Concept <select id="dev-concept">${content.concepts.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.title)}</option>`).join('')}</select></label><label>State <select id="dev-state"><option value="learning">Learning</option><option value="construct">Construct</option><option value="produce">Produce / Repeat</option><option value="proof-ready">Proof Ready</option><option value="retention-wait">Retention pending</option><option value="retention-ready">Retention Ready</option><option value="mastered">Mastered</option><option value="reinforcement">Reinforcement</option></select></label>${button('jump','Apply sandbox state',false)}${button('preview-mastery-failure','Preview failed mastery result',false)}${button('next-day','Advance sandbox by one day',false)}${button('reset-sandbox','Fresh sandbox',false)}</div>`:''}
+   </details>
+  </article>
+ </section>`;
  document.getElementById('listening').onchange=async e=>{try{await transaction(s=>s.settings.listening=e.target.checked)}catch(err){notify(err.message)}};
- document.getElementById('speaking').onchange=async e=>{try{await transaction(s=>s.settings.speaking=e.target.checked)}catch(err){notify(err.message)}};
+ on('settings-sync-details',()=>document.getElementById('sync-status')?.click());
  on('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([repo.export(state)],{type:'application/json'}));a.download=`dutch-trainer-v5${dev?'-sandbox':''}-${dayKey(now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
- document.getElementById('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(!confirm('Replace current V5 progress with this backup?'))return;const text=await f.text();state=repo.import(text);render();}catch(err){notify(err.message)}};
+ document.getElementById('import').onchange=async e=>{
+  try{
+   const file=e.target.files[0];if(!file)return;
+   e.target.value='';
+   const destination=repo;
+   if(!confirm(dev?'Replace the developer sandbox’s V5 progress with this backup?':'Replace current V5 progress with this backup?'))return;
+   const text=await file.text();
+   if(repo!==destination){notify('The learning environment changed. Choose the backup again in the intended Settings view.');return;}
+   state=destination.import(text);render();
+  }catch(err){notify(err.message)}
+ };
  on('toggle-dev',()=>{dev=!dev;repo=createRepository(localStorage,content,{key:dev?STORAGE_KEY+'-sandbox':STORAGE_KEY});state=repo.load();repo.save(state);render()});
  on('next-day',async()=>{await transaction(s=>{s.settings.debugDate=addDays(dayKey(now()),1);ensureDay(s,new Date(s.settings.debugDate+'T12:00:00'))});render()});
  on('reset-sandbox',()=>{state=freshState(content);repo.save(state);render()});
@@ -754,6 +807,9 @@ function renderSettings(){
 async function init(){
  const manifestURL=new URL('../content/packs.json',import.meta.url);const response=await fetch(manifestURL);if(!response.ok)throw Error('The course could not load. Reconnect and refresh once.');const manifest=await response.json();const packs=await Promise.all(manifest.packs.map(async path=>{const r=await fetch(new URL(path,manifestURL));if(!r.ok)throw Error('A course pack could not load. Reconnect and refresh.');return r.json()}));content=registerPacks(packs);repo=createRepository(localStorage,content);state=repo.load();repo.save(state);await transaction(s=>ensureDay(s));render();
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view).catch(e=>notify(e.message)));
+ document.getElementById('flashcards-preview-tab')?.addEventListener('click',abandonDailyRecognition);
+ document.getElementById('report-tab')?.addEventListener('click',abandonDailyRecognition);
+ window.addEventListener('pagehide',abandonDailyRecognition);
  window.addEventListener('storage',e=>{if(e.key===(dev?STORAGE_KEY+'-sandbox':STORAGE_KEY)){state=repo.load();view='curriculum';render();notify('Progress updated in another tab. Continue from the saved question.')}});
  if(document.body.classList.contains('is-development')){
   if('serviceWorker'in navigator){try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()));}catch{}}

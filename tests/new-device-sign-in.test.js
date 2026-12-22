@@ -69,3 +69,14 @@ test('a successful user check still shows Sync now, while a later sign-out retur
  assert.doesNotMatch(f.body.innerHTML,/Signed in as/);
  assert.equal(f.calls.remote,0);assert.equal(f.calls.localWrites,0);
 });
+
+test('an account lookup finishing after leaving Settings cannot bind a detached panel',async()=>{
+ const f=fixture({data:{user:null},error:missing});
+ let finish;
+ f.context.supabase.auth.getUser=()=>new Promise(resolve=>{finish=resolve;});
+ const pending=f.context.renderSyncPanel();
+ f.context.document.querySelector=()=>null;
+ finish({data:{user:null},error:missing});await pending;
+ assert.equal(f.body.innerHTML,'');assert.equal(typeof f.signin.onclick,'undefined');
+ assert.equal(f.calls.remote,0);assert.equal(f.calls.localWrites,0);
+});
