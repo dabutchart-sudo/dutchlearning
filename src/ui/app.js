@@ -722,11 +722,58 @@ function renderMistakes(){
  el.innerHTML=`<section class="stack mistakes-view"><article class="card evidence-card"><h2>Mistakes & weak areas</h2><p class="muted">Useful evidence, not penalties. Successful recall gradually reduces repetition priority.</p>${bad.length?`<div class="error-grid">${Object.entries(counts).map(([k,n])=>`<div class="error-chip"><span class="eyebrow">${esc(labels[k]||k)}</span><span class="n">${n}</span><span class="small muted">recorded so far</span></div>`).join('')}</div>`:'<div class="empty">No mistakes recorded yet. Start today’s practice to build your learning evidence.</div>'}</article>${weak.length?`<article class="card evidence-card"><h3>Current word priorities</h3><p>${weak.map(([id])=>esc(vocab.get(id)?.nl||id)).join(' · ')}</p></article>`:''}<div class="recent-mistakes">${bad.slice(-25).reverse().map(a=>`<article class="card evidence-card"><div class="eyebrow">${esc(a.concept)} · ${esc(labels[a.errorType]||(a.capitalization===false?'Capitalisation':'Review'))}</div><h3>${esc(a.prompt)}</h3><p class="small">Your answer: ${esc(a.answer)}<br>Model: <strong>${esc(a.correctSentence||content.byId[a.sourceId]?.nl||a.expected)}</strong><br>${esc(a.englishMeaning||content.byId[a.sourceId]?.en||'')}</p>${a.tip?`<p class="tipbox">${esc(a.tip)}</p>`:''}</article>`).join('')}</div></section>`;
 }
 function renderSettings(){
- el.innerHTML=`<section class="stack"><article class="card evidence-card"><h2>Your app</h2><div class="settings-row row"><label for="listening">Include one listening question in today’s 20</label><input id="listening" type="checkbox" ${state.settings.listening?'checked':''}></div><div class="settings-row row"><label for="speaking">Include one spoken Dutch question when I can talk</label><input id="speaking" type="checkbox" ${state.settings.speaking?'checked':''}></div><p class="muted small">${canUseServerListen()||dutchVoice()?'Listening uses the same Dutch audio as Flashcards.':'Listening audio is not available on this copy yet. Other exercise types remain available.'} Spoken questions can always be skipped and typed. Mastery and retention tests stay written.</p><h3>Where to study</h3><p>Use the GitHub Pages app for genuine Learning and Flashcards. A local or 192.168 address is a development copy with separate browser storage — do not treat it as production.</p><h3>Install & use offline</h3><p>On iPhone or iPad, open the hosted app in Safari, tap Share, then Add to Home Screen. On supported Mac Safari versions, use Add to Dock. Open online once and wait for “Ready offline” below.</p><h3>Progress and backups</h3><p class="muted">Learning saves on this device immediately and syncs across devices when signed in. Flashcards use the live collection. Check the status at the top before changing devices, and export a backup before clearing browser data.</p>${button('export','Export progress',false)} <label class="text-link" for="import">Import V5 backup</label><input id="import" type="file" accept="application/json,.json" class="input spaced"><p class="small muted">Import replaces this app’s current progress. Keep your export first.</p>${state.migration?`<p class="notice">${esc(state.migration.from)} progress imported on this browser origin.</p>`:''}</article><article class="card evidence-card"><details ${dev?'open':''}><summary>Developer & test controls</summary><p class="muted">Use a separate sandbox to jump through states without changing real learning history.</p>${button('toggle-dev',dev?'Return to real learning':'Open developer sandbox',false)}${dev?`<div class="stack spaced"><label>Concept <select id="dev-concept">${content.concepts.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.title)}</option>`).join('')}</select></label><label>State <select id="dev-state"><option value="learning">Learning</option><option value="construct">Construct</option><option value="produce">Produce / Repeat</option><option value="proof-ready">Proof Ready</option><option value="retention-wait">Retention pending</option><option value="retention-ready">Retention Ready</option><option value="mastered">Mastered</option><option value="reinforcement">Reinforcement</option></select></label>${button('jump','Apply sandbox state',false)}${button('preview-mastery-failure','Preview failed mastery result',false)}${button('next-day','Advance sandbox by one day',false)}${button('reset-sandbox','Fresh sandbox',false)}</div>`:''}</details></article></section>`;
+ el.innerHTML=`<section id="settings-page" class="stack zin-settings" aria-labelledby="settings-title">
+  <header class="zin-page-head"><h2 id="settings-title">Settings</h2></header>
+  <article class="card evidence-card" aria-labelledby="settings-learning-title">
+   <h3 id="settings-learning-title">Learning</h3>
+   <label class="settings-row" for="listening"><span>Include one listening question in today’s 20</span><input id="listening" type="checkbox" ${state.settings.listening?'checked':''}></label>
+   <label class="settings-row" for="speaking"><span>Include one spoken Dutch question when I can talk</span><input id="speaking" type="checkbox" ${state.settings.speaking?'checked':''}></label>
+   <p class="muted small">${canUseServerListen()||dutchVoice()?'Listening uses the same Dutch audio as Flashcards.':'Listening audio is not available on this copy yet. Other exercise types remain available.'} Spoken questions can always be skipped and typed. Mastery and retention tests stay written.</p>
+   <div id="settings-flashcards"></div>
+  </article>
+  <article class="card evidence-card" aria-labelledby="settings-accessibility-title">
+   <h3 id="settings-accessibility-title">Appearance & accessibility</h3>
+   <p class="muted">Use your device’s text-size and Reduce Motion settings or your browser’s zoom controls to make Zin easier to read and use.</p>
+  </article>
+  <article class="card evidence-card" aria-labelledby="settings-account-title">
+   <h3 id="settings-account-title">Account & sync</h3>
+   <div id="settings-account-panel"><p class="muted small">Account controls load when sync is available. Learning is saved on this device.</p></div>
+   ${button('settings-sync-details','View sync status',false)}
+   <details class="settings-disclosure"><summary>Install & use offline</summary><p>On iPhone or iPad, open the hosted app in Safari, tap Share, then Add to Home Screen. On supported Mac Safari versions, use Add to Dock. Open online once and wait for “Ready offline”.</p></details>
+  </article>
+  <article class="card evidence-card" aria-labelledby="settings-data-title">
+   <h3 id="settings-data-title">Data management</h3>
+   <p class="muted">${dev?'The developer sandbox has separate local progress and backups.':'Learning saves on this device immediately and syncs when signed in. Zin keeps a local recovery copy.'} Export a backup before clearing browser data or changing devices.</p>
+   ${button('export',dev?'Export sandbox progress':'Export progress',false)}
+   <div class="settings-import"><label for="import">${dev?'Import sandbox V5 backup':'Import V5 backup'}</label><input id="import" type="file" accept="application/json,.json" class="input"><p class="small muted">Import replaces ${dev?'the sandbox’s':'this app’s'} current progress. Keep your export first.</p></div>
+   ${state.migration?`<p class="notice">${esc(state.migration.from)} progress imported on this browser origin.</p>`:''}
+   <div class="settings-recovery"><p class="muted small">Flashcards use the live collection. The standalone app remains available if Zin Cards cannot be used.</p><a class="settings-fallback" href="https://dabutchart-sudo.github.io/flashcards/" target="_blank" rel="noopener">Open standalone Flashcards</a></div>
+   ${dev?'':'<div id="settings-reset"></div>'}
+  </article>
+  <article class="card evidence-card" aria-labelledby="settings-advanced-title">
+   <h3 id="settings-advanced-title">Advanced</h3>
+   <details id="settings-developer" ${dev?'open':''}><summary>Developer & test controls</summary>
+    <p class="muted">Use a separate sandbox to jump through states without changing real learning history. Local and 192.168 copies are for development; use the GitHub Pages app for genuine study.</p>
+    ${button('toggle-dev',dev?'Return to real learning':'Open developer sandbox',false)}
+    ${dev?`<div class="stack spaced"><label>Concept <select id="dev-concept">${content.concepts.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.title)}</option>`).join('')}</select></label><label>State <select id="dev-state"><option value="learning">Learning</option><option value="construct">Construct</option><option value="produce">Produce / Repeat</option><option value="proof-ready">Proof Ready</option><option value="retention-wait">Retention pending</option><option value="retention-ready">Retention Ready</option><option value="mastered">Mastered</option><option value="reinforcement">Reinforcement</option></select></label>${button('jump','Apply sandbox state',false)}${button('preview-mastery-failure','Preview failed mastery result',false)}${button('next-day','Advance sandbox by one day',false)}${button('reset-sandbox','Fresh sandbox',false)}</div>`:''}
+   </details>
+  </article>
+ </section>`;
  document.getElementById('listening').onchange=async e=>{try{await transaction(s=>s.settings.listening=e.target.checked)}catch(err){notify(err.message)}};
  document.getElementById('speaking').onchange=async e=>{try{await transaction(s=>s.settings.speaking=e.target.checked)}catch(err){notify(err.message)}};
+ on('settings-sync-details',()=>document.getElementById('sync-status')?.click());
  on('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([repo.export(state)],{type:'application/json'}));a.download=`dutch-trainer-v5${dev?'-sandbox':''}-${dayKey(now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
- document.getElementById('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(!confirm('Replace current V5 progress with this backup?'))return;const text=await f.text();state=repo.import(text);render();}catch(err){notify(err.message)}};
+ document.getElementById('import').onchange=async e=>{
+  try{
+   const file=e.target.files[0];if(!file)return;
+   e.target.value='';
+   const destination=repo;
+   if(!confirm(dev?'Replace the developer sandbox’s V5 progress with this backup?':'Replace current V5 progress with this backup?'))return;
+   const text=await file.text();
+   if(repo!==destination){notify('The learning environment changed. Choose the backup again in the intended Settings view.');return;}
+   state=destination.import(text);render();
+  }catch(err){notify(err.message)}
+ };
  on('toggle-dev',()=>{dev=!dev;repo=createRepository(localStorage,content,{key:dev?STORAGE_KEY+'-sandbox':STORAGE_KEY});state=repo.load();repo.save(state);render()});
  on('next-day',async()=>{await transaction(s=>{s.settings.debugDate=addDays(dayKey(now()),1);ensureDay(s,new Date(s.settings.debugDate+'T12:00:00'))});render()});
  on('reset-sandbox',()=>{state=freshState(content);repo.save(state);render()});

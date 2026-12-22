@@ -130,7 +130,7 @@ function check(example){
 function openGallery(){
  const content=document.getElementById('content');
  content.innerHTML=`<section class="question-gallery"><article class="card evidence-card"><div class="eyebrow">Development examples</div><h2>Question examples</h2><details><summary>About these examples</summary><p>Choose a question type below. Examples use one shared sentence so you can compare prompts, help and feedback. Listening here demonstrates the controls, not unseen listening ability.</p><p class="muted">Answers stay on this screen. They are not saved, and they do not change today’s 20, your course progress, or Flashcards.</p></details><button class="secondary" type="button" id="close-question-gallery">Back to Settings</button></article><label for="gallery-kind">Question type</label><select id="gallery-kind" class="input">${examples.map(example=>`<option value="${example.kind}">${esc(example.title)}</option>`).join('')}</select><div data-gallery-stage></div></section>`;
- document.getElementById('close-question-gallery').onclick=()=>document.querySelector('.tabs [data-view="settings"]')?.click();
+ document.getElementById('close-question-gallery').onclick=()=>document.getElementById('settings-tab')?.click();
  const select=document.getElementById('gallery-kind');
  const show=()=>{
   for(const example of sessions.values())example.disposePeek();
@@ -150,14 +150,13 @@ function installEntry(){
  if(!root)return;
  if(!root.querySelector('.question-gallery'))for(const example of sessions.values())example.disposePeek();
  if(root.querySelector('#question-type-gallery-card')||root.querySelector('.question-gallery'))return;
- const stack=root.querySelector('.stack');
- const isSettings=[...(stack?.querySelectorAll('h2')||[])].some(heading=>heading.textContent.trim()==='Your app');
- if(!isSettings)return;
- const cardEl=document.createElement('article');
+ const mount=root.querySelector('#settings-developer');
+ if(!mount)return;
+ const cardEl=document.createElement('section');
  cardEl.id='question-type-gallery-card';
- cardEl.className='card evidence-card';
- cardEl.innerHTML=`<div class="eyebrow">Development examples</div><h2>Question type examples</h2><p class="muted">Open one example of each daily question type. Trying an answer here does not affect your learning progress.</p><button id="open-question-gallery" class="secondary" type="button">Open question examples</button>`;
- stack.append(cardEl);
+ cardEl.className='settings-developer-examples';
+ cardEl.innerHTML=`<h4>Question type examples</h4><p class="muted small">Open one example of each daily question type. Trying an answer here does not affect your learning progress.</p><button id="open-question-gallery" class="secondary" type="button">Open question examples</button>`;
+ mount.append(cardEl);
  cardEl.querySelector('#open-question-gallery').addEventListener('click',openGallery);
 }
 

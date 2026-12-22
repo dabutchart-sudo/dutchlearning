@@ -15,6 +15,16 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## DAB-257 draft — organised Settings and isolated developer controls — 22 December 2026
+
+From the V6.0.0 production source `4dc46f6`, Settings now groups Learning (including the existing Flashcard review preferences), Appearance & accessibility, Account & sync, Data management and Advanced. The existing email sign-in, sign-out, Sync now and sync status remain reachable. Appearance guidance uses the device/browser's existing accessibility controls. Install/offline guidance, destructive Learning reset and developer controls use disclosures. The production standalone Flashcards fallback is linked from Data management. The question examples remain development-only and return to the separate Settings destination.
+
+Existing preference keys, values, Learning/SRS data and the recovery codec/API are retained. Import still requires confirmation and now refuses to complete if the intended real/sandbox repository changed while its file was being read. Reset keeps its explicit confirmation and is absent in the Learning sandbox. A delayed account check cannot bind controls to an abandoned Settings view. Authentication logic, scheduler, ratings, learning policy, provider/quota, schema and storage formats are unchanged. No production learner data, browser storage, services or cost were accessed or modified for implementation/testing.
+
+Validation on Windows: 50/50 focused tests and 744/744 full `npm.cmd test` pass. The dictation assertion uses the already verified LF/CRLF-compatible Windows migration fix. Isolated Chromium at 320, 390, 430 and 1280px confirmed group order, labelled account and learning controls, 44px minimum checked targets, and no horizontal overflow. A synthetic browser drill preserved existing Flashcard and Learning preferences; checked gallery navigation and sandbox separation; exported backup; cancelled and confirmed reset/import; and recovered a damaged main Learning copy from the local recovery copy. Learner identity, restored attempts, preferences and unrelated storage remained intact. All external network requests were blocked and zero HTTP writes occurred.
+
+Physical iPhone/Safari and Mac accessibility checks, installed-PWA verification, release version/cache identity and explicit production release approval remain outstanding. Validate navigation, Larger Text/VoiceOver, the original preferences and backup controls without modifying genuine learner history; use only the synthetic environment for reset/import drills. This draft remains on the V6.0.0 baseline and is not deployed. Rollback is to retain the deployed V6.0.0 source, preserve both Flashcard routes and retain all learner/recovery storage.
+
 ## V6.0.0 verified production release — 18 December 2026
 
 V6.0.0 is the release version for PRs #302/#303 because they replace the primary navigation contract with Home, Learn, Cards, Tests and Progress, separate Settings, and materially reshape Cards/report presentation. This is a major learner-facing information-architecture release while preserving V5 saved-state, learning, scheduling, proof, SRS and service contracts.
