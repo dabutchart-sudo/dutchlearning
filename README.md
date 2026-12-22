@@ -2,11 +2,11 @@
 
 Zin is a personal, mobile-first Dutch-learning PWA for one learner. Its long-term purpose is to make comfortable everyday Dutch conversation possible through a dependable daily routine, sentence-based learning, spaced review, listening, speaking, interaction, and honest evidence of progress.
 
-Zin V6.0.1 is the owner-approved DAB-257 release, building on V6.0.0. Settings uses four sections with developer controls and destructive reset actions behind disclosures. Daily practice offers one spoken Dutch response by default, with a typed replacement available in the question.
+Zin V6.0.1 is the current production release. DAB-257 was merged and deployed on 22 December 2026, with passing CI, GitHub Pages deployment and a verified public version. Settings uses four sections with developer controls and destructive reset actions behind disclosures. Daily practice offers one spoken Dutch response by default, with a typed replacement available in the question.
 
 ## Current production position
 
-Zin V6.0.1 is prepared for GitHub Pages:
+Production is Zin V6.0.1 on GitHub Pages:
 
 - Home is the course-journey entry and shows the learner's current position and next study action; Learn retains the finite daily course session.
 - The app shell provides Home, Learn, Cards, Tests and Progress as primary destinations, with separate Settings, visible sync status and version.
