@@ -25,6 +25,8 @@ The owner explicitly authorised merge and deployment with the disclosed physical
 
 On 22 December 2026, the owner reported that all four outstanding DAB-251 post-release acceptance checks passed: installed iPhone PWA/version/navigation/keyboard, native Larger Text and VoiceOver, offline reopen/resume/reconnect, and signed-in two-device freshness and recovery. This is owner-reported real-device acceptance. No additional implementation was required. No learner data, schema, authentication, provider, protected function or paid service was changed by the release. The standalone Flashcards fallback remains available. Rollback source is V5.1.210 `2218389b5f06268c236323f7789305b16079aba4`; preserve all compact-storage readers and learner history. See [the release record](docs/v6.0.0-release-candidate.md) for the consolidated acceptance and rollback.
 
+The owner also reported that DAB-253's remaining cold/warm iPhone and desktop loading performance checks passed on 22 December, following the shared device acceptance. The controlled synthetic Cards/report loader benchmark remains 42 to 21 requests, 7.44 to 3.72 MB and 1,281 to 651 ms median. The owner did not supply the new device-specific request, byte, p50 or p95 measurements. DAB-253 is accepted by the owner; no additional loading or rating changes are required.
+
 ## Draft PRs #302/#303 — phone validation, 17 December 2026
 
 The Home/Tests navigation and reporting candidates have passed 738 automated
