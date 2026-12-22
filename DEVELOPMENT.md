@@ -3,19 +3,19 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V6.0.0**.
+- Current documented release: **Zin V6.0.1**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
 - Home is the course-journey entry; the normal Learning session contains 20 questions.
-- The daily 20 includes one listening beat and, when enabled, one skippable speaking beat.
+- Ordinary daily practice offers one skippable spoken Dutch response by default, within the daily 20. The listening preference and written proofs remain as before.
 - Mastery and retention proofs remain finite written checks.
 - Integrated Flashcards are the accepted normal platform. The standalone app remains a reversible fallback.
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
-## DAB-257 — V6.0.1 release preparation — 22 December 2026
+## DAB-257 — V6.0.1 production release — 22 December 2026
 
 From the V6.0.0 production source `4dc46f6`, Settings now groups Learning (including the existing Flashcard review preferences), Account & sync, Data management and Advanced. The owner reviewed the device preview and requested removal of the guidance-only Appearance & accessibility section because it has no adjustable settings. The existing email sign-in, sign-out, Sync now and sync status remain reachable. Install/offline guidance, destructive Learning reset and developer controls use disclosures. The production standalone Flashcards fallback is linked from Data management. The question examples remain development-only and return to the separate Settings destination.
 
@@ -25,9 +25,11 @@ Owner-approved follow-up: remove the speech preference from Settings and offer o
 
 Initial Windows validation passed 50/50 focused tests and 744/744 full `npm.cmd test`. The dictation assertion uses the already verified LF/CRLF-compatible Windows migration fix. The follow-up added regressions for older disabled preferences, repeated misses, one skippable question and preserving written recovery; its 48/48 focused and 746/746 full tests passed. Isolated Chromium at 320, 390, 430 and 1280px revalidated the four groups, labelled controls, checked 44px minimum targets and no horizontal overflow. The synthetic recovery drill again preserved preferences, learner identity, attempts and unrelated storage across export/reset/import and damaged-main recovery. A browser simulation also verified receiving the default spoken item from an older disabled preference, aborting capture when skipped, preserving the pending item, counting one typed answer and not repeating the spoken question. External application connections were blocked and zero HTTP writes occurred.
 
-The owner approved the revised device preview and explicitly authorised production release on 22 December 2026. Release version is V6.0.1 with cache `dutch-v6.0.1-20261222-settings-speaking`. The live installed-PWA update and actual spoken response remain device checks; the owner also requested an isolated spoken-question preview after release. Use only synthetic state for reset/import verification. Rollback source is V6.0.0 main `4dc46f62c8abfbe21d4cd924b8e394bd108ebe51`, preserving existing learner/recovery storage, both Flashcard routes and current Supabase/provider services. Deployment evidence will be recorded after the authorised merge and Pages verification.
+The owner approved the revised device preview and explicitly authorised production release on 22 December 2026. Release version is V6.0.1 with cache `dutch-v6.0.1-20261222-settings-speaking`. The live installed-PWA update and actual spoken response remain device checks; the owner also requested an isolated spoken-question preview after release. Use only synthetic state for reset/import verification. Rollback source is V6.0.0 main `4dc46f62c8abfbe21d4cd924b8e394bd108ebe51`, preserving existing learner/recovery storage, both Flashcard routes and current Supabase/provider services. The owner accepted the revised Settings and explicitly authorised the release and closure.
 
 Release-specific focused checks passed 78/78 and the full versioned suite passed 746/746. The isolated Chromium V6.0.1 service worker installed candidate assets, retired only the V6.0.0 cache for the same origin scope, preserved an unrelated cache and synthetic learner-storage marker, and served the updated Settings/app assets offline. No genuine learner history was used.
+
+PR #313 exact head `da87010f40e78d657b8e3a73e3ec49e6fc947003` passed GitHub Tests `51036504172` and merged as `7479945a12cad26576005210783489b285e973c0`. Post-merge [Tests 51036786421](https://github.com/dabutchart-sudo/dutchlearning/actions/runs/51036786421) and [Pages deployment 51036782876](https://github.com/dabutchart-sudo/dutchlearning/actions/runs/51036782876) succeeded. The published `package.json` directly reported V6.0.1; the merged service-worker source has the new scoped cache identity. Direct navigation to the public service-worker source was blocked by the browser. DAB-257 is Done in Linear. Live installed-PWA pickup and hardware spoken-response evidence remain device checks; a separate isolated sample spoken-question preview was requested. No production learner-data, schema, authentication, provider or cost change.
 
 ## V6.0.0 verified production release — 18 December 2026
 
