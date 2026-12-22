@@ -8,7 +8,7 @@ const app=read('../src/ui/app.js');
 const settingsSource=app.slice(app.indexOf('function renderSettings('),app.indexOf('async function init('));
 
 function settingsFixture(dev=false){
- const el={innerHTML:''},controls={listening:{},speaking:{},import:{}},handlers={},messages=[],imports=[];
+ const el={innerHTML:''},controls={listening:{},import:{}},handlers={},messages=[],imports=[];
  const state={settings:{listening:false,speaking:true,dailyListenSpeakBeats:true},migration:null};
  let confirmed=true,renders=0;
  const repo={import:text=>{imports.push(text);return state;}};
@@ -23,20 +23,19 @@ function settingsFixture(dev=false){
 
 test('Settings groups existing preferences, recovery and account entry points without writing state',async()=>{
  const f=settingsFixture();
- const headings=['settings-learning-title','settings-accessibility-title','settings-account-title','settings-data-title','settings-advanced-title'];
+ const headings=['settings-learning-title','settings-account-title','settings-data-title','settings-advanced-title'];
  let previous=-1;
  for(const heading of headings){const position=f.el.innerHTML.indexOf(`id="${heading}"`);assert.ok(position>previous,heading);previous=position;}
- for(const id of ['listening','speaking','settings-flashcards','settings-account-panel','export','import','settings-sync-details','settings-reset','settings-developer']){
+ for(const id of ['listening','settings-flashcards','settings-account-panel','export','import','settings-sync-details','settings-reset','settings-developer']){
   assert.equal(f.el.innerHTML.split(`id="${id}"`).length,2,id);
  }
  assert.match(f.el.innerHTML,/href="https:\/\/dabutchart-sudo\.github\.io\/flashcards\/"/);
  assert.deepEqual(f.state.settings,{listening:false,speaking:true,dailyListenSpeakBeats:true});
  assert.match(f.el.innerHTML,/id="listening" type="checkbox"\s*>/);
- assert.match(f.el.innerHTML,/id="speaking" type="checkbox" checked/);
+ assert.doesNotMatch(f.el.innerHTML,/id="speaking"|id="settings-accessibility-title"/);
+ assert.match(f.el.innerHTML,/Skip speaking — type instead/);
  await f.controls.listening.onchange({target:{checked:true}});
  assert.deepEqual(f.state.settings,{listening:true,speaking:true,dailyListenSpeakBeats:true});
- await f.controls.speaking.onchange({target:{checked:false}});
- assert.deepEqual(f.state.settings,{listening:true,speaking:false,dailyListenSpeakBeats:true});
 });
 
 test('developer tools are collapsed in normal Settings and live reset is absent from sandbox Settings',()=>{

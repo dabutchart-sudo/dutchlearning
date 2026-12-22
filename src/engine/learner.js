@@ -9,7 +9,7 @@ import {recoveryTargets} from './mastery-recovery.js';
 export const DAY_SIZE=20;
 export const EXTRA_PRACTICE_SIZE=5;
 export function blankProgress(){return {status:'learning',taught:false,lessonAcknowledged:false,practiceAttempts:0,recognised:0,constructed:0,independent:0,weakness:0,remedial:0,masteredAt:null,retentionDue:null,nextMaintenance:null,reviewStep:0,proofHistory:[]};}
-export function freshState(content,now=new Date()){return {schemaVersion:5,revision:0,learnerId:uid(),deviceId:uid(),createdAt:now.toISOString(),progress:Object.fromEntries(content.concepts.map(c=>[c.id,blankProgress()])),attempts:[],exposures:[],words:{},wordStruggles:{},retries:[],daily:{date:dayKey(now),count:0},pending:null,proof:null,lastProof:null,extra:null,settings:{listening:true,speaking:false,dailyListenSpeakBeats:true},migration:null};}
+export function freshState(content,now=new Date()){return {schemaVersion:5,revision:0,learnerId:uid(),deviceId:uid(),createdAt:now.toISOString(),progress:Object.fromEntries(content.concepts.map(c=>[c.id,blankProgress()])),attempts:[],exposures:[],words:{},wordStruggles:{},retries:[],daily:{date:dayKey(now),count:0},pending:null,proof:null,lastProof:null,extra:null,settings:{listening:true,speaking:true,dailyListenSpeakBeats:true},migration:null};}
 export function ensureDay(s,now=new Date()){const date=dayKey(now);if(date>s.daily.date){s.daily={date,count:0};if(s.pending?.phase==='extra')s.pending=null;s.extra=null;}return s.daily;}
 export function phase(p,date){
  if(p.masteredAt&&p.status!=='reinforcement')return 'mastered';
