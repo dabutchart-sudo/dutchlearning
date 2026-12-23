@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Zin · Speaking exercises</title>
+  <link rel="stylesheet" href="../src/ui/styles.css">
+  <link rel="stylesheet" href="./speaking-experiment.css">
+</head>
+<body>
+  <main class="speaking-preview">
+    <header class="preview-heading">
+      <strong class="preview-brand">Zin</strong>
+      <span>Development · Speaking</span>
+    </header>
+    <h1>Speaking exercises</h1>
+    <div class="mode-selector" role="group" aria-label="Choose an exercise">
+      <button id="recall-mode" type="button" aria-pressed="false">Spoken recall</button>
+      <button id="pronunciation-mode" type="button" aria-pressed="false">Pronunciation practice</button>
+    </div>
+    <section id="intro" class="exercise-card">
+      <h2>Choose an exercise</h2>
+      <p>Recall Dutch from its English meaning, or practise reading a familiar sentence aloud.</p>
+    </section>
+    <section id="exercise" class="exercise-card" hidden aria-labelledby="instruction">
+      <p id="sentence-count" class="sentence-count"></p>
+      <h2 id="instruction"></h2>
+      <div id="prompt" class="sentence-prompt">
+        <p id="dutch-prompt" lang="nl" hidden></p>
+        <p id="english-prompt"></p>
+      </div>
+      <div class="prompt-actions">
+        <button id="reveal" type="button" hidden>Reveal Dutch</button>
+        <button id="listen-prompt" type="button" hidden>Listen to Dutch</button>
+      </div>
+      <p id="support" class="support-note"></p>
+      <div id="speech-area">
+        <div class="record-row">
+          <button id="record" class="primary" type="button">Record answer</button>
+          <button id="stop" type="button" disabled>Stop</button>
+        </div>
+        <p id="recognition" class="recognition-status" role="status" aria-live="polite"></p>
+        <div class="heard-area"><span>Recognised words</span><p id="heard" lang="nl" aria-live="polite"></p></div>
+      </div>
+      <label for="typed" id="typed-area" hidden>Your Dutch answer
+        <textarea id="typed" lang="nl" rows="2" autocorrect="off" spellcheck="false" autocomplete="off"></textarea>
+      </label>
+      <p id="speech-error" class="service-note" role="status" aria-live="polite" hidden></p>
+      <button id="switch-channel" type="button" class="text-action">Type instead</button>
+      <button id="check" class="primary full" type="button" disabled>Check answer</button>
+      <section id="feedback" class="feedback-card" aria-live="polite" hidden>
+        <h3 id="feedback-title"></h3>
+        <p id="model" lang="nl" class="model"></p>
+        <p id="meaning"></p>
+        <p id="comparison"></p>
+        <p id="classification" class="support-note"></p>
+        <button id="listen-feedback" type="button">Listen to Dutch</button>
+        <button id="retry" class="primary full" type="button">Try again</button>
+        <button id="next" class="full" type="button" hidden>Next sentence</button>
+      </section>
+      <p id="audio-status" class="recognition-status" role="status" aria-live="polite"></p>
+    </section>
+    <p id="privacy" class="privacy-note">Experimental preview. Uses familiar course sentences. Nothing is saved to your learning history. Speech recognition uses your browser’s speech service.</p>
+  </main>
+  <noscript>This preview needs JavaScript.</noscript>
+  <script type="module" src="./speaking-experiment-ui.js"></script>
+</body>
+</html>

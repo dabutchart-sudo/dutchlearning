@@ -152,6 +152,10 @@ Add a narrow loop: prompt, spoken response, transcription, comparison, focused f
 
 Typed fallback remains available but earns no speaking evidence.
 
+Owner direction, December 2026: evaluate two distinct speaking exercises at Experimental level. Pronunciation practice presents the Dutch sentence with its English meaning and supports reading aloud. Spoken recall begins with the English meaning alone. Revealing Dutch, or revisiting a sentence whose model was shown during the preview, makes a spoken recall attempt assisted. Asking for help has no learning penalty. Word recognition can support encouraging feedback about comprehensibility, but it cannot establish pronunciation quality. A microphone, recognition or service failure is separate from a mismatching answer. Use familiar, validated course sentence identities, offer Dutch model playback and a typed fallback, and keep all preview results session-only.
+
+Future speaking progression may include adaptive selection, Dutch-only reading, audio-only listen-and-repeat, dedicated speaking reports, speaking mastery and retention assessments, and more advanced pronunciation assessment. Each needs its own agreed scope and evidence policy before implementation or promotion.
+
 ### Stage 6 — Controlled dialogues
 
 Add short two-to-four-turn exchanges with bounded vocabulary, several acceptable responses, optional phrase support, and clarification/repetition controls. Feedback normally follows the exchange rather than interrupting every utterance.

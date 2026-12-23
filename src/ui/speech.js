@@ -182,6 +182,7 @@ function ignoreDeviceError(event){
 }
 
 function queueDutch(synth,Utterance,text,onError,events={}){
+ if(events.isCurrent&&!events.isCurrent())return;
  const message='Audio could not play. Check that speech is enabled for this browser.';
  const voice=dutchVoice();
  const u=new Utterance(String(text??''));
@@ -196,7 +197,7 @@ function queueDutch(synth,Utterance,text,onError,events={}){
  synth.speak(u);
 }
 
-function speakDevice(text,onError,events={}){
+export function speakDevice(text,onError=()=>{},events={}){
  const synth=globalThis.speechSynthesis;
  const Utterance=globalThis.SpeechSynthesisUtterance;
  if(!synth||!Utterance){onError('Speech playback is not available in this browser.');return false;}
