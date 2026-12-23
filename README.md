@@ -2,7 +2,7 @@
 
 Zin is a personal, mobile-first Dutch-learning PWA for one learner. Its long-term purpose is to make comfortable everyday Dutch conversation possible through a dependable daily routine, sentence-based learning, spaced review, listening, speaking, interaction, and honest evidence of progress.
 
-Zin V6.0.2 introduces the owner-approved optional speaking activity in Learn, with pronunciation practice and spoken recall using three familiar sentences, recording, model audio and feedback. This activity is separate from daily learning and retains results only in the current session. Settings uses four sections with developer controls and destructive reset actions behind disclosures. Daily practice offers one spoken Dutch response by default, with a typed replacement available in the question.
+Zin V6.0.2 is live as of 23 December 2026. It introduces the owner-approved optional speaking activity in Learn, with pronunciation practice and spoken recall using three familiar sentences, recording, model audio and feedback. This activity is separate from daily learning and retains results only in the current session. Settings uses four sections with developer controls and destructive reset actions behind disclosures. Daily practice offers one spoken Dutch response by default, with a typed replacement available in the question.
 
 ## Current production position
 
