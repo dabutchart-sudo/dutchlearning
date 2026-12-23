@@ -1,12 +1,12 @@
 import {registerPacks} from '../src/content/registry.js';
 import {speakDevice} from '../src/ui/speech.js';
-import {createSpeakingPreviewSession, encounteredSpeakingItems, ENCOUNTERED_IDS} from './speaking-experiment.js';
+import {createSpeakingPreviewSession, encounteredSpeakingItems, ENCOUNTERED_IDS, speakingExercisesContext} from './speaking-experiment.js';
 
 const $ = id => document.getElementById(id);
 const setText = (id, text) => { $(id).textContent = text; };
 const display = (id, visible) => { $(id).hidden = !visible; };
 const enable = (id, enabled) => { $(id).disabled = !enabled; };
-const development = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || /^192\.168\.\d+\.\d+$/.test(location.hostname);
+const context = speakingExercisesContext(location);
 
 function render(view) {
   const active = Boolean(view.mode);
@@ -62,10 +62,16 @@ function render(view) {
 }
 
 async function start() {
-  if (!development) {
+  if (!context) {
     for (const id of ['recall-mode','pronunciation-mode']) enable(id, false);
-    setText('intro', 'This experimental exercise is available only on a development server.');
+    setText('intro', 'Speaking exercises are currently unavailable here.');
     return;
+  }
+  if (context === 'practice') {
+    setText('practice-context', 'Optional practice · Speaking');
+    display('preview-brand', false);
+    display('back-to-zin', true);
+    setText('privacy', 'Optional practice. These familiar sentences do not use today’s 20 or save learning results. Speech recognition uses your browser’s speech service.');
   }
   const manifestUrl = new URL('../src/content/packs.json', import.meta.url);
   const manifest = await fetch(manifestUrl).then(response => { if (!response.ok) throw Error('Course content unavailable'); return response.json(); });
@@ -97,6 +103,7 @@ async function start() {
   $('retry').onclick = () => session.current().retry();
   $('next').onclick = session.next;
   globalThis.addEventListener('pagehide', session.dispose);
+  globalThis.addEventListener('pageshow', event => { if (event.persisted) render(session.snapshot()); });
   render(session.snapshot());
   enable('recall-mode', true);
   enable('pronunciation-mode', true);

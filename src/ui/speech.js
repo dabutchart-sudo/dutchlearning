@@ -432,4 +432,4 @@ export function speak(text,onError=()=>{},events={}){
  return speakDevice(dutch,onError,events);
 }
 
-if(typeof document!=='undefined')prefetchListenAuth();
+if(typeof document!=='undefined'&&!document.body?.hasAttribute?.('data-device-speech-only'))prefetchListenAuth();

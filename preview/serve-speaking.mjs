@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 
 const root = new URL('../', import.meta.url);
 const allowedPreview = new Set(['speaking-experiment.html', 'speaking-experiment.css', 'speaking-experiment-ui.js', 'speaking-experiment.js']);
-const allowedEngine = new Set(['scoring.js', 'exercises.js', 'util.js']);
+const allowedEngine = new Set(['scoring.js', 'exercises.js', 'util.js', 'format-release.js', 'question-formats.js', 'study-origin.js']);
 const mime = {html:'text/html', css:'text/css', js:'text/javascript', json:'application/json'};
 
 export function previewAsset(pathname) {

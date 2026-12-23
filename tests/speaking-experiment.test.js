@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 import {registerPacks} from '../src/content/registry.js';
 import {freshState} from '../src/engine/learner.js';
 import {speakDevice} from '../src/ui/speech.js';
-import {createSpeakingExperiment, createSpeakingPreviewSession, encounteredSpeakingItems, ENCOUNTERED_IDS} from '../preview/speaking-experiment.js';
+import {createSpeakingExperiment, createSpeakingPreviewSession, encounteredSpeakingItems, ENCOUNTERED_IDS, speakingExercisesAvailable, speakingExercisesContext, SPEAKING_EXERCISES_RELEASE} from '../preview/speaking-experiment.js';
+import {formatAvailable} from '../src/engine/format-release.js';
+import {coursePage} from '../src/ui/course-overview.js';
 import {previewAsset, speakingPreviewServer} from '../preview/serve-speaking.mjs';
 
 const content = registerPacks([JSON.parse(readFileSync(new URL('../src/content/foundation-a1.json', import.meta.url)))]);
@@ -35,6 +37,58 @@ test('preview uses previously reviewed sentences by their real validated practic
   const proof = content.sentences.find(row => row.pool !== 'practice');
   assert.deepEqual(encounteredSpeakingItems(content, [proof.id, 'unknown']), []);
   assert.deepEqual(encounteredSpeakingItems(content, []), []);
+});
+
+test('the release is optional Practice only, with independent rollback and a restricted production route', () => {
+  const location={hostname:'dabutchart-sudo.github.io',protocol:'https:',pathname:'/dutchlearning/preview/speaking-experiment.html'};
+  assert.equal(speakingExercisesAvailable(),true);
+  assert.equal(formatAvailable('speaking','trial',SPEAKING_EXERCISES_RELEASE),false);
+  assert.equal(formatAvailable('speaking','core',SPEAKING_EXERCISES_RELEASE),false);
+  assert.equal(speakingExercisesContext(location),'practice');
+  assert.equal(speakingExercisesContext({...location,pathname:'/other/preview/speaking-experiment.html'}),null);
+  assert.equal(speakingExercisesContext({...location,protocol:'http:'}),null);
+  assert.equal(speakingExercisesContext({...location,hostname:'example.com'}),null);
+  assert.equal(speakingExercisesContext({...location,hostname:'192.168.0.124'}),'development');
+  const disabled={speaking:{releaseLevel:'practice',enabled:false}};
+  assert.equal(speakingExercisesAvailable(disabled),false);
+  assert.equal(speakingExercisesContext(location,disabled),null);
+});
+
+test('Learn provides the isolated optional entry without altering learner state or daily and proof actions', () => {
+  const learner=freshState(content,new Date('2026-12-23T12:00:00Z'));
+  const before=structuredClone(learner);
+  const path=coursePage(learner,content,{today:'2026-12-23',pane:'path'});
+  assert.match(path,/href="\.\/preview\/speaking-experiment\.html">Optional speaking practice<\/a>/);
+  assert.match(path,/data-course-start=/);
+  const evidence=coursePage(learner,content,{today:'2026-12-23',pane:'evidence'});
+  assert.doesNotMatch(evidence,/Optional speaking practice<\/a>/);
+  assert.deepEqual(learner,before);
+});
+
+test('the optional page is cached and exposes a return route without a learner repository or paid service', () => {
+  const page=readFileSync(new URL('../preview/speaking-experiment.html',import.meta.url),'utf8');
+  const ui=readFileSync(new URL('../preview/speaking-experiment-ui.js',import.meta.url),'utf8');
+  const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  assert.match(page,/data-device-speech-only/);
+  assert.match(page,/id="back-to-zin"[^>]*href="\.\.\/index\.html"/);
+  assert.match(ui,/speakingExercisesContext\(location\)/);
+  assert.match(ui,/playDutch: speakDevice/);
+  assert.doesNotMatch(ui,/createRepository|localStorage|sessionStorage|transcribeSpokenAnswer|\.functions\/v1/);
+  for(const file of ['speaking-experiment.html','speaking-experiment.js','speaking-experiment-ui.js','speaking-experiment.css']) assert.ok(worker.includes('./preview/'+file));
+});
+
+test('leaving the optional page aborts capture and does not make a stale response scorable on browser return', () => {
+  const {exercise,instances}=harness();
+  exercise.selectMode('recall'); exercise.record();
+  instances[0].onresult({results:[[{transcript:item.nl}]]});
+  exercise.dispose();
+  assert.equal(instances[0].aborted,true);
+  assert.equal(exercise.snapshot().status,'idle');
+  assert.equal(exercise.snapshot().issue,'interrupted');
+  assert.equal(exercise.snapshot().canCheck,false);
+  assert.equal(exercise.snapshot().canRecord,true);
+  instances[0].answer(item.nl);
+  assert.equal(exercise.check(),null);
 });
 
 test('the finite sample advances through distinct familiar sentences and retains shared model exposure across modes', () => {

@@ -8,11 +8,12 @@
   <link rel="stylesheet" href="../src/ui/styles.css">
   <link rel="stylesheet" href="./speaking-experiment.css">
 </head>
-<body>
+<body data-device-speech-only>
   <main class="speaking-preview">
     <header class="preview-heading">
-      <strong class="preview-brand">Zin</strong>
-      <span>Development · Speaking</span>
+      <strong id="preview-brand" class="preview-brand">Zin</strong>
+      <a id="back-to-zin" class="preview-return" href="../index.html" hidden>Back to Zin</a>
+      <span id="practice-context">Development · Speaking</span>
     </header>
     <h1>Speaking exercises</h1>
     <div class="mode-selector" role="group" aria-label="Choose an exercise">

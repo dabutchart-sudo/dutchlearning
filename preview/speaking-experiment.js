@@ -1,6 +1,26 @@
 import {assess} from '../src/engine/scoring.js';
 import {correctiveFeedback} from '../src/engine/exercises.js';
 import {normalize} from '../src/engine/util.js';
+import {formatAvailable} from '../src/engine/format-release.js';
+import {PRODUCTION_HOST} from '../src/engine/study-origin.js';
+
+// Owner accepted both formats on iPhone and Mac before the Practice promotion.
+// Disabling this override removes the Learn entry and the production route.
+export const SPEAKING_EXERCISES_RELEASE = Object.freeze({speaking:Object.freeze({releaseLevel:'practice',enabled:true})});
+export const SPEAKING_EXERCISES_PATH = './preview/speaking-experiment.html';
+
+export function speakingExercisesAvailable(release = SPEAKING_EXERCISES_RELEASE) {
+  return formatAvailable('speaking','practice',release);
+}
+
+export function speakingExercisesContext(location, release = SPEAKING_EXERCISES_RELEASE) {
+  const {hostname,protocol,pathname} = location;
+  if (hostname === PRODUCTION_HOST && protocol === 'https:' && pathname === '/dutchlearning/preview/speaking-experiment.html') {
+    return speakingExercisesAvailable(release) ? 'practice' : null;
+  }
+  if (['localhost','127.0.0.1','[::1]'].includes(hostname) || /^192\.168\.\d+\.\d+$/.test(hostname)) return 'development';
+  return null;
+}
 
 // The coffee sentence was shown in the V6.0.1 preview. A1.23 and S1's
 // lesson examples were reviewed by the owner in October (DEVELOPMENT.md).
@@ -8,7 +28,7 @@ import {normalize} from '../src/engine/util.js';
 export const ENCOUNTERED_IDS = Object.freeze(['F2-21b10f27c483', 'A1.23-p-01', 'S1-p-12']);
 
 export function encounteredSpeakingItems(content, encounteredIds) {
-  return [...new Set(encounteredIds)].map(id => content.byId[id]).filter(item => item && item.pool === 'practice' &&
+  return [...new Set(encounteredIds)].map(id => content.byId?.[id]).filter(item => item && item.pool === 'practice' &&
     normalize(item.nl) && normalize(item.en) &&
     (!item.suitableKinds || item.suitableKinds.includes('speaking') || item.suitableKinds.includes('typed')));
 }
@@ -251,5 +271,9 @@ export function createSpeakingExperiment(item, {Recognition, secure = false, pla
   }
 
   return Object.freeze({snapshot, selectMode, reveal, record, stop, switchChannel, type, check, play, retry,
-    dispose() { abandonRecognition(); abandonAudio(); }});
+    dispose() {
+      const interrupted=Boolean(recognition);
+      abandonRecognition(); abandonAudio(); status='idle';
+      if(interrupted){transcript='';issue='interrupted';}
+    }});
 }

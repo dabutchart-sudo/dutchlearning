@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V6.0.1**.
+- Release candidate for owner-authorised production publication: **Zin V6.0.2** (V6.0.1 is live until merge and Pages verification).
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,12 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## DAB-282 / DAB-283 — V6.0.2 optional speaking Practice release preparation — 23 December 2026
+
+The owner confirmed every device check passed on iPhone and Mac, including both approved speaking exercises, and explicitly authorised production release and closing both stories. From V6.0.1 main `784c332`, promote the tested three familiar-sentence activity from Experimental to optional Practice. A single Learn entry opens the existing isolated speaking page on the production HTTPS origin, with a visible return link and optional-session wording. Direct production access and the Learn entry are controlled by a Practice-only release override. Reuse the exact exercise controller, familiar course IDs, browser speech recognition, device Dutch playback, scoring, reveal, feedback, typed fallback and session-only results accepted by the owner. The existing daily speaking beat, topic-specific assessed-speaking/paid transcription Practice activity, proof and scheduler paths, learner history, recovery, authentication, Supabase functions and cost caps remain intact. The optional page has no learner-state access or write paths, and makes no application TTS or transcription requests. No new provider or paid service. Production V6.0.2 cache `dutch-v6.0.2-20261223-speaking-practice` includes the four optional page assets for offline loading with typed fallback where speech is unavailable. Rollback source V6.0.1 main `784c332` or disable the Practice-only release override and republish. Both Flashcards routes remain available.
+
+Release preparation passed 71/71 focused and 765/765 full Windows tests. Isolated local browser verification opened the V6.0.2 Learn entry, followed the real optional page route, checked a synthetic typed answer, returned to the app and confirmed daily usage remained 0/20. A real browser service worker installed the candidate cache and all four speaking assets, retired a synthetic V6.0.1 cache for the same scope, and preserved an unrelated cache and learner-storage marker. Owner-confirmed microphone recording, Dutch audio and responsive iPhone/Mac evaluation from DAB-283 are reused; native pickup of the installed V6.0.2 PWA remains a post-release device check. No genuine learner data was accessed for this validation.
 
 ## DAB-282 — Experimental pronunciation practice and spoken recall — December 2026
 

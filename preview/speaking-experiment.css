@@ -1,6 +1,8 @@
 .speaking-preview{max-width:560px;margin:0 auto;padding:24px 16px max(32px,env(safe-area-inset-bottom));color:var(--text,#172b3d)}
 .preview-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px;color:var(--muted,#607587);font-size:13px}
 .preview-brand{font-size:28px;letter-spacing:-1px;color:var(--accent,#174b76)}
+.preview-return{display:inline-flex;align-items:center;min-height:44px;color:var(--accent,#174b76);font-size:15px;font-weight:650;text-decoration:none}
+.preview-return:focus-visible{outline:3px solid var(--zin-teal,#2eaf8c);outline-offset:2px}
 .speaking-preview h1{font-size:25px;margin:0 0 15px;line-height:1.2}
 .mode-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .speaking-preview button{min-height:44px;border-radius:12px;padding:10px 13px;font:inherit;font-size:15px;font-weight:650;border:1px solid var(--separator,#dce5e9);background:var(--card-solid,#fff);color:var(--accent,#174b76);cursor:pointer;white-space:normal}
