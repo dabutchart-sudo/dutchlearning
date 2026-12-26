@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V6.0.2**.
+- Current documented release: **Zin V6.0.3**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,10 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## DAB-252 / DAB-254 — V6.0.3 Tests and Home presentation
+
+The owner passed the focused iPhone spot-check and explicitly approved the production release of PR #339. Tests shows the incorrect count and overall accuracy from saved results, alongside the formal pass/fail and direction breakdown. Home labels the existing action Resume mastery test when an in-progress mastery test must resume. The daily allowance, the unanswered-mastery choice, test scoring and resume logic, learner history, sync, services and costs are unchanged. Release cache: dutch-v6.0.3-20261226-tests-home. Rollback source is V6.0.2 main at 89f1563; preserve learner storage and both Flashcards paths. Linear records the live verification.
 
 ## DAB-282 / DAB-283 — V6.0.2 optional speaking Practice production release — 23 December 2026
 
