@@ -1,6 +1,6 @@
 import {courseOutline} from '../engine/course-progress.js';
 import {courseTestStatus,testTiming} from './course-overview.js';
-import {maintenanceReviewEligibility} from '../engine/learner.js';
+import {canChooseUnansweredMastery,maintenanceReviewEligibility} from '../engine/learner.js';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const countToday=(state,today)=>state.daily?.date===today?state.daily.count||0:0;
@@ -9,14 +9,19 @@ const formatDay=day=>new Date(`${day}T12:00:00`).toLocaleDateString('en-GB',{day
 export function homePage(state,content,{today,offer}={}){
  const outline=courseOutline(state,content,{today}),current=outline.current,done=countToday(state,today),remaining=Math.max(0,20-done);
  const active=offer?.canStartToday&&remaining>=offer.needed;
+ const resumeMastery=remaining>0&&state.proof?.type==='mastery'&&!canChooseUnansweredMastery(state);
+ const resumeLabel='Resume mastery test';
  const maintenance=outline.topics.find(c=>state.progress[c.id]?.status==='reinforcement'&&!maintenanceReviewEligibility(state,content,c.id,new Date(`${today}T12:00:00`)));
  const next=active?`${offer.type==='retention'?'Retention':'Mastery'} test ready`:
+  resumeMastery?resumeLabel:
   maintenance?'Maintenance review ready':
   remaining===0?'Learning complete for today':current?current.status==='lesson'?'Start your next lesson':'Continue learning':'Available course retained';
  const action=active?`<button class="primary" type="button" data-home-tests>Choose test or practice</button>`:
+  resumeMastery?`<button class="primary" type="button" data-home-start>${resumeLabel}</button>`:
   maintenance?'<button class="primary" type="button" data-home-tests>View review</button>':
   remaining&&current?`<button class="primary" type="button" data-home-start>${current.status==='lesson'?'Start lesson':'Continue learning'}</button>`:'<button class="secondary" type="button" data-home-learn>View course path</button>';
  const sub=active?`${offer.id} · ${offer.needed} written questions · choose before ordinary practice.`:
+  resumeMastery?`${state.proof.concept} · ${content.conceptById[state.proof.concept]?.title||'Mastery test'}. Your test progress is saved.`:
   maintenance?`${maintenance.id} · ${maintenance.title}. One independent sentence uses today’s Learning allowance.`:
   remaining&&current?`${current.id} · ${current.title}. ${current.nextStep}`:
   remaining?'All available topics are retained. Review the course path for maintenance.':'Your 20 Learning answers are recorded. The next study day starts with a fresh allowance.';
@@ -50,7 +55,9 @@ export function testsPage(state,content,{today,offer}={}){
  });
  const items=offer?.canStartToday?rows.join('')+maintenance.join(''):maintenance.join('')+rows.join('');
  const latest=state.lastProof;
+ const hasScore=Number.isInteger(latest?.total)&&latest.total>0&&Number.isInteger(latest.correct)&&latest.correct>=0&&latest.correct<=latest.total;
+ const scoreDetails=hasScore?`<p>${latest.total-latest.correct} incorrect · ${Math.round(100*latest.correct/latest.total)}% accuracy</p>`:'';
  return `<section class="zin-tests" data-zin-tests><header class="zin-page-head"><span class="eyebrow">INDEPENDENT CHECKS</span><h2 tabindex="-1">Tests</h2><p>What is ready, what is scheduled, and why.</p></header>
-  ${latest?`<article class="card zin-result-teaser ${latest.passed?'is-passed':'is-not-passed'}"><span class="eyebrow">LATEST RESULT · ${esc(latest.concept)}</span><h3>${latest.type==='retention'?'Retention':'Mastery'} ${latest.passed?'passed':'not yet passed'} · ${latest.correct}/${latest.total}</h3><p>NL → EN ${latest.directions['nl-en'].correct}/${latest.directions['nl-en'].total} · EN → NL ${latest.directions['en-nl'].correct}/${latest.directions['en-nl'].total}</p><details data-latest-result><summary>Feedback and next step</summary></details></article>`:''}
+  ${latest?`<article class="card zin-result-teaser ${latest.passed?'is-passed':'is-not-passed'}"><span class="eyebrow">LATEST RESULT · ${esc(latest.concept)}</span><h3>${latest.type==='retention'?'Retention':'Mastery'} ${latest.passed?'passed':'not yet passed'} · ${latest.correct}/${latest.total}</h3>${scoreDetails}<p>NL → EN ${latest.directions['nl-en'].correct}/${latest.directions['nl-en'].total} · EN → NL ${latest.directions['en-nl'].correct}/${latest.directions['en-nl'].total}</p><details data-latest-result><summary>Feedback and next step</summary></details></article>`:''}
   <div class="zin-test-list">${items||'<article class="card zin-test-card"><h3>No active check</h3><p>Your available course is retained. Continue Learn for future practice.</p></article>'}</div></section>`;
 }
