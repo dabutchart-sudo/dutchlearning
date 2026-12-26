@@ -21,16 +21,14 @@ async function loadContent(){
 
 function installResetControl(){
  const root=document.getElementById('content');
- const stack=root?.querySelector('.stack');
- if(!stack||root.querySelector('#learning-reset-card')||root.querySelector('.debug-banner'))return;
- const heading=stack.querySelector('h2');
- if(heading?.textContent?.trim()!=='Your app')return;
+ const mount=root?.querySelector('#settings-reset');
+ if(!mount||mount.querySelector('#learning-reset-card')||root.querySelector('.debug-banner'))return;
 
- const card=document.createElement('article');
+ const card=document.createElement('details');
  card.id='learning-reset-card';
- card.className='card evidence-card';
- card.innerHTML=`<h2>Start Learning from Day 1</h2><p class="muted">This permanently clears only Zin Learning course progress on this device: lessons, attempts, word-learning evidence, tests, retention and today’s question count. Your Flashcards/SRS data and Supabase records are not changed.</p><button id="reset-learning-progress" class="secondary" type="button">Reset Learning progress</button><p class="small muted">Export Learning progress above first if you want a recovery copy.</p>`;
- stack.append(card);
+ card.className='settings-disclosure';
+ card.innerHTML=`<summary>Reset Learning from Day 1</summary><p class="muted">This permanently clears only Zin Learning course progress on this device: lessons, attempts, word-learning evidence, tests, retention and today’s question count. Your Flashcards/SRS data and Supabase records are not changed.</p><p class="small muted">Export Learning progress above first if you want a recovery copy.</p><button id="reset-learning-progress" class="secondary" type="button">Reset Learning progress</button>`;
+ mount.append(card);
 
  card.querySelector('#reset-learning-progress').addEventListener('click',async()=>{
   const ok=confirm('Reset Zin Learning to Day 1?\n\nThis clears only Learning course progress on this device. Flashcards/SRS and Supabase data are not changed.\n\nThis cannot be undone unless you exported a Learning backup.');

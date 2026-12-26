@@ -13,7 +13,7 @@ A local test area where one listening exercise and one speaking exercise can be 
 - Speaking: record a spoken Dutch reply; the preview server transcribes it with OpenAI and scores it locally. Skip speaking to type the same sentence, or tick “Skip speaking and stay with listening”.
 - The browser never receives `OPENAI_API_KEY`.
 - Service workers are disabled on this preview origin.
-- The generated normal daily session includes one listening beat. Speaking is one skippable spoken sentence when switched on. Existing learner history defaults speaking off. A spoken question can be skipped and typed without adding work.
+- At V5.1.127, the generated normal daily session included one listening beat and offered one skippable spoken sentence when switched on; existing learner history defaulted speaking off. The later owner-approved DAB-257 candidate offers the spoken response in ordinary daily practice by default, regardless of the legacy preference. A spoken question can be skipped and typed without adding work.
 - Mastery and retention proofs stay written. Extra practice does not use these beats.
 
 ## Files

@@ -12,6 +12,7 @@ import {dictationOffer} from '../engine/listening-dictation.js';
 import {exchangeOffer} from '../engine/listening-exchange.js';
 import {speakingPracticeOffer} from '../engine/speaking-practice.js';
 import {controlledDialogueOffer} from '../engine/controlled-dialogue.js';
+import {ENCOUNTERED_IDS, encounteredSpeakingItems, speakingExercisesAvailable, SPEAKING_EXERCISES_PATH} from '../../preview/speaking-experiment.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const percent=n=>n===null?'—':`${Math.round(n*100)}%`;
 const dateLabel=day=>new Date(day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -207,7 +208,8 @@ export function coursePage(state,content,{today,pane='path',days=30,cohort='inde
  const view=paneName(pane);
  const dailyCount=state.daily?.date===today?state.daily.count||0:0;
  const daily={done:dailyCount>=20};
- return `<section class="course-dashboard" data-course-overview ${view==='path'?'data-course-home':'data-course-evidence'}><header class="course-heading">${view==='path'?'<div class="eyebrow">Your course</div><h2 class="sr-only" tabindex="-1">Course</h2>':'<div><div class="eyebrow">Your evidence</div><h2 tabindex="-1">How your answers are changing</h2><p>The numbers behind your Learning answers, when you want them.</p></div>'}</header>${view==='path'?pathView(outline,daily,offer,dailyRecap(state,content,today),state,content,today):progressView(outline,progress,days,content,state,today)}</section>`;
+ const speakingLink = view==='path'&&speakingExercisesAvailable()&&encounteredSpeakingItems(content,ENCOUNTERED_IDS).length===ENCOUNTERED_IDS.length ? `<a class="secondary course-speaking-exercises-action" href="${SPEAKING_EXERCISES_PATH}">Optional speaking practice</a>` : '';
+ return `<section class="course-dashboard" data-course-overview ${view==='path'?'data-course-home':'data-course-evidence'}><header class="course-heading">${view==='path'?'<div class="eyebrow">Your course</div><h2 class="sr-only" tabindex="-1">Course</h2>':'<div><div class="eyebrow">Your evidence</div><h2 tabindex="-1">How your answers are changing</h2><p>The numbers behind your Learning answers, when you want them.</p></div>'}${speakingLink}</header>${view==='path'?pathView(outline,daily,offer,dailyRecap(state,content,today),state,content,today):progressView(outline,progress,days,content,state,today)}</section>`;
 }
 export function topicPage(state,content,id,{today=dayKey(),proofHTML='',dailyCount=0,dailyDone=false,offer}={}){
  const c=courseOutline(state,content,{today}).topics.find(c=>c.id===id);if(!c)return '';

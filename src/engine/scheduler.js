@@ -27,13 +27,12 @@ export function practiceSession(state,phase='practice'){
  };
 }
 export function sessionBeatKind(p,canListen=false,canSpeak=false,session=null){
- if(!session||session.proof||session.phase==='extra')return null;
- if(p.recognised<4||p.constructed<4||p.weakness>=4)return null;
+ if(!session||session.proof||session.phase==='extra'||session.phase==='maintenance')return null;
  const remaining=Math.max(0,20-(session.dailyCount||0));
- const needL=canListen&&!session.heardToday;
+ const ready=p.recognised>=4&&p.constructed>=4&&p.weakness<4;
+ const needL=canListen&&ready&&!session.heardToday;
  const needS=canSpeak&&!session.spokenToday;
- if(!needL&&!needS)return null;
- if(session.phase==='maintenance'&&remaining>(needL?1:0)+(needS?1:0))return null;
+ if(!remaining||(!needL&&!needS))return null;
  const due=(session.dailyCount||0)>=6||remaining<=(needL?1:0)+(needS?1:0);
  if(!due)return null;
  if(needL&&(!needS||remaining>1))return 'listening';
@@ -41,11 +40,11 @@ export function sessionBeatKind(p,canListen=false,canSpeak=false,session=null){
  return null;
 }
 export function practiceKind(p,canListen=false,canSpeak=false,session=null){
+ const beat=sessionBeatKind(p,canListen,canSpeak,session);
+ if(beat)return beat;
  if(p.recognised<4)return p.practiceAttempts%2?'correct-sentence':'choice';
  if(p.constructed<4)return ['wordbank','gap','form'][p.practiceAttempts%3];
  if(p.weakness>=4)return ['wordbank','gap','typed'][p.practiceAttempts%3];
- const beat=sessionBeatKind(p,canListen,canSpeak,session);
- if(beat)return beat;
  const cycle=['typed','typed','wordbank','typed','correction','form','typed','gap','correct-sentence','choice'];
  return cycle[p.practiceAttempts%cycle.length];
 }
@@ -138,9 +137,20 @@ export function selectPractice(state,content,current,date,canListen,canSpeak=fal
  pool=spreadPracticePool(pool,state,{keepVerb:focusedRetry});
  const session=practiceSession(state,phase);
  let kind=practiceKind(state.progress[concept],canListen,canSpeak,session);
- if(due?.concept===concept&&due.reason==='mastery-recovery'){
+ if(kind==='speaking'&&!all.some(item=>supportsKind(item,'speaking')))kind=practiceKind(state.progress[concept],canListen,false,session);
+ const writtenRecovery=due?.concept===concept&&due.reason==='mastery-recovery';
+ if(writtenRecovery&&kind!=='speaking'){
   const failures=(state.progress[concept]?.proofHistory||[]).filter(report=>report.type==='mastery'&&!report.passed).length;
   kind=due.direction==='nl-en'?'choice':failures>=2?'wordbank':'typed';
+ }
+ if(kind==='speaking'){
+  // Offer one familiar spoken sentence after the early practice questions, even
+  // when the learner still needs scaffolding. Leave written recovery queued.
+  const familiar=new Set(state.exposures.map(exposure=>exposure.nl));
+  const seen=all.filter(item=>supportsKind(item,'speaking')&&familiar.has(normalize(item.nl)));
+  if(seen.length)pool=seen;
+  else if(writtenRecovery)pool=all;
+  focusedRetry=false;
  }
  if(phase==='maintenance')kind=!maintenanceConcept&&reviewFollowUp&&due?.concept===concept?'wordbank':'typed';
  ({pool,kind}=compatiblePractice(pool,all,kind,state));
@@ -148,7 +158,7 @@ export function selectPractice(state,content,current,date,canListen,canSpeak=fal
  const vocabularyGains=new Map(phase==='practice'?pool.map(item=>[item.id,practiceVocabularyGain(item,state,content,concept)]):[]);
  const item=[...pool].sort((a,b)=>(itemPriority(b,state)+practiceContextWeight(b)+(vocabularyGains.get(b.id)||0))-(itemPriority(a,state)+practiceContextWeight(a)+(vocabularyGains.get(a.id)||0)))[0];
  if(!item)throw Error('No practice content available');
- return {item,kind,phase,retryId:!maintenanceConcept&&due?.concept===concept?due.id:null,reviewFollowUp:!maintenanceConcept&&phase==='maintenance'&&reviewFollowUp&&due?.concept===concept};
+ return {item,kind,phase,retryId:!maintenanceConcept&&due?.concept===concept&&!(writtenRecovery&&kind==='speaking')?due.id:null,reviewFollowUp:!maintenanceConcept&&phase==='maintenance'&&reviewFollowUp&&due?.concept===concept};
 }
 export function selectProof(state,content,concept,count){
  const seen=new Set(state.exposures.map(x=>x.nl));

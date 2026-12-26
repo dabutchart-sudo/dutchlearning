@@ -25,9 +25,9 @@ function practised(canListen=true,canSpeak=false){
  }};
 }
 
-test('existing learner history defaults speaking off and turns the daily listening beat on once',()=>{
+test('speaking defaults on for new learners while legacy preferences and listening history remain portable',()=>{
  const state=freshState(content,now);
- assert.equal(state.settings.speaking,false);
+ assert.equal(state.settings.speaking,true);
  assert.equal(state.settings.listening,true);
  const restored=validateState({...state,settings:{listening:false,speaking:false}},content);
  assert.equal(restored.settings.listening,true);
@@ -35,6 +35,49 @@ test('existing learner history defaults speaking off and turns the daily listeni
  const optedOut=validateState({...state,settings:{listening:false,speaking:false,dailyListenSpeakBeats:true}},content);
  assert.equal(optedOut.settings.listening,false);
  assert.equal(optedOut.settings.speaking,false);
+});
+
+test('ordinary daily practice offers speaking even with a legacy disabled preference and repeated misses',()=>{
+ let state=freshState(content,now);
+ state.settings.speaking=false;
+ state.settings.listening=false;
+ teachConcept(state,'F1',content);
+ const kinds=[];let spoken=0;
+ while(state.daily.count<20){
+  const question=prepareQuestion(state,content,now,false,true);
+  assert.ok(question?.id);
+  kinds.push(question.kind);
+  if(question.kind==='speaking'){
+   spoken++;
+   const typed=skipSpeaking(state);
+   assert.equal(typed.id,question.id);
+   assert.equal(typed.sourceId,question.sourceId);
+   state=validateState(JSON.parse(JSON.stringify(state)),content);
+   const resumed=prepareQuestion(state,content,now,false,true);
+   assert.equal(resumed.id,typed.id);assert.equal(resumed.kind,'typed');
+   const attempt=submit(state,content,resumed.id,resumed.answer,now);
+   assert.equal(attempt.kind,'typed');
+  }else submit(state,content,question.id,'incorrect synthetic answer',now);
+ }
+ assert.equal(spoken,1);assert.equal(kinds.indexOf('speaking'),6);
+ assert.equal(state.daily.count,20);assert.equal(state.attempts.length,20);
+ assert.equal(state.attempts.some(attempt=>attempt.kind==='speaking'),false);
+ assert.equal(prepareQuestion(state,content,now,false,true),null);
+});
+
+test('a spoken offer leaves written mastery recovery queued',()=>{
+ const state=freshState(content,now);
+ teachConcept(state,'F1',content);
+ Object.assign(state.progress.F1,ready,{practiceAttempts:40});
+ state.daily.count=7;state.daily.listeningBeat=true;
+ const source=content.sentences.find(item=>item.concept==='F1'&&item.pool==='practice');
+ state.retries.push({id:'written-recovery',concept:'F1',verb:source.verb,sourceId:source.id,direction:'en-nl',reason:'mastery-recovery',date:state.daily.date,after:0});
+ const spoken=prepareQuestion(state,content,now,true,true);
+ assert.equal(spoken.kind,'speaking');assert.equal(spoken.retryId,null);
+ submit(state,content,spoken.id,spoken.answer,now);
+ assert.equal(state.retries.some(retry=>retry.id==='written-recovery'),true);
+ const next=prepareQuestion(state,content,now,true,true);
+ assert.notEqual(next.kind,'speaking');assert.equal(next.retryId,'written-recovery');
 });
 
 test('the later practice cycle keeps correction in place and does not sprinkle speaking',()=>{
@@ -154,6 +197,8 @@ test('the isolated preview exposes skip-to-type and skip-speaking controls',()=>
  assert.match(app,/Skip speaking — type instead/);
  assert.match(app,/canUseServerListen/);
  assert.match(app,/Include one listening question in today’s 20/);
+ assert.match(app,/prepareQuestion\(s,content,now\(\),canListenNow\(\),true\)/);
+ assert.doesNotMatch(app,/settings\.speaking/);
 });
 
 for(const correct of [true,false])test(`listening text fallback consumes one daily slot after ${correct?'correct':'incorrect'} answer and resume`,()=>{
