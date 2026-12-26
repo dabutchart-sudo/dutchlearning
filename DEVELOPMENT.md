@@ -66,7 +66,9 @@ Package/asset version is 6.0.0 and the cache is `dutch-v6.0.0-20261218-home-test
 
 The owner explicitly authorised merge and deployment with the disclosed physical-device checks outstanding. PR #302 merged as `63232444233a2e810ce95c2940863e905eb08aa0`; PR #303 then retargeted to `main`, passed its exact-head checks and merged as `258c665119e9f368d2a647598fb2f8b70b0d18ae`. Post-merge [Tests run 50328275386](https://github.com/dabutchart-sudo/dutchlearning/actions/runs/50328275386) and [Pages deployment 50328277080](https://github.com/dabutchart-sudo/dutchlearning/actions/runs/50328277080) succeeded. The public package, HTML, service worker, reporting module and Progress CSS serve the V6.0.0 release version, cache, assets and 44px fix.
 
-Native VoiceOver/Larger Text, installed-iPhone-PWA lifecycle and genuine signed-in two-device freshness remain mandatory post-release acceptance checks; they have not been waived or claimed complete. No learner data, schema, authentication, provider, protected function or paid service was changed by the release. The standalone Flashcards fallback remains available. Rollback source is V5.1.210 `2218389b5f06268c236323f7789305b16079aba4`; preserve all compact-storage readers and learner history. See [the release record](docs/v6.0.0-release-candidate.md) for included scope, the consolidated owner session and rollback.
+On 22 December 2026, the owner reported that all four outstanding DAB-251 post-release acceptance checks passed: installed iPhone PWA/version/navigation/keyboard, native Larger Text and VoiceOver, offline reopen/resume/reconnect, and signed-in two-device freshness and recovery. This is owner-reported real-device acceptance. No additional implementation was required. No learner data, schema, authentication, provider, protected function or paid service was changed by the release. The standalone Flashcards fallback remains available. Rollback source is V5.1.210 `2218389b5f06268c236323f7789305b16079aba4`; preserve all compact-storage readers and learner history. See [the release record](docs/v6.0.0-release-candidate.md) for the consolidated acceptance and rollback.
+
+The owner also reported that DAB-253's remaining cold/warm iPhone and desktop loading performance checks passed on 22 December, following the shared device acceptance. The controlled synthetic Cards/report loader benchmark remains 42 to 21 requests, 7.44 to 3.72 MB and 1,281 to 651 ms median. The owner did not supply the new device-specific request, byte, p50 or p95 measurements. DAB-253 is accepted by the owner; no additional loading or rating changes are required.
 
 ## Draft PRs #302/#303 — phone validation, 17 December 2026
 
@@ -76,7 +78,8 @@ retry, loading and offline-cache checks. Focused fixes cover saved-proof resume,
 selected navigation, contrast, touch targets and stale asynchronous responses.
 The owner reported a phone-preview pass for navigation, saved-test typing and
 the three-card batch on 17 December. Broader browser/keyboard coverage,
-accessibility, installed-PWA and genuine cross-device checks remain unverified.
+accessibility, installed-PWA and genuine cross-device checks were outstanding
+at that preview checkpoint. The subsequent owner acceptance is recorded above.
 No production deployment or learner
 data change occurred; production remains V5.1.210. See
 [the validation record](docs/zin6-phone-validation-302-303.md) for evidence,
