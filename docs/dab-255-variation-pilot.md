@@ -1,5 +1,9 @@
 # DAB-255 — optional sentence variety trial
 
+## V6.0.4 optional release scope
+
+The owner passed both sets on iPhone and accepted the revised directions before explicitly authorising production release of the same prompts and flow. The Learn entry opens the separate optional activity, with a return link and a shared release switch. The page, release module and two unregistered content modules are cached for offline use. Results stay in page memory. This release contains no course registration, proof-vocabulary repair, added provider use or DAB-214 database work. Previous iPhone acceptance applies to the trial itself. Linear records the live verification.
+
 ## V6.0.3 preview trial — 26 December 2026
 
 The owner authorised the isolated 20-example preview. Five F2 prompts use vocabulary found in the F2 practice corpus. Fifteen optional A1.22 prompts cover directions and places and may include unfamiliar words. Both sets accept a typed response, show one Dutch model for comparison, and allow a self-check or skip. Results exist only in memory. The preview uses no learner account, paid calls, production route, stored evidence, scoring or schedule changes. Independent Dutch review is still a gate for any later normal-course integration.

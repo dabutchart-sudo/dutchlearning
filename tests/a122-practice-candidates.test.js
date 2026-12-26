@@ -36,7 +36,8 @@ test('A1.22 preview candidates introduce vocabulary gradually and keep the unres
  assert.deepEqual([...new Set(uncovered.flatMap(x=>tokens(x.nl).filter(word=>!familiar.has(word))))].sort(),['draai','draaien']);
 });
 
-test('A1.22 candidates remain outside live course, cache and app',()=>{
- for(const file of ['../src/content/registry.js','../index.html','../sw.js'])
+test('A1.22 candidates are cached for the standalone activity without registering them in Learning',()=>{
+ for(const file of ['../src/content/registry.js','../index.html','../src/ui/app.js'])
   assert.doesNotMatch(readFileSync(new URL(file,import.meta.url),'utf8'),/a122-practice-candidates/);
+ assert.ok(a122PracticeCandidates.every(row=>!content.byId[row.id]));
 });

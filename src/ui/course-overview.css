@@ -67,4 +67,5 @@
 .course-journey-details>summary{color:#174b76}
 .course-journey-details .course-panel{box-shadow:none;margin:0 0 14px;border:1px solid #e1e9e6}
 .course-journey-details summary:focus-visible{outline:3px solid #f28e67;outline-offset:2px}
-.course-speaking-exercises-action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;font-size:.85rem;text-align:center}
+.course-speaking-exercises-action,.course-sentence-variety-action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;font-size:.85rem;text-align:center}
+.course-optional-practice{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}

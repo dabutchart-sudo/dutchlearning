@@ -10,6 +10,7 @@
   .shell{max-width:1060px;margin:auto;padding:22px 22px calc(35px + env(safe-area-inset-bottom))}
   header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
   .brand{font-size:2rem;font-weight:850;letter-spacing:-.07em}.brand span{color:#ec9372}
+  .return{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:750}
   .dev{font-size:.77rem;font-weight:700;color:#815319;background:#fff0d8;padding:8px 12px;border-radius:99px}
   .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.8fr);gap:20px;align-items:start}
   .panel{background:#fff;border:1px solid #dce7e2;box-shadow:0 12px 36px #173b5910;border-radius:24px;padding:30px}
@@ -32,8 +33,8 @@
 </head>
 <body>
  <div class="shell">
-  <header><div class="brand" aria-label="Zin">Zin<span>.</span></div><span class="dev">Development · optional pilot</span></header>
-  <main class="layout">
+  <header><div id="brand" class="brand" aria-label="Zin">Zin<span>.</span></div><a id="back" class="return" href="../index.html" hidden>Back to Zin</a><span id="context" class="dev">Development · optional pilot</span></header>
+  <main id="trial" class="layout" hidden>
    <section class="panel" aria-labelledby="title">
     <h1 id="title">Sentence variety</h1>
     <p class="sub">Write a Dutch answer, then compare it with one sample. Skip any prompt you’d rather leave for later.</p>
@@ -48,46 +49,66 @@
      <div class="row"><button class="primary" id="reveal" type="button">Compare answer</button><button class="secondary" id="skip" type="button">Skip sentence</button></div>
      <div class="answer" id="answer" hidden tabindex="-1"><div class="small quiet">YOUR ANSWER</div><p id="your-answer"></p><div class="small quiet">ONE SAMPLE ANSWER</div><strong id="expected" lang="nl"></strong><p id="comparison"></p><div class="row"><button class="secondary" id="produced" type="button">I could produce it</button><button class="secondary" id="practice" type="button">I need more practice</button></div></div>
     </div>
-    <div id="summary" hidden aria-live="polite"><div class="question"><h2>Set complete</h2><p class="result" id="result"></p><p>These are your own impressions. Zin saves no answers or ratings from this preview.</p></div><button class="primary" id="restart" type="button">Try this set again</button></div>
+    <div id="summary" hidden aria-live="polite"><div class="question"><h2>Set complete</h2><p class="result" id="result"></p><p>These are your own impressions. Zin saves no answers or ratings from this activity.</p></div><button class="primary" id="restart" type="button">Try this set again</button></div>
    </section>
-   <aside class="panel aside" aria-labelledby="about"><h2 id="about">What to notice</h2><p>Can you use words you know in a sentence you haven’t practised before? If a prompt feels ambiguous or a Dutch sample sounds odd, note the prompt number and your wording.</p><p class="small">This preview is separate from your daily 20. Changing sets or refreshing clears your responses and self-checks.</p></aside>
+   <aside class="panel aside" aria-labelledby="about"><h2 id="about">What to notice</h2><p>Can you use words you know in a sentence you haven’t practised before? If a prompt feels ambiguous or a Dutch sample sounds odd, note the prompt number and your wording.</p><p class="small">This activity is separate from your daily 20. Changing sets or refreshing clears your responses and self-checks.</p></aside>
   </main>
+  <p id="unavailable" hidden>Sentence variety is currently unavailable.</p>
  </div>
  <script type="module">
   import {f2VariationCandidates} from '../src/content/f2-variation-pilot.js';
   import {a122PracticeCandidates} from '../src/content/a122-practice-candidates.js';
-  const sets={f2:f2VariationCandidates,directions:a122PracticeCandidates};
-  const $=id=>document.getElementById(id);let index=0,produced=0,needsPractice=0,skipped=0;
-  const selected=()=>sets[$('cohort').value];
-  const meter=document.querySelector('.meter');
-  function render(){
-   const cards=selected();
-   const done=index>=cards.length;
-   $('exercise').hidden=done;$('summary').hidden=!done;
-   $('cohort-note').textContent=$('cohort').value==='f2'?'The Dutch words in this set appear in F2 practice.':'Some words in this optional set may be unfamiliar.';
-   $('position').textContent=done?`${cards.length} of ${cards.length} prompts visited`:`Prompt ${index+1} of ${cards.length}`;
-   meter.setAttribute('aria-valuemax',String(cards.length));
-   meter.setAttribute('aria-valuenow',String(index));
-   meter.firstElementChild.style.width=`${index/cards.length*100}%`;
-   if(done){$('result').textContent=`${produced} felt retrievable · ${needsPractice} need more practice · ${skipped} skipped`;return;}
-   $('prompt').textContent=cards[index].en;$('expected').textContent=cards[index].nl;
-   $('response').value='';$('input').hidden=false;$('answer').hidden=true;$('reveal').hidden=false;
+  import {sentenceVarietyContext} from './variation-release.js';
+  const $=id=>document.getElementById(id);
+  const context=sentenceVarietyContext(location);
+  if(!context){
+   $('unavailable').hidden=false;
+   $('back').hidden=false;
+   $('brand').hidden=true;
+   $('context').hidden=true;
+  }else{
+   if(context==='practice'){
+    $('context').textContent='Optional practice';
+    $('back').hidden=false;
+    $('brand').hidden=true;
+   }
+   $('trial').hidden=false;
+   start();
   }
-  $('reveal').onclick=()=>{
-   const typed=$('response').value.trim();
-   $('your-answer').textContent=typed||'No answer entered';
-   $('comparison').textContent=typed?'Compare your wording and meaning. Another valid Dutch answer may also exist.':'No answer entered. Take a moment to read the sample, then choose how it felt.';
-   $('produced').disabled=!typed;
-   $('answer').hidden=false;$('reveal').hidden=true;$('input').hidden=true;$('answer').focus();
-  };
-  const advance=()=>{index++;render();(index<selected().length?$('response'):$('restart')).focus();};
-  const reset=()=>{index=0;produced=0;needsPractice=0;skipped=0;render();};
-  $('cohort').onchange=reset;
-  $('skip').onclick=()=>{skipped++;advance();};
-  $('produced').onclick=()=>{produced++;advance();};
-  $('practice').onclick=()=>{needsPractice++;advance();};
-  $('restart').onclick=()=>{reset();$('response').focus();};
-  render();
+  function start(){
+   const sets={f2:f2VariationCandidates,directions:a122PracticeCandidates};
+   let index=0,produced=0,needsPractice=0,skipped=0;
+   const selected=()=>sets[$('cohort').value];
+   const meter=document.querySelector('.meter');
+   function render(){
+    const cards=selected();
+    const done=index>=cards.length;
+    $('exercise').hidden=done;$('summary').hidden=!done;
+    $('cohort-note').textContent=$('cohort').value==='f2'?'The Dutch words in this set appear in F2 practice.':'Some words in this optional set may be unfamiliar.';
+    $('position').textContent=done?`${cards.length} of ${cards.length} prompts visited`:`Prompt ${index+1} of ${cards.length}`;
+    meter.setAttribute('aria-valuemax',String(cards.length));
+    meter.setAttribute('aria-valuenow',String(index));
+    meter.firstElementChild.style.width=`${index/cards.length*100}%`;
+    if(done){$('result').textContent=`${produced} felt retrievable · ${needsPractice} need more practice · ${skipped} skipped`;return;}
+    $('prompt').textContent=cards[index].en;$('expected').textContent=cards[index].nl;
+    $('response').value='';$('input').hidden=false;$('answer').hidden=true;$('reveal').hidden=false;
+   }
+   $('reveal').onclick=()=>{
+    const typed=$('response').value.trim();
+    $('your-answer').textContent=typed||'No answer entered';
+    $('comparison').textContent=typed?'Compare your wording and meaning. Another valid Dutch answer may also exist.':'No answer entered. Take a moment to read the sample, then choose how it felt.';
+    $('produced').disabled=!typed;
+    $('answer').hidden=false;$('reveal').hidden=true;$('input').hidden=true;$('answer').focus();
+   };
+   const advance=()=>{index++;render();(index<selected().length?$('response'):$('restart')).focus();};
+   const reset=()=>{index=0;produced=0;needsPractice=0;skipped=0;render();};
+   $('cohort').onchange=reset;
+   $('skip').onclick=()=>{skipped++;advance();};
+   $('produced').onclick=()=>{produced++;advance();};
+   $('practice').onclick=()=>{needsPractice++;advance();};
+   $('restart').onclick=()=>{reset();$('response').focus();};
+   render();
+  }
  </script>
 </body>
 </html>
