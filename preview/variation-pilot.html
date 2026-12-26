@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <title>Zin · Sentence variety trial</title>
+ <style>
+  :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#173b59;background:#f4f7f5;font-synthesis:none}
+  *{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}button{cursor:pointer}
+  .shell{max-width:1060px;margin:auto;padding:22px 22px calc(35px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+  .brand{font-size:2rem;font-weight:850;letter-spacing:-.07em}.brand span{color:#ec9372}
+  .return{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:750}
+  .dev{font-size:.77rem;font-weight:700;color:#815319;background:#fff0d8;padding:8px 12px;border-radius:99px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.8fr);gap:20px;align-items:start}
+  .panel{background:#fff;border:1px solid #dce7e2;box-shadow:0 12px 36px #173b5910;border-radius:24px;padding:30px}
+  .eyebrow{color:#16806b;font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+  h1{font-size:clamp(1.85rem,4vw,2.7rem);line-height:1.1;letter-spacing:-.045em;margin:10px 0}h2{font-size:1.15rem;margin:0 0 12px}
+  p{line-height:1.55;color:#58717b}.sub{margin:0 0 24px}.question{border-radius:18px;background:#ecf5f0;padding:22px;margin:20px 0}
+  .question small{display:block;color:#426768;font-weight:750;margin-bottom:8px}.question strong{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.3}
+  label{display:block;font-weight:750;margin:0 0 8px}textarea{width:100%;min-height:115px;resize:vertical;border:2px solid #c7dcd4;border-radius:14px;padding:15px;color:#173b59;background:#fff;line-height:1.45}
+  select{max-width:100%;min-height:44px;font:inherit;color:inherit;background:#fff;border:1px solid #c7dcd4;border-radius:12px;padding:8px 12px;margin-bottom:16px}
+  button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #e98c69;outline-offset:3px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.primary,.secondary{min-height:48px;border-radius:13px;padding:12px 18px;font-weight:760}
+  .primary{border:0;background:#174b68;color:#fff}.secondary{border:1px solid #c7dcd4;background:#fff;color:#174b68}.secondary:disabled{opacity:.55;cursor:default}
+  .answer{border-left:4px solid #2eaf8c;padding:7px 17px;margin-top:22px;background:#f6faf8;border-radius:0 12px 12px 0}.answer strong{font-size:1.3rem}.answer p{margin:7px 0}
+  .meter{height:7px;background:#e4eeea;border-radius:10px;overflow:hidden;margin:18px 0 0}.meter span{display:block;height:100%;width:0;background:#2eaf8c;transition:width .2s}
+  .aside{background:#e9f3ef}.aside ul{color:#405f64;line-height:1.6;padding-left:20px}.aside li+li{margin-top:10px}.aside a{color:#145d77;font-weight:700}
+  .small{font-size:.83rem}.quiet{color:#667e82}.result{font-size:1.15rem;color:#173b59;font-weight:760}
+  [hidden]{display:none!important}
+  @media(max-width:730px){.shell{padding:18px 16px calc(28px + env(safe-area-inset-bottom))}.layout{grid-template-columns:1fr}.panel{padding:22px}.aside{order:2}header{margin-bottom:20px}.dev{max-width:150px;text-align:center}.row button{flex:1 1 145px}}
+ </style>
+</head>
+<body>
+ <div class="shell">
+  <header><div id="brand" class="brand" aria-label="Zin">Zin<span>.</span></div><a id="back" class="return" href="../index.html" hidden>Back to Zin</a><span id="context" class="dev">Development · optional pilot</span></header>
+  <main id="trial" class="layout" hidden>
+   <section class="panel" aria-labelledby="title">
+    <h1 id="title">Sentence variety</h1>
+    <p class="sub">Write a Dutch answer, then compare it with one sample. Skip any prompt you’d rather leave for later.</p>
+    <label for="cohort">Choose a set</label>
+    <select id="cohort"><option value="f2">F2 · 5 familiar-word sentences</option><option value="directions">A1.22 · 15 directions and places (optional)</option></select>
+    <p class="small" id="cohort-note"></p>
+    <div class="small quiet" id="position" aria-live="polite"></div>
+    <div class="meter" role="progressbar" aria-label="Pilot prompts completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+    <div id="exercise">
+     <div class="question"><small>WRITE IN DUTCH</small><strong id="prompt"></strong></div>
+     <div id="input"><label for="response">Your sentence</label><textarea id="response" lang="nl" autocomplete="off" spellcheck="false"></textarea></div>
+     <div class="row"><button class="primary" id="reveal" type="button">Compare answer</button><button class="secondary" id="skip" type="button">Skip sentence</button></div>
+     <div class="answer" id="answer" hidden tabindex="-1"><div class="small quiet">YOUR ANSWER</div><p id="your-answer"></p><div class="small quiet">ONE SAMPLE ANSWER</div><strong id="expected" lang="nl"></strong><p id="comparison"></p><div class="row"><button class="secondary" id="produced" type="button">I could produce it</button><button class="secondary" id="practice" type="button">I need more practice</button></div></div>
+    </div>
+    <div id="summary" hidden aria-live="polite"><div class="question"><h2>Set complete</h2><p class="result" id="result"></p><p>These are your own impressions. Zin saves no answers or ratings from this activity.</p></div><button class="primary" id="restart" type="button">Try this set again</button></div>
+   </section>
+   <aside class="panel aside" aria-labelledby="about"><h2 id="about">What to notice</h2><p>Can you use words you know in a sentence you haven’t practised before? If a prompt feels ambiguous or a Dutch sample sounds odd, note the prompt number and your wording.</p><p class="small">This activity is separate from your daily 20. Changing sets or refreshing clears your responses and self-checks.</p></aside>
+  </main>
+  <p id="unavailable" hidden>Sentence variety is currently unavailable.</p>
+ </div>
+ <script type="module">
+  import {f2VariationCandidates} from '../src/content/f2-variation-pilot.js';
+  import {a122PracticeCandidates} from '../src/content/a122-practice-candidates.js';
+  import {sentenceVarietyContext} from './variation-release.js';
+  const $=id=>document.getElementById(id);
+  const context=sentenceVarietyContext(location);
+  if(!context){
+   $('unavailable').hidden=false;
+   $('back').hidden=false;
+   $('brand').hidden=true;
+   $('context').hidden=true;
+  }else{
+   if(context==='practice'){
+    $('context').textContent='Optional practice';
+    $('back').hidden=false;
+    $('brand').hidden=true;
+   }
+   $('trial').hidden=false;
+   start();
+  }
+  function start(){
+   const sets={f2:f2VariationCandidates,directions:a122PracticeCandidates};
+   let index=0,produced=0,needsPractice=0,skipped=0;
+   const selected=()=>sets[$('cohort').value];
+   const meter=document.querySelector('.meter');
+   function render(){
+    const cards=selected();
+    const done=index>=cards.length;
+    $('exercise').hidden=done;$('summary').hidden=!done;
+    $('cohort-note').textContent=$('cohort').value==='f2'?'The Dutch words in this set appear in F2 practice.':'Some words in this optional set may be unfamiliar.';
+    $('position').textContent=done?`${cards.length} of ${cards.length} prompts visited`:`Prompt ${index+1} of ${cards.length}`;
+    meter.setAttribute('aria-valuemax',String(cards.length));
+    meter.setAttribute('aria-valuenow',String(index));
+    meter.firstElementChild.style.width=`${index/cards.length*100}%`;
+    if(done){$('result').textContent=`${produced} felt retrievable · ${needsPractice} need more practice · ${skipped} skipped`;return;}
+    $('prompt').textContent=cards[index].en;$('expected').textContent=cards[index].nl;
+    $('response').value='';$('input').hidden=false;$('answer').hidden=true;$('reveal').hidden=false;
+   }
+   $('reveal').onclick=()=>{
+    const typed=$('response').value.trim();
+    $('your-answer').textContent=typed||'No answer entered';
+    $('comparison').textContent=typed?'Compare your wording and meaning. Another valid Dutch answer may also exist.':'No answer entered. Take a moment to read the sample, then choose how it felt.';
+    $('produced').disabled=!typed;
+    $('answer').hidden=false;$('reveal').hidden=true;$('input').hidden=true;$('answer').focus();
+   };
+   const advance=()=>{index++;render();(index<selected().length?$('response'):$('restart')).focus();};
+   const reset=()=>{index=0;produced=0;needsPractice=0;skipped=0;render();};
+   $('cohort').onchange=reset;
+   $('skip').onclick=()=>{skipped++;advance();};
+   $('produced').onclick=()=>{produced++;advance();};
+   $('practice').onclick=()=>{needsPractice++;advance();};
+   $('restart').onclick=()=>{reset();$('response').focus();};
+   render();
+  }
+ </script>
+</body>
+</html>

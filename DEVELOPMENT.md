@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V6.0.3**.
+- Current documented release: **Zin V6.0.4**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,10 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## DAB-255 — V6.0.4 optional sentence variety trial
+
+The owner accepted both sets and the revised directions on iPhone and authorised production release of the same standalone activity. Learn offers Optional sentence variety with five F2 and fifteen optional A1.22 prompts. Typed comparison, self-check and skip remain session-only and ungraded. The candidate sentences stay outside Learning selection and the course and proof registry. The daily 20, scoring, proofs, schedules, learner history, auth, sync, providers and costs retain their current behaviour. Release cache: dutch-v6.0.4-20261226-sentence-variety. The switch in preview/variation-release.js disables the Learn entry and direct production route after republishing. Full rollback source is V6.0.3 main at a1952e1. See [the trial record](docs/dab-255-variation-pilot.md) and [DAB-255](https://linear.app/dabutchart/issue/DAB-255) for evaluation and deployment evidence.
 
 ## DAB-252 / DAB-254 — V6.0.3 Tests and Home presentation
 

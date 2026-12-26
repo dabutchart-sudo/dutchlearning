@@ -57,6 +57,8 @@ The normal session may contain a short, finite listening beat. Owner direction, 
 
 Speaking remains optional when talking is inconvenient or the device cannot capture speech. Skipping converts the same item to its typed equivalent without dropping it, adding another question, or awarding speaking evidence. The oral offer is not repeated that study day after skipping or answering it. Mastery and retention proofs remain finite written checks until an explicit later design decision changes that rule.
 
+The optional sentence variety trial in Learn offers five F2 examples and fifteen optional A1.22 direction and location examples. The learner writes an answer, compares it with one model, and can self-check or skip. The trial is ungraded, session-only and separate from the daily 20, course selection and formal proofs.
+
 ## Capability model
 
 Zin records distinct evidence rather than treating every correct answer as interchangeable.

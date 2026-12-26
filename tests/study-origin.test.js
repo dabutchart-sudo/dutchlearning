@@ -34,7 +34,7 @@ test('development presentation cannot be mistaken for production',()=>{
 });
 
 test('origin distinction is shipped, cached and documented',()=>{
- assert.match(index,/study-origin\.js\?v=6\.0\.3/);
+ assert.match(index,/study-origin\.js\?v=6\.0\.4/);
  assert.match(sw,/src\/engine\/study-origin\.js/);
  assert.match(sw,/src\/ui\/study-origin\.js/);
  assert.match(css,/\.study-origin-banner\{/);
