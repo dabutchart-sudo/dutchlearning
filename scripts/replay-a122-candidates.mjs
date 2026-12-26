@@ -11,8 +11,9 @@ const original=registerPacks([JSON.parse(readFileSync(new URL('../src/content/fo
 const models=original.sentences.filter(x=>x.concept==='A1.22'&&x.pool==='practice');
 function proposed(row){
  const words=row.nl.split(/\s+/);
- const verbForm=words.find(word=>['draaien','draai','ligt','is','wacht','lopen'].includes(word));
- const verb=({draaien:'draaien',draai:'draaien',ligt:'liggen',is:'zijn',wacht:'wachten',lopen:'lopen'})[verbForm];
+ const aliases={gaan:'gaan',ga:'gaan',ligt:'liggen',is:'zijn',wacht:'wachten',lopen:'lopen'};
+ const verbForm=words.find(word=>Object.hasOwn(aliases,word));
+ const verb=aliases[verbForm];
  const model=models.find(x=>x.verb===verb);
  if(!model)throw Error(`${row.id}: missing A1.22 verb model`);
  const index=words.indexOf(verbForm);

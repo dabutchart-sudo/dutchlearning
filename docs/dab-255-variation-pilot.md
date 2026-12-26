@@ -1,4 +1,20 @@
-# DAB-255 — optional F2 variation pilot
+# DAB-255 — optional sentence variety trial
+
+## V6.0.3 preview trial — 26 December 2026
+
+The owner authorised the isolated 20-example preview. Five F2 prompts use vocabulary found in the F2 practice corpus. Fifteen optional A1.22 prompts cover directions and places and may include unfamiliar words. Both sets accept a typed response, show one Dutch model for comparison, and allow a self-check or skip. Results exist only in memory. The preview uses no learner account, paid calls, production route, stored evidence, scoring or schedule changes. Independent Dutch review is still a gate for any later normal-course integration.
+
+Editorial choices for this preview:
+
+- A1.22 candidate 01 is **Wij gaan bij de kerk rechtsaf.** The English remains “We turn right at the church.”
+- A1.22 candidate 11 is **Ik ga bij het hotel linksaf.** The English remains “I turn left at the hotel.”
+- F2's bicycle prompt is now **I am looking for a bicycle.** Its Dutch model remains *Ik zoek een fiets.*
+
+The two direction phrases use *gaan* with the directional adverbs *rechtsaf* and *linksaf*. [Taaladvies.net](https://taaladvies.net/rechtsaf-slaan-of-rechts-afslaan/) describes this construction. Neither exact sentence matches registered course material or crosses the existing proof-overlap limit.
+
+The figures below about full coverage belong to the earlier wording. With the revised pack, the catalogue audit reduces flagged A1.22 proof rows from 21 to **three**, which still contain the exact forms *draai* or *draaien*. The current scheduler replay presents 9 of the 15 candidates in the all-correct case and 11 when every fifth answer is wrong. The separate hypothetical-gate replay reaches 37 eligible proof rows in both complete-history cases, 36 with every second earlier row, and blocks the sparse-history case at 14 of 30. This does not justify enabling the gate or registering these candidates. The isolated preview leaves the live course and unseen proof pools untouched.
+
+Run `node scripts/build-variation-preview.mjs <output.html>` to export both sets in a single self-contained page. For the device trial, check the five F2 prompts first and use the optional A1.22 set to review direction prompts 1 and 11. Note any ambiguous English prompts, unfamiliar vocabulary, or Dutch answers the learner would naturally phrase differently. Skip any item that cannot yet be attempted.
 
 ## V6.0.0 refresh — 21 December 2026
 

@@ -22,7 +22,7 @@ try{
  ]);
  const pack=JSON.parse(readFileSync(join(temporary,'src/content/foundation-a1.json'),'utf8'));
  const base=registerPacks([pack]),models=base.sentences.filter(x=>x.concept==='A1.22'&&x.pool==='practice');
- const aliases={draaien:'draaien',draai:'draaien',ligt:'liggen',is:'zijn',wacht:'wachten',lopen:'lopen'};
+ const aliases={gaan:'gaan',ga:'gaan',ligt:'liggen',is:'zijn',wacht:'wachten',lopen:'lopen'};
  const candidates=a122PracticeCandidates.map(row=>{
   const words=row.nl.split(/\s+/),form=words.find(word=>aliases[word]),verb=aliases[form],model=models.find(x=>x.verb===verb);
   if(!model)throw Error(`${row.id}: missing verb metadata`);

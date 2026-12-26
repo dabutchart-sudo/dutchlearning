@@ -25,6 +25,9 @@ test('pilot candidates recombine only F2 practice words and do not reuse course 
 test('pilot stays outside registered course and proof selection',()=>{
  const source=readFileSync(new URL('../preview/variation-pilot.html',import.meta.url),'utf8');
  assert.match(source,/f2-variation-pilot\.js/);
+ assert.match(source,/a122-practice-candidates\.js/);
+ assert.match(source,/Skip sentence/);
+ assert.doesNotMatch(source,/localStorage|sessionStorage|indexedDB|fetch\s*\(|sendBeacon/);
  assert.doesNotMatch(readFileSync(new URL('../src/content/registry.js',import.meta.url),'utf8'),/f2-variation-pilot/);
  assert.doesNotMatch(readFileSync(new URL('../index.html',import.meta.url),'utf8'),/variation-pilot/);
  assert.doesNotMatch(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/variation-pilot/);

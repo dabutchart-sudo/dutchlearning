@@ -11,7 +11,7 @@ const through=new Set(content.concepts.slice(0,position+1).map(x=>x.id));
 const prior=content.sentences.filter(x=>x.pool==='practice'&&through.has(x.concept));
 const proof=content.sentences.filter(x=>x.pool==='proof'&&x.concept==='A1.22');
 
-test('A1.22 candidates cover flagged proof tokens with gradual introductions and no exact reuse',()=>{
+test('A1.22 preview candidates introduce vocabulary gradually and keep the unresolved proof coverage visible',()=>{
  const seen=new Set(content.sentences.map(x=>normalize(x.nl)));
  const familiar=new Set(prior.flatMap(x=>tokens(x.nl)));
  const initiallyUncovered=proof.filter(x=>tokens(x.nl).some(word=>!familiar.has(word))).length;
@@ -31,7 +31,9 @@ test('A1.22 candidates cover flagged proof tokens with gradual introductions and
   assert.ok(closest<.7,`${row.id} is too close to an A1.22 proof sentence`);
   tokens(row.nl).forEach(word=>familiar.add(word));
  }
- assert.deepEqual(proof.filter(x=>tokens(x.nl).some(word=>!familiar.has(word))).map(x=>x.id),[]);
+ const uncovered=proof.filter(x=>tokens(x.nl).some(word=>!familiar.has(word)));
+ assert.equal(uncovered.length,3);
+ assert.deepEqual([...new Set(uncovered.flatMap(x=>tokens(x.nl).filter(word=>!familiar.has(word))))].sort(),['draai','draaien']);
 });
 
 test('A1.22 candidates remain outside live course, cache and app',()=>{
