@@ -51,3 +51,15 @@ The private schema has row-level security enabled and no browser table grants. A
 `verify-sentence-bank.mjs` runs the hosted checks with an anonymous caller, a signed-in non-member and two independent sessions for one allowlisted synthetic user. Use the three `ZIN_PILOT_*` credential variables documented by the verification script and a synthetic card with two approved sentences. The test simulates disconnecting one client, makes a concurrent edit, reconnects, and replays the exposure from both sessions. The browser device preview still uses its isolated file. This deployment contains the hosted store and client adapter for verification. It does not connect the installed PWA or include automated review, provider calls, real cards or real learner history.
 
 Verification used temporary synthetic accounts, which were disabled and removed from the allowlist after the checks. The security advisor flagged the deliberately closed RLS tables and the project’s default leaked-password-protection setting. Add a new authorized identity before further hosted testing. Removing its allowlist entry disables pilot access immediately while preserving synthetic evidence and leaving the separate file-backed preview available.
+
+## Hosted iPhone and Mac preview
+
+The Windows preview can serve the same interface from the private Supabase pilot on a separate LAN port. Launch it on a private network with `ZIN_PILOT_DEVICE_CONFIG` pointing to a private local JSON file containing the pilot publishable key, a synthetic Auth email and password, a 12-character test code, and the access expiry. The launcher takes the bind address and port as before. Passcode entry creates a separate ordinary Supabase Auth session for each device. The browser only receives a local session cookie. The synthetic membership is time limited, and the bridge checks both the allowed host and the origin of write requests. The file-backed development mode is unchanged.
+
+Open the same hosted preview on iPhone and Mac, enter the test code on each, and select **lopen**:
+
+1. On iPhone tap **Show hint**, then **Reveal answer**. Both show the same sentence and Mac sees the shared exposure count increase once. Use **Refresh** if it has not appeared yet.
+2. On Mac use **Edit** on the example just shown. Change its English wording and save. Look for **Pending** on iPhone, then tap **Next review** and **Reveal answer**. The other approved example should appear.
+3. On iPhone tap **Simulate offline**, then **Next review** and **Reveal answer**. The word’s English meaning remains available and the optional sentence is omitted. Tap **Resume connection** and start another review to see the current approved example again.
+
+The hosted device test covers storage, edit invalidation, exposure sharing and offline behaviour. Mock generation, mock review and simulated spending remain available in the file-backed preview. The hosted device interface makes no provider requests and does not connect to the production project.

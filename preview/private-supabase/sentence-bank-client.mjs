@@ -56,11 +56,15 @@ export function createPrivateSentenceBank({publishableKey, getAccessToken, fetch
     return rpc('edit', {p_sentence_id: sentenceId, p_revision: revision, p_nl: nl, p_en: en});
   }
 
+  function expose({presentationId, sentenceId, revision, shownAt}) {
+    return rpc('expose', {p_presentation_id: presentationId, p_sentence_id: sentenceId, p_revision: revision, p_shown_at: shownAt});
+  }
+
   async function syncExposures(queue) {
     const pending = [];
     for (const {presentationId, sentenceId, revision, shownAt} of queue) {
       try {
-        await rpc('expose', {p_presentation_id: presentationId, p_sentence_id: sentenceId, p_revision: revision, p_shown_at: shownAt});
+        await expose({presentationId, sentenceId, revision, shownAt});
       } catch {
         pending.push({presentationId, sentenceId, revision, shownAt});
       }
@@ -68,5 +72,5 @@ export function createPrivateSentenceBank({publishableKey, getAccessToken, fetch
     return pending;
   }
 
-  return {snapshot, prepare, edit, syncExposures};
+  return {snapshot, prepare, edit, expose, syncExposures};
 }
