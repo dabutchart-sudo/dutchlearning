@@ -30,4 +30,14 @@ After owner approval of the replacement model, deploy the isolated function afte
 
 The isolated pilot engine checks approval against the exact bilingual revision and card meaning, applies the existing lexical rule, and uses supplied exposures to rank eligible examples. The fixture tests cover revisions, shared duplicate history, distinct card senses, fallback, and one exposure for a Hint/reveal pair. The production review screen still uses its current picker. Exposure fixtures include a derived pair key to compare duplicates. A persistent event should store sentence and revision IDs, with the key resolved from the applicable revision.
 
-Next, build a synthetic-backed persistence adapter and test concurrent edits and replayed exposure events. Use fake generator and reviewer replies to test held and rejected outcomes, and simulated charges to test daily/monthly reservations before any live pilot request.
+## Device-test preview
+
+The preview serves 24 synthetic cards, including separable and irregular verbs and same-headword cards with different meanings. The single local server shares an isolated JSON store between devices. The store keeps immutable revisions and review decisions, rejects an edit or review when it uses an obsolete revision, and deduplicates replayed exposures by presentation ID. The generator and reviewer both use local scripted responses. Their credit reservations share one simulated limit, with usage reported separately. The fixture uses 9 daily credits and 18 monthly credits. No Supabase schema, hosted access controls, real review quality, or live provider billing have been validated by this preview.
+
+Launch locally with `node preview/serve-sentence-bank.mjs`. For two devices on the same private network, pass the Windows device’s LAN IPv4 address and port as arguments. The default port is 8786. Both devices open the same address. The server prints the isolated state-file path. A new run uses fresh fixtures unless that path is supplied as the third argument. Do not use real learner content in this preview.
+
+1. Open the preview on iPhone and Mac and leave **lopen** selected. On iPhone choose **Show hint**, then **Reveal answer**. Both actions show the same example and the shared exposure count increases once on Mac.
+2. On Mac edit the first example’s English wording. It should show **Pending · revision 2** on both devices within a few seconds. Start the next review on iPhone and reveal the remaining approved pair. On Mac run the mock **Pass** review and check that revision 2 becomes **Approved**.
+3. Generate a mock example. It should appear separately with pending review. Try the **Uncertain**, **Reject** or **Malformed response** reviewer options and confirm the affected pair stays out of rotation. The credit line tracks mock generation and review separately. Running through the daily cap should show a blocked request.
+
+The approved production replacement check under DAB-284 is a separate task. This preview has no dependency on that function and runs without paid calls.
