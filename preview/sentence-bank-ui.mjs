@@ -1,0 +1,219 @@
+import {selectPilotSentence} from '/engine/flashcard-sentence-pilot.js';
+
+const get = id => document.getElementById(id);
+const pendingKey = 'zin-synthetic-sentence-exposures';
+let state, presentation, editing, retry;
+let pending = [];
+let busy = false;
+try { pending = JSON.parse(localStorage.getItem(pendingKey) || '[]'); } catch {}
+
+const makeId = () => [...crypto.getRandomValues(new Uint8Array(16))]
+  .map(byte => byte.toString(16).padStart(2, '0')).join('');
+const currentCard = () => state?.cards.find(card => card.id === get('card').value);
+const note = message => { get('message').textContent = message; };
+
+async function api(route, body) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const options = body ? {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+    } : {cache: 'no-store'};
+    const response = await fetch('/api/' + route, {...options, signal: controller.signal});
+    const data = await response.json();
+    if (!response.ok) throw Object.assign(new Error(data.error), {status: response.status});
+    return data;
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('The synthetic preview did not respond. Try again when connected.');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function rememberQueue() {
+  try { localStorage.setItem(pendingKey, JSON.stringify(pending)); } catch {}
+}
+
+async function syncExposures() {
+  for (const item of [...pending]) {
+    try {
+      await api('exposure', item);
+    } catch (error) {
+      if (![400, 404, 409].includes(error.status)) return;
+    }
+    pending = pending.filter(candidate => candidate.presentationId !== item.presentationId);
+    rememberQueue();
+  }
+}
+
+function paragraph(value, lang) {
+  const result = document.createElement('p');
+  if (lang) result.lang = lang;
+  result.textContent = value;
+  return result;
+}
+
+function button(label, action) {
+  const result = document.createElement('button');
+  result.type = 'button';
+  result.textContent = label;
+  result.onclick = action;
+  return result;
+}
+
+function render() {
+  const card = currentCard();
+  if (!card) return;
+  get('word').textContent = card.dutch;
+  const count = state.exposures.filter(item => item.cardId === card.id).length;
+  get('exposures').textContent = `Shared sentence exposures: ${count}`;
+  const b = state.budget;
+  get('budget').textContent = `Mock credits · Today ${b.day}/${b.dayLimit} · This month ${b.month}/${b.monthLimit} · Generation ${b.generation}, review ${b.review} this month`;
+  const entries = state.pairs.filter(pair => pair.cardId === card.id).map(pair => {
+    const article = document.createElement('article');
+    const title = document.createElement('h3');
+    const decision = pair.review;
+    const status = decision?.status ?? 'pending';
+    title.textContent = `${status[0].toUpperCase() + status.slice(1)} · revision ${pair.revision}`;
+    article.append(title, paragraph(pair.nl, 'nl'), paragraph(pair.en, 'en'));
+    if (decision?.reason) article.append(paragraph(decision.reason));
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(button('Edit', () => openEditor(pair)), button('Run mock review', () => runMock('review', pair)));
+    article.append(actions);
+    return article;
+  });
+  get('sentences').replaceChildren(...entries);
+  updateButtons();
+}
+
+function updateButtons() {
+  const enabled = Boolean(currentCard()) && !busy;
+  const generationScenario = ['approved', 'malformed', 'unavailable'].includes(get('scenario').value);
+  get('generate').disabled = !enabled || !generationScenario;
+  for (const id of ['start', 'hint', 'reveal']) get(id).disabled = !enabled;
+  for (const item of document.querySelectorAll('#sentences button, #edit button')) item.disabled = busy;
+}
+
+async function refresh() {
+  try {
+    await syncExposures();
+    const next = await api('state');
+    if (!state) {
+      for (const card of next.cards) {
+        get('card').append(new Option(`${card.dutch} · ${card.english}`, card.id));
+      }
+    }
+    if (!state || next.revision >= state.revision) {
+      const changed = next.revision !== state?.revision || next.budget.day !== state?.budget.day ||
+        next.budget.month !== state?.budget.month;
+      state = next;
+      if (changed) render();
+    }
+    get('connection').textContent = 'Development · Synthetic data';
+    return true;
+  } catch {
+    get('connection').textContent = 'Development · Offline';
+    return false;
+  }
+}
+
+async function action(callback) {
+  if (busy || !currentCard()) return;
+  busy = true;
+  updateButtons();
+  try {
+    const result = await callback();
+    if (result) note(result.message);
+  } catch (error) {
+    note(error.message);
+  } finally {
+    busy = false;
+    updateButtons();
+    await refresh();
+  }
+}
+
+function openEditor(pair) {
+  editing = {sentenceId: pair.id, revision: pair.revision};
+  get('nl').value = pair.nl;
+  get('en').value = pair.en;
+  get('edit').hidden = false;
+  get('nl').focus();
+}
+
+function closeEditor() {
+  editing = null;
+  get('edit').hidden = true;
+}
+
+function runMock(route, pair) {
+  const target = pair ? {sentenceId: pair.id, revision: pair.revision} : {cardId: currentCard().id};
+  const body = {...target, scenario: get('scenario').value};
+  const signature = JSON.stringify([route, body]);
+  return action(async () => {
+    if (retry?.signature !== signature) retry = {signature, id: makeId()};
+    const result = await api(route, {...body, requestId: retry.id});
+    retry = null;
+    return result;
+  });
+}
+
+function newPresentation() {
+  presentation = undefined;
+  get('shown').replaceChildren();
+  note('');
+}
+
+async function display(reveal) {
+  if (busy || !currentCard()) return;
+  // Refresh immediately before showing a new pair. An already shown pair
+  // stays on this presentation so that Hint and Reveal remain consistent.
+  if (presentation === undefined) {
+    busy = true;
+    updateButtons();
+    const loaded = await refresh();
+    const card = currentCard();
+    presentation = loaded ? selectPilotSentence(card, state.pairs.filter(pair => pair.cardId === card.id), {
+      presentationId: makeId(), exposures: state.exposures,
+    }) : null;
+    if (presentation) {
+      const {presentationId, sentenceId, revision} = presentation;
+      pending.push({presentationId, sentenceId, revision, shownAt: new Date().toISOString()});
+      rememberQueue();
+      void refresh();
+    }
+    busy = false;
+    updateButtons();
+  }
+  const parts = [];
+  if (reveal) parts.push(paragraph(currentCard().english, 'en'));
+  if (presentation) parts.push(paragraph(presentation.nl, 'nl'));
+  if (presentation && reveal) parts.push(paragraph(presentation.en, 'en'));
+  if (!presentation) parts.push(paragraph('No approved sentence is available for this review.'));
+  get('shown').replaceChildren(...parts);
+}
+
+get('card').onchange = () => { closeEditor(); newPresentation(); render(); };
+get('scenario').onchange = updateButtons;
+get('cancel').onclick = closeEditor;
+get('edit').onsubmit = event => {
+  event.preventDefault();
+  if (!editing) return;
+  const body = {...editing, nl: get('nl').value, en: get('en').value};
+  void action(async () => {
+    const result = await api('edit', body);
+    closeEditor();
+    return result;
+  });
+};
+get('generate').onclick = () => runMock('generate');
+get('refresh').onclick = refresh;
+get('start').onclick = newPresentation;
+get('hint').onclick = () => display(false);
+get('reveal').onclick = () => display(true);
+updateButtons();
+void refresh();
+setInterval(() => { if (!document.hidden) void refresh(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });

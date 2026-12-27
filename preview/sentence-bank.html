@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zin · Sentence bank pilot</title>
+  <link rel="stylesheet" href="/sentence-bank.css">
+  <script type="module" src="/sentence-bank-ui.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">Zin<span>.</span></p>
+      <p class="environment" id="connection">Development · Synthetic data</p>
+    </header>
+    <h1>Flashcard sentence bank</h1>
+    <label for="card">Synthetic flashcard</label>
+    <select id="card"></select>
+    <p id="message" role="status"></p>
+    <div class="layout">
+      <section aria-labelledby="review">
+        <h2 id="review">Try a review</h2>
+        <p id="word" class="word" lang="nl"></p>
+        <div id="shown" aria-live="polite"></div>
+        <div class="actions">
+          <button type="button" id="start">Next review</button>
+          <button type="button" id="hint">Show hint</button>
+          <button type="button" id="reveal">Reveal answer</button>
+        </div>
+        <p id="exposures"></p>
+      </section>
+      <section aria-labelledby="bank">
+        <h2 id="bank">Sentence maintenance</h2>
+        <label for="scenario">Mock response</label>
+        <select id="scenario">
+          <option value="approved">Pass</option>
+          <option value="uncertain">Uncertain</option>
+          <option value="rejected">Reject</option>
+          <option value="malformed">Malformed response</option>
+          <option value="unavailable">Service unavailable</option>
+        </select>
+        <div class="actions">
+          <button type="button" id="generate">Generate mock example</button>
+          <button type="button" id="refresh">Refresh</button>
+        </div>
+        <p id="budget"></p>
+        <div id="sentences"></div>
+        <form id="edit" hidden>
+          <h3>Edit sentence</h3>
+          <label for="nl">Dutch</label>
+          <textarea id="nl" lang="nl" maxlength="500" required></textarea>
+          <label for="en">English</label>
+          <textarea id="en" maxlength="500" required></textarea>
+          <div class="actions">
+            <button type="submit">Save edit</button>
+            <button type="button" id="cancel">Cancel</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

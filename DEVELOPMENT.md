@@ -792,7 +792,7 @@ Validation: 678/678 tests pass on the isolated release source; 633/633 pass in t
 
 ## Flashcard sentence generation recovery and sentence-bank proposal
 
-[DAB-284](https://linear.app/dabutchart/issue/DAB-284) tracks recovery of the shared sentence generator. Production version 17 still calls GPT-5 mini, which OpenAI shut down on 11 December 2026. The local candidate uses GPT-6.1 Terra and provides safe diagnostic references. Production deployment, an authenticated live check and owner approval of the model and associated costs are pending. [DAB-214](https://linear.app/dabutchart/issue/DAB-214) remains In Progress with a draft exact-pair approval trial. The [sentence-bank proposal](docs/flashcard-sentence-banks.md) describes how to reuse that work for a persistent pilot. The approval migration and seed remain unapplied.
+[DAB-284](https://linear.app/dabutchart/issue/DAB-284) tracks recovery of the shared sentence generator. On 27 December, Supabase deployed version 18 with GPT-6.1 Terra and safe diagnostic references after GitHub Tests and owner approval. The deployed source matched [draft PR #341](https://github.com/dabutchart-sudo/dutchlearning/pull/341) and preflight returned 204. The approved live replacement check is pending the UTC quota reset. [DAB-214](https://linear.app/dabutchart/issue/DAB-214) remains In Progress with its draft exact-pair approval trial. The [sentence-bank preview](docs/flashcard-sentence-banks.md) adds 24 synthetic cards, shared local persistence, mock generation and review, and simulated spending reservations for iPhone/Mac testing. The approval migration and seed remain unapplied.
 
 
 
