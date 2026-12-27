@@ -790,9 +790,9 @@ Real iPhone Chrome/SwiftKey and installed-PWA validation remains required. Load 
 Validation: 678/678 tests pass on the isolated release source; 633/633 pass in the preserved primary checkout. Focused checks pass 20/20. Syntax and whitespace checks pass. Exact follow-up diff reviewed; browser/device rendering remains unverified. Release status will be confirmed after commit/CI/deployment. DAB-215 tracks the follow-up and remains In Progress until device acceptance.
 
 
-## Proposed Flashcard example-quality audit — DAB-214
+## Flashcard sentence generation recovery and sentence-bank proposal
 
-[DAB-214](https://linear.app/dabutchart/issue/DAB-214) remains Backlog. It calls for a read-only audit and an owner-reviewed quality-gate proposal covering target-word use, grammar/naturalness, intended sense, English translation, saved originals/caches, uncertainty fallback and validation evidence. Additional AI review is a possible supplement only, with owner-approved daily/monthly caps before paid work. Reviewed-only normal examples, protected-generator changes and data/cache-model changes remain proposals, not implemented or approved policy. `DESIGN.md` is unchanged.
+[DAB-284](https://linear.app/dabutchart/issue/DAB-284) tracks recovery of the shared sentence generator. Production version 17 still calls GPT-5 mini, which OpenAI shut down on 11 December 2026. The local candidate uses GPT-6.1 Terra and provides safe diagnostic references. Production deployment, an authenticated live check and owner approval of the model and associated costs are pending. [DAB-214](https://linear.app/dabutchart/issue/DAB-214) remains In Progress with a draft exact-pair approval trial. The [sentence-bank proposal](docs/flashcard-sentence-banks.md) describes how to reuse that work for a persistent pilot. The approval migration and seed remain unapplied.
 
 
 
