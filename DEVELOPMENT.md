@@ -794,6 +794,8 @@ Validation: 678/678 tests pass on the isolated release source; 633/633 pass in t
 
 [DAB-284](https://linear.app/dabutchart/issue/DAB-284) tracks recovery of the shared sentence generator. On 27 December, Supabase deployed version 18 with GPT-6.1 Terra and safe diagnostic references after GitHub Tests and owner approval. The deployed source matched [draft PR #341](https://github.com/dabutchart-sudo/dutchlearning/pull/341) and preflight returned 204. The approved live replacement check is pending the UTC quota reset. [DAB-214](https://linear.app/dabutchart/issue/DAB-214) remains In Progress with its draft exact-pair approval trial. The [sentence-bank preview](docs/flashcard-sentence-banks.md) adds 24 synthetic cards, shared local persistence, mock generation and review, and simulated spending reservations for iPhone/Mac testing. The approval migration and seed remain unapplied.
 
+The owner passed all three checks on the file-backed iPhone/Mac preview. A separate Supabase Free project now hosts the same synthetic cohort behind a private authenticated API. Its SQL is isolated from production migrations. The hosted verification covers denied access, concurrent editing, approval invalidation, exposure replay across sessions, and the offline optional-example fallback. The production Flashcards picker and standalone fallback remain intact.
+
 
 
 ## F4 unseen-proof recovery — local candidate, 1 December 2026
