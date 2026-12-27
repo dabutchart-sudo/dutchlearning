@@ -5,7 +5,12 @@ const pendingKey = 'zin-synthetic-sentence-exposures';
 let state, presentation, editing, retry;
 let pending = [];
 let busy = false;
+let hosted = false;
+let simulatedOffline = false;
+let refreshVersion = 0;
+let signedIn = false;
 try { pending = JSON.parse(localStorage.getItem(pendingKey) || '[]'); } catch {}
+if (!Array.isArray(pending)) pending = [];
 
 const makeId = () => [...crypto.getRandomValues(new Uint8Array(16))]
   .map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -13,6 +18,7 @@ const currentCard = () => state?.cards.find(card => card.id === get('card').valu
 const note = message => { get('message').textContent = message; };
 
 async function api(route, body) {
+  if (simulatedOffline) throw new Error('The preview is simulating an offline connection.');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
@@ -69,18 +75,19 @@ function render() {
   const count = state.exposures.filter(item => item.cardId === card.id).length;
   get('exposures').textContent = `Shared sentence exposures: ${count}`;
   const b = state.budget;
-  get('budget').textContent = `Mock credits · Today ${b.day}/${b.dayLimit} · This month ${b.month}/${b.monthLimit} · Generation ${b.generation}, review ${b.review} this month`;
+  if (b) get('budget').textContent = `Mock credits · Today ${b.day}/${b.dayLimit} · This month ${b.month}/${b.monthLimit} · Generation ${b.generation}, review ${b.review} this month`;
   const entries = state.pairs.filter(pair => pair.cardId === card.id).map(pair => {
     const article = document.createElement('article');
     const title = document.createElement('h3');
     const decision = pair.review;
-    const status = decision?.status ?? 'pending';
+    const status = pair.approval ?? decision?.status ?? 'pending';
     title.textContent = `${status[0].toUpperCase() + status.slice(1)} · revision ${pair.revision}`;
     article.append(title, paragraph(pair.nl, 'nl'), paragraph(pair.en, 'en'));
     if (decision?.reason) article.append(paragraph(decision.reason));
     const actions = document.createElement('div');
     actions.className = 'actions';
-    actions.append(button('Edit', () => openEditor(pair)), button('Run mock review', () => runMock('review', pair)));
+    actions.append(button('Edit', () => openEditor(pair)));
+    if (!hosted) actions.append(button('Run mock review', () => runMock('review', pair)));
     article.append(actions);
     return article;
   });
@@ -93,27 +100,49 @@ function updateButtons() {
   const generationScenario = ['approved', 'malformed', 'unavailable'].includes(get('scenario').value);
   get('generate').disabled = !enabled || !generationScenario;
   for (const id of ['start', 'hint', 'reveal']) get(id).disabled = !enabled;
-  for (const item of document.querySelectorAll('#sentences button, #edit button')) item.disabled = busy;
+  for (const item of document.querySelectorAll('#sentences button, #edit button')) item.disabled = busy || simulatedOffline;
+}
+
+function lockPreview() {
+  refreshVersion++;
+  signedIn = false;
+  state = null;
+  presentation = undefined;
+  closeEditor();
+  get('shown').replaceChildren();
+  get('card').replaceChildren();
+  get('study').hidden = true;
+  get('sign-in').hidden = false;
+  get('connection').textContent = 'Private pilot · Synthetic data';
 }
 
 async function refresh() {
+  if (simulatedOffline) return false;
+  const version = ++refreshVersion;
   try {
     await syncExposures();
     const next = await api('state');
+    if (simulatedOffline || version !== refreshVersion) return false;
     if (!state) {
       for (const card of next.cards) {
         get('card').append(new Option(`${card.dutch} · ${card.english}`, card.id));
       }
     }
-    if (!state || next.revision >= state.revision) {
-      const changed = next.revision !== state?.revision || next.budget.day !== state?.budget.day ||
-        next.budget.month !== state?.budget.month;
-      state = next;
-      if (changed) render();
-    }
-    get('connection').textContent = 'Development · Synthetic data';
+    const changed = next.revision !== state?.revision || next.budget?.day !== state?.budget?.day ||
+      next.budget?.month !== state?.budget?.month;
+    state = next;
+    signedIn = true;
+    get('study').hidden = false;
+    get('sign-in').hidden = true;
+    if (changed) render();
+    get('connection').textContent = hosted ? 'Private pilot · Supabase connected' : 'Development · Synthetic data';
     return true;
-  } catch {
+  } catch (error) {
+    if (version !== refreshVersion) return false;
+    if (hosted && [401, 403].includes(error.status)) {
+      lockPreview();
+      return false;
+    }
     get('connection').textContent = 'Development · Offline';
     return false;
   }
@@ -175,7 +204,7 @@ async function display(reveal) {
     updateButtons();
     const loaded = await refresh();
     const card = currentCard();
-    presentation = loaded ? selectPilotSentence(card, state.pairs.filter(pair => pair.cardId === card.id), {
+    presentation = loaded && card ? selectPilotSentence(card, state.pairs.filter(pair => pair.cardId === card.id), {
       presentationId: makeId(), exposures: state.exposures,
     }) : null;
     if (presentation) {
@@ -187,6 +216,7 @@ async function display(reveal) {
     busy = false;
     updateButtons();
   }
+  if (!currentCard()) return;
   const parts = [];
   if (reveal) parts.push(paragraph(currentCard().english, 'en'));
   if (presentation) parts.push(paragraph(presentation.nl, 'nl'));
@@ -213,7 +243,53 @@ get('refresh').onclick = refresh;
 get('start').onclick = newPresentation;
 get('hint').onclick = () => display(false);
 get('reveal').onclick = () => display(true);
+get('sign-in').onsubmit = async event => {
+  event.preventDefault();
+  const submit = get('sign-in').querySelector('button');
+  submit.disabled = true;
+  try {
+    await api('sign-in', {code: get('test-code').value});
+    get('test-code').value = '';
+    if (await refresh()) note('');
+  } catch (error) {
+    note(error.message);
+  } finally {
+    submit.disabled = false;
+  }
+};
+get('sign-out').onclick = async () => {
+  try {
+    await api('sign-out', {});
+    lockPreview();
+    note('Signed out.');
+  } catch (error) { note(error.message); }
+};
+get('offline').onclick = () => {
+  simulatedOffline = !simulatedOffline;
+  get('offline').setAttribute('aria-pressed', String(simulatedOffline));
+  get('offline').textContent = simulatedOffline ? 'Resume connection' : 'Simulate offline';
+  if (simulatedOffline) {
+    refreshVersion++;
+    get('connection').textContent = 'Private pilot · Simulated offline';
+    note('Start a new review to check the offline fallback.');
+  } else {
+    note('');
+    void refresh();
+  }
+  updateButtons();
+};
+
+async function start() {
+  try {
+    ({hosted} = await api('mode'));
+    get('mock-controls').hidden = hosted;
+    get('device-actions').hidden = !hosted;
+    await refresh();
+  } catch (error) {
+    note(error.message);
+  }
+}
 updateButtons();
-void refresh();
-setInterval(() => { if (!document.hidden) void refresh(); }, 3000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
+void start();
+setInterval(() => { if (signedIn && !busy && !document.hidden) void refresh(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (signedIn && !busy && !document.hidden) void refresh(); });

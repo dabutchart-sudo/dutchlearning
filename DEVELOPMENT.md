@@ -796,6 +796,8 @@ Validation: 678/678 tests pass on the isolated release source; 633/633 pass in t
 
 The owner passed all three checks on the file-backed iPhone/Mac preview. A separate Supabase Free project now hosts the same synthetic cohort behind a private authenticated API. Its SQL is isolated from production migrations. The hosted verification covers denied access, concurrent editing, approval invalidation, exposure replay across sessions, and the offline optional-example fallback. The production Flashcards picker and standalone fallback remain intact.
 
+The hosted device preview now uses the private Supabase adapter on a separate Windows LAN port. A temporary synthetic identity creates an ordinary Auth session per browser after entry of a short-lived test code. Two independent browser profiles passed the device flow. Physical iPhone and Mac acceptance is pending.
+
 
 
 ## F4 unseen-proof recovery — local candidate, 1 December 2026

@@ -14,9 +14,19 @@
       <p class="environment" id="connection">Development · Synthetic data</p>
     </header>
     <h1>Flashcard sentence bank</h1>
+    <p id="message" role="status"></p>
+    <form id="sign-in" hidden>
+      <label for="test-code">Pilot test code</label>
+      <input id="test-code" type="password" maxlength="12" autocomplete="off" autocapitalize="characters" required>
+      <button type="submit">Open synthetic pilot</button>
+    </form>
+    <div id="study" hidden>
+    <div class="actions" id="device-actions" hidden>
+      <button type="button" id="offline" aria-pressed="false">Simulate offline</button>
+      <button type="button" id="sign-out">Sign out</button>
+    </div>
     <label for="card">Synthetic flashcard</label>
     <select id="card"></select>
-    <p id="message" role="status"></p>
     <div class="layout">
       <section aria-labelledby="review">
         <h2 id="review">Try a review</h2>
@@ -31,6 +41,7 @@
       </section>
       <section aria-labelledby="bank">
         <h2 id="bank">Sentence maintenance</h2>
+        <div id="mock-controls">
         <label for="scenario">Mock response</label>
         <select id="scenario">
           <option value="approved">Pass</option>
@@ -41,9 +52,10 @@
         </select>
         <div class="actions">
           <button type="button" id="generate">Generate mock example</button>
-          <button type="button" id="refresh">Refresh</button>
         </div>
         <p id="budget"></p>
+        </div>
+        <button type="button" id="refresh">Refresh</button>
         <div id="sentences"></div>
         <form id="edit" hidden>
           <h3>Edit sentence</h3>
@@ -57,6 +69,7 @@
           </div>
         </form>
       </section>
+    </div>
     </div>
   </main>
 </body>
