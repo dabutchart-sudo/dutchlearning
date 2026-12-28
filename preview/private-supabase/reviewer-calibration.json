@@ -1,0 +1,18 @@
+[
+  {"id":"good-noun","target":"herinnering","sense":"memory, recollection","nl":"Ik heb een mooie herinnering aan die reis.","en":"I have a fond memory of that trip.","expected":"approved"},
+  {"id":"good-irregular","target":"zien","sense":"to see","nl":"Ik zag de bus te laat.","en":"I saw the bus too late.","expected":"approved"},
+  {"id":"good-separable","target":"meenemen","sense":"to take along","nl":"Neem je jas mee.","en":"Take your coat with you.","expected":"approved"},
+  {"id":"good-sense","target":"blad","sense":"leaf on a plant","nl":"Er ligt een geel blad op de grond.","en":"There is a yellow leaf on the ground.","expected":"approved"},
+  {"id":"bad-negation","target":"vinden","sense":"to find","nl":"Ik kon mijn sleutel niet vinden.","en":"I could find my key.","expected":"rejected","reason":"The translation drops the negation."},
+  {"id":"bad-time","target":"wachten","sense":"to wait","nl":"We wachtten gisteren op de bus.","en":"We will wait for the bus tomorrow.","expected":"rejected","reason":"The translation changes the tense and date."},
+  {"id":"bad-number","target":"kopen","sense":"to buy","nl":"Ik kocht twee broden.","en":"I bought three loaves of bread.","expected":"rejected","reason":"The translation changes the quantity."},
+  {"id":"bad-sense-arm","target":"arm","sense":"poor","nl":"Zijn arm doet pijn.","en":"His arm hurts.","expected":"rejected","reason":"The sentence uses the body-part sense."},
+  {"id":"bad-sense-blad","target":"blad","sense":"leaf on a plant","nl":"Ik lees een blad over tuinieren.","en":"I am reading a gardening magazine.","expected":"rejected","reason":"The sentence uses the magazine sense."},
+  {"id":"bad-sense-kop","target":"kop","sense":"cup for drinking","nl":"De hond draait zijn kop om.","en":"The dog turns its head.","expected":"rejected","reason":"The sentence uses the head sense."},
+  {"id":"bad-agreement","target":"werken","sense":"to work","nl":"Hij werken vandaag thuis.","en":"He is working from home today.","expected":"rejected","reason":"The Dutch verb disagrees with the subject."},
+  {"id":"bad-separation","target":"opbellen","sense":"to call by phone","nl":"Ik opbel je vanavond.","en":"I will call you tonight.","expected":"rejected","reason":"The separable verb is not split in this main clause."},
+  {"id":"bad-irregular","target":"denken","sense":"to think","nl":"Vroeger denkte ik daar anders over.","en":"I used to think differently about that.","expected":"rejected","reason":"The past tense should be dacht."},
+  {"id":"bad-substitute","target":"ophouden","sense":"to stop doing something","nl":"Hij stopt met zingen.","en":"He stops singing.","expected":"rejected","reason":"The sentence substitutes another verb."},
+  {"id":"held-ambiguous","target":"gerecht","sense":"dish of food","nl":"Ik dacht aan het gerecht.","en":"I was thinking about the dish.","expected":"uncertain","reason":"The Dutch lacks context establishing the food sense rather than the judicial sense."},
+  {"id":"held-variety","target":"rennen","sense":"to run","nl":"Ik ren naar huis!","en":"I run home.","expected":"uncertain","existing":[{"nl":"Ik ren naar huis.","en":"I run home."}],"reason":"Punctuation alone does not add variety."}
+]
