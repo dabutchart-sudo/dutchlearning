@@ -6,6 +6,8 @@ import {readLocalState,writeLocalState} from '../engine/recovery-storage.js';
 const SUPABASE_URL='https://dntitlrtvkgisxwqjxch.supabase.co';
 const SUPABASE_KEY='sb_publishable_0QmYB4lwmjfJLkY3pH5dCQ_EVKC47Lb';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+// Turn on only after the production Auth email template includes the code.
+const LEARNING_EMAIL_CODE_ENABLED=false;
 let syncing=false,lastRevision=-1;
 
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,6 +33,12 @@ async function renderSyncPanel(){
    document.querySelector('#sync-now').onclick=()=>syncNow(true);
    document.querySelector('#sync-out').onclick=async()=>{await supabase.auth.signOut();location.reload()};
  }else{
+   if(LEARNING_EMAIL_CODE_ENABLED){
+     const {createLearningEmailCode,mountLearningEmailCode}=await import('./learning-email-code.js');
+     if(document.querySelector('#v51-sync-body')!==body)return;
+     mountLearningEmailCode(body,createLearningEmailCode(supabase.auth),{storage:localStorage});
+     return;
+   }
    body.innerHTML='<p class="muted small">Sync is currently off. Your progress is safe on this device, but it will not appear on another device until you sign in.</p><label for="sync-email">Email address</label><input id="sync-email" class="input" type="email" autocomplete="email"><div class="spaced"><button class="primary" id="sync-signin">Email me a sign-in link</button></div><p id="sync-message" class="muted small" role="status"></p>';
    document.querySelector('#sync-signin').onclick=async()=>{const email=document.querySelector('#sync-email').value.trim();if(!email)return;const msg=document.querySelector('#sync-message');msg.textContent='Sending sign-in link…';const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});msg.textContent=error?error.message:'Check your email for the sign-in link.'};
  }
