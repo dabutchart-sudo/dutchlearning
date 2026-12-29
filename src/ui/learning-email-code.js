@@ -17,7 +17,9 @@ export function createLearningEmailCode(auth) {
   };
 }
 
-export function mountLearningEmailCode(container, client, {onSignedIn = () => {}, storage} = {}) {
+export function mountLearningEmailCode(container, client, {
+  onSignedIn = () => {}, storage, focusCode = true, codeNotice = 'Check your email, then return to this app to enter the code.',
+} = {}) {
   container.innerHTML = `<form id="learning-code-request">
     <label for="sync-email">Email address</label>
     <input id="sync-email" class="input" type="email" autocomplete="email" required>
@@ -85,8 +87,8 @@ export function mountLearningEmailCode(container, client, {onSignedIn = () => {}
       storage?.setItem(pendingKey, JSON.stringify({email, expires: Date.now() + 60 * 60 * 1000}));
     } catch {}
     codeInput.value = '';
-    notice.textContent = 'Check your email, then return to this app to enter the code.';
-    codeInput.focus();
+    notice.textContent = codeNotice;
+    if (focusCode) codeInput.focus();
   }
 
   requestForm.onsubmit = event => {

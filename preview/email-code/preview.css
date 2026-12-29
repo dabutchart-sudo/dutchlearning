@@ -8,3 +8,4 @@ label{display:block;font-weight:650;margin:10px 0 5px}button,input{font:inherit;
 input{width:100%;max-width:100%}button{font-weight:650;cursor:pointer}.spaced{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 .primary{background:#174b68;border-color:#174b68;color:white}button:disabled{opacity:.55}button:focus-visible,input:focus-visible{outline:3px solid #b96543;outline-offset:2px}
 [hidden]{display:none!important}#mail strong{font-size:1.35rem;letter-spacing:.13em;font-variant-numeric:tabular-nums}
+.inbox{background:#e9f4ef;border-radius:12px;padding:8px 12px;margin:12px 0}.inbox h3{font-size:1rem;margin:0}.inbox p{margin:.2rem 0}

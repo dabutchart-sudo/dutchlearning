@@ -5,8 +5,25 @@ const mailKey = 'zin-preview-mail';
 const accountKey = 'zin-preview-account';
 const answerKey = 'zin-preview-test-answers';
 const sampleEmail = 'learner@example.com';
-let answers = Number(localStorage.getItem(answerKey) ?? 2);
-const readMail = () => JSON.parse(localStorage.getItem(mailKey) ?? 'null');
+const transient = new Map();
+const storage = {
+  getItem(key) {
+    if (transient.has(key)) return transient.get(key);
+    try { return localStorage.getItem(key); } catch { return null; }
+  },
+  setItem(key, value) {
+    transient.set(key, value);
+    try { localStorage.setItem(key, value); } catch {}
+  },
+  removeItem(key) {
+    transient.set(key, null);
+    try { localStorage.removeItem(key); } catch {}
+  },
+};
+let answers = Number(storage.getItem(answerKey) ?? 2);
+const readMail = () => {
+  try { return JSON.parse(storage.getItem(mailKey) ?? 'null'); } catch { return null; }
+};
 
 function showMail() {
   const message = readMail();
@@ -20,7 +37,7 @@ const demoAuth = {
   async signInWithOtp({email}) {
     if (email.toLowerCase() !== sampleEmail) return {error: new Error('Use learner@example.com for this test.')};
     const token = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
-    localStorage.setItem(mailKey, JSON.stringify({email, token, expires: Date.now() + 10 * 60_000}));
+    storage.setItem(mailKey, JSON.stringify({email, token, expires: Date.now() + 10 * 60_000}));
     showMail();
     return {};
   },
@@ -29,8 +46,8 @@ const demoAuth = {
     if (!message || message.expires <= Date.now() || message.email !== email || message.token !== token) {
       return {error: new Error('That code is incorrect or expired. Check the test inbox or request a new code.')};
     }
-    localStorage.removeItem(mailKey);
-    localStorage.setItem(accountKey, email);
+    storage.removeItem(mailKey);
+    storage.setItem(accountKey, email);
     get('mail').textContent = 'The code has been used.';
     return {data: {session: {user: {email}}}};
   },
@@ -46,7 +63,7 @@ function showAnswers() {
 }
 get('add-answer').onclick = () => {
   answers++;
-  localStorage.setItem(answerKey, String(answers));
+  storage.setItem(answerKey, String(answers));
   showAnswers();
 };
 get('sync-now').onclick = () => {
@@ -54,13 +71,15 @@ get('sync-now').onclick = () => {
 };
 showAnswers();
 showMail();
-const account = localStorage.getItem(accountKey);
+const account = storage.getItem(accountKey);
 if (account) showAccount(account);
 else {
   mountLearningEmailCode(get('sign-in'), createLearningEmailCode(demoAuth), {
-    storage: localStorage, onSignedIn: session => showAccount(session.user.email),
+    storage, focusCode: false, codeNotice: 'Use the six digits in Test inbox above.',
+    onSignedIn: session => showAccount(session.user.email),
   });
   const email = get('sync-email');
-  if (!email.value) email.value = sampleEmail;
+  email.value = sampleEmail;
+  email.readOnly = true;
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
