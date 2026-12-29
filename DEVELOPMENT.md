@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V6.0.4**.
+- Current documented release: **Zin V6.0.5**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -14,6 +14,10 @@
 - Automated regression tests run with `npm test`.
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
+
+## DAB-285 — V6.0.5 Home Screen sign-in
+
+Settings → Account & sync accepts an emailed one-time code for the existing Learning account. The owner passed the isolated iPhone preview. The production sender delivered the rendered code and existing sign-in link at 23:28 UTC on 2026-12-29. The release reconciles phone and online Learning answers during sync and keeps the phone copy if saving fails. The final check is the owner's first sync from the existing Home Screen app. Release cache: `dutch-v6.0.5-20261229-learning-email-code`. The Settings switch and recorded email template provide rollback. See [the sign-in record](docs/iphone-email-code-preview.md) and [DAB-285](https://linear.app/dabutchart/issue/DAB-285).
 
 ## DAB-255 — V6.0.4 optional sentence variety trial
 

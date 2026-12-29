@@ -2,6 +2,7 @@ import { createClient, isAuthSessionMissingError } from 'https://cdn.jsdelivr.ne
 import {registerPacks} from '../content/registry.js';
 import {applyLearningSync,attemptMergeBase,mergeRemoteAttempts,preserveSavedLearningAnswers} from '../engine/learning-sync.js';
 import {readLocalState,writeLocalState} from '../engine/recovery-storage.js';
+import {createLearningEmailCode,mountLearningEmailCode} from './learning-email-code.js';
 
 const SUPABASE_URL='https://dntitlrtvkgisxwqjxch.supabase.co';
 const SUPABASE_KEY='sb_publishable_0QmYB4lwmjfJLkY3pH5dCQ_EVKC47Lb';
@@ -22,8 +23,8 @@ function injectSyncPanel(){
 }
 
 async function renderSyncPanel(){
- // Turn on only after the production Auth email template includes the code.
- const learningEmailCodeEnabled=false;
+ // Switch off to restore the link-only sign-in form if code delivery fails.
+ const learningEmailCodeEnabled=true;
  const body=document.querySelector('#v51-sync-body');if(!body)return;
  const {data:{user},error}=await supabase.auth.getUser();
  if(document.querySelector('#v51-sync-body')!==body)return;
@@ -34,8 +35,6 @@ async function renderSyncPanel(){
    document.querySelector('#sync-out').onclick=async()=>{await supabase.auth.signOut();location.reload()};
  }else{
    if(learningEmailCodeEnabled){
-     const {createLearningEmailCode,mountLearningEmailCode}=await import('./learning-email-code.js');
-     if(document.querySelector('#v51-sync-body')!==body)return;
      mountLearningEmailCode(body,createLearningEmailCode(supabase.auth),{storage:localStorage});
      return;
    }
