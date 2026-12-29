@@ -1,0 +1,34 @@
+# DAB-214 · Reviewed Flashcard examples in production
+
+**Decision requested.** Start with an owner-only trial in Zin Cards using up to 18 examples whose exact saved pairs passed the private trial. This proposal starts from live Zin V6.0.5 (`78c89b7`). The integration, production permissions, approval records and rollout require separate approval below.
+
+## What the private trial established
+
+GPT-6 Luna approved all four known-good calibration pairs and none of the twelve adverse pairs. From 24 private copies, it approved 18 exact pairs, held five as uncertain and rejected one. The owner passed the iPhone and Mac checks for the approved real-card preview. Reuse its Hint/Reveal consistency, example-quality and offline fallback results. Also reuse the earlier synthetic two-device checks for edit invalidation and exposure sync. The real-card preview had one pair per card, temporary preview-only exposure counts and no rating writes. It did not measure repetition reduction or exercise the production Cards rating path. [DAB-214 evidence](https://linear.app/dabutchart/issue/DAB-214) · [Private device preview source](https://github.com/dabutchart-sudo/dutchlearning/pull/347)
+
+## First production scope
+
+| Situation | Proposed behaviour |
+| --- | --- |
+| An enrolled card has a current exact match | Show the same AI-reviewed Dutch example for Hint and Reveal, with its English translation on Reveal. Select once for that card presentation. The headword, meaning, Reveal action and four ratings retain their normal behaviour. |
+| The word, meaning, grammatical use or saved pair has changed, the approval has been withdrawn, or a current approval cannot be confirmed during an active trial session | Omit the optional sentence and hide its Hint. The learner can still reveal the card meaning and use the normal rating controls. On a new offline presentation in an active trial session, omit the sentence. A sentence already shown stays consistent until that presentation ends. |
+| Cards outside the cohort, standalone Flashcards, or a session that cannot confirm trial membership at startup | Use the existing study path. The five uncertain and one rejected private examples stay outside the trial. Including them, or changing their ordinary presentation, is a separate decision. |
+
+Bind approvals to the pilot owner, stable card ID, word, gloss, word type and fingerprint of the exact saved Dutch/English pair. Recheck against the current production record before seeding, skip any pair that no longer matches, and report the eligible count. Store the approval and its model/rubric provenance in a separate table. The existing saved pair remains the source of text. A changed card needs a new exact approval before its sentence can appear in the trial. This avoids copying example text into another production store or shipping private card IDs in public assets.
+
+Use a bounded, owner-only read of current approvals at session start and after reconnecting, with existing authenticated access. Keep the table outside exposed schemas with row-level security and no direct browser grants. The read operation checks ownership and expiry before returning the minimum matching metadata. Expire the trial after **14 calendar days** from activation. Keep a session usable if the lookup is slow or fails. Verify grants and read restrictions in the target project before enabling the client. [Supabase row-level security guidance](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+The trial changes optional sentence presentation only. It adds no rating or learner-history writes. The existing rating transaction, scheduler, daily new-card ceiling, review limits, progress reporting, saved card values and recovery paths stay in place. No paid calls, reviewer, automatic generation, extra examples or persistent exposure events are needed for this trial. Multi-example rotation, cross-device exposure tracking and a production reviewer are later decisions with their own data and cost approvals. The existing DAB-284 replacement workflow retains its current controls.
+
+## Approval gates
+
+1. **Now — approve the design and preparation.** Confirm the owner-only, 14-day Cards trial, maximum of 18 exact approved pairs, AI-reviewed label, and the omit-on-uncertainty behaviour. This authorises a focused release candidate and isolated validation.
+2. **Before any production data work — approve the exact migration and seed.** Review the additive table and owner-only read, the maximum 18 approval records from the verified snapshot, the expiry and the disable plan. These approval records are new metadata. The existing `cards` and `reviewhistory` rows are outside the migration. Keep the feature disabled during production permission and read-only seed verification.
+3. **Before enabling the trial — approve deployment and activation.** Review the candidate version, checks and rollback. Keep the switch off if the database permissions, exact matching, fallback or rating regressions fail. Activate for the owner once those checks pass and the live assets are verified.
+
+## Validation and rollback
+
+- Reuse private iPhone/Mac acceptance. Before release, validate the production entry point with synthetic cards and mocked ratings. Check the same pair on Hint and Reveal, changed or expired approval, cold/warm timeout and offline paths, normal batch completion, both card directions, and unchanged rating payloads and due-date calculations. Compare the session-start path with baseline and confirm the existing app works with the trial disabled. Run focused and full tests and GitHub checks.
+- With the feature disabled, verify the production snapshot read-only as the enrolled account. Confirm anonymous and non-enrolled access cannot read approval records, client writes are denied, and the installed app can load the approved snapshot within its time budget. Test attempted writes in a disposable fixture. The agent's production smoke uses no real rating, card edit or paid call.
+- After activation, the only owner spot-check is to use Cards normally on the installed iPhone, then confirm the same eligible example appears on Mac and an ordinary rating syncs once. No reproduction of the private review exercises, synthetic edit or mock-budget checks is needed. Leave the issue open until the limited rollout is accepted.
+- Disable by removing or expiring the owner enrollment and switching off the client feature. New sessions then use the current presentation. A reload ends any in-flight trial presentation. Keep the approval metadata for audit and use the last verified release if an app rollback is needed. The standalone route remains available throughout. Roll back if approval access leaks, stale examples appear in an active trial, or card review, rating or sync regresses.

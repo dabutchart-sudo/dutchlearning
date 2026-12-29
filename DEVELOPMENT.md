@@ -15,6 +15,10 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## DAB-214 — Proposed reviewed-example production trial
+
+The owner accepted the private approved-example preview on iPhone and Mac. The [production proposal](docs/dab-214-production-proposal.md) specifies a 14-day owner-only trial with up to 18 exact-pair approvals in integrated Cards, no new paid calls, and separate approval for preparation, the production migration and activation. The proposal is awaiting a decision. The private acceptance evidence is recorded in [DAB-214](https://linear.app/dabutchart/issue/DAB-214).
+
 ## DAB-285 — V6.0.5 Home Screen sign-in
 
 Settings → Account & sync accepts an emailed one-time code for the existing Learning account. The owner passed the isolated iPhone preview. The production sender delivered the rendered code and existing sign-in link at 23:28 UTC on 2026-12-29. The release reconciles phone and online Learning answers during sync and keeps the phone copy if saving fails. The final check is the owner's first sync from the existing Home Screen app. Release cache: `dutch-v6.0.5-20261229-learning-email-code`. The Settings switch and recorded email template provide rollback. See [the sign-in record](docs/iphone-email-code-preview.md) and [DAB-285](https://linear.app/dabutchart/issue/DAB-285).
