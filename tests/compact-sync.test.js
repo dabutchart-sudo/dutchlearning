@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import {freshState} from '../src/engine/learner.js';
-import {applyLearningSync,mergeRemoteAttempts,attemptMergeBase} from '../src/engine/learning-sync.js';
+import {applyLearningSync,mergeRemoteAttempts,attemptMergeBase,preserveSavedLearningAnswers} from '../src/engine/learning-sync.js';
 import {readLocalState,writeLocalState,STORAGE_KEY} from '../src/engine/recovery-storage.js';
 import {learningChromeFromStorage} from '../src/ui/daily-chrome.js';
 const content={concepts:[{id:'F5'}],byId:{p1:{id:'p1'}}};
@@ -17,7 +17,7 @@ function device(initial,remote){
  const context={syncing:false,lastRevision:0,isAuthSessionMissingError:()=>false,
   supabase:{auth:{getUser:async()=>({data:{user:{id:'test-user'}}})},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:remote.value,error:null})})}),upsert:async row=>{writes.push(structuredClone(row));remote.value={state:structuredClone(row.state)};return {error:null};}})},
   localState:()=>readLocalState(storage),localStorage:storage,writeLocalState,setStatus:()=>{},
-  course:async()=>content,applyLearningSync,pullAttempts:async()=>[],mergeRemoteAttempts,attemptMergeBase,pushAttempts:async()=>{},
+  course:async()=>content,applyLearningSync,pullAttempts:async()=>[],mergeRemoteAttempts,attemptMergeBase,preserveSavedLearningAnswers,pushAttempts:async()=>{},
   document:{querySelector:()=>null},setTimeout:()=>{},location:{reload:()=>{}},navigator:{onLine:true},console,renderSyncPanel:()=>{}};
  vm.createContext(context);vm.runInContext(syncSource,context);
  return {storage,values,writes,sync:()=>context.syncNow()};

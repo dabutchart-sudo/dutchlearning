@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {preserveSavedLearningAnswers} from '../src/engine/learning-sync.js';
 
 const preview=readFileSync(new URL('../src/ui/flashcards-preview.js',import.meta.url),'utf8');
 const sync=readFileSync(new URL('../src/ui/v51.js',import.meta.url),'utf8');
@@ -33,7 +34,7 @@ test('Flashcard failure, successful retry, and later failure show current save s
 
 test('automatic Learning sync replaces a previous manual sync failure only after success',async()=>{
  const msg={textContent:''};let failure=true;
- const context={syncing:false,lastRevision:0,supabase:{auth:{getUser:async()=>{if(failure)throw Error('No connection');return {data:{user:{id:1}}};}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})})},setStatus:()=>{},localState:()=>({revision:1}),course:async()=>({}),applyLearningSync:()=>({action:'none'}),pullAttempts:async()=>[],mergeRemoteAttempts:()=>({added:0}),attemptMergeBase:x=>x,document:{querySelector:()=>msg},navigator:{onLine:true},console:{warn:()=>{}},renderSyncPanel:()=>{}};
+ const context={syncing:false,lastRevision:0,supabase:{auth:{getUser:async()=>{if(failure)throw Error('No connection');return {data:{user:{id:1}}};}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})})},setStatus:()=>{},localState:()=>({revision:1}),course:async()=>({}),applyLearningSync:()=>({action:'none'}),pullAttempts:async()=>[],mergeRemoteAttempts:()=>({added:0}),attemptMergeBase:x=>x,preserveSavedLearningAnswers,document:{querySelector:()=>msg},navigator:{onLine:true},console:{warn:()=>{}},renderSyncPanel:()=>{}};
  const run=vm.runInNewContext(`(${sync.slice(sync.indexOf('async function syncNow('),sync.indexOf('\nfunction enhance('))})`,context);
  await run(true);
  assert.match(msg.textContent,/Sync failed: No connection/);
