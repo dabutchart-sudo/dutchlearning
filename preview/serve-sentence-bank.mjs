@@ -54,7 +54,7 @@ export function createSentenceBankPreview(store = createPilotStore(), {deviceAcc
         response.writeHead(200, {...headers, 'Content-Type': type});
         response.end(body);
       } else if (request.method === 'GET' && pathname === '/api/mode') {
-        reply(200, {hosted: Boolean(deviceAccess)});
+        reply(200, {hosted: Boolean(deviceAccess), approvedReal: Boolean(deviceAccess?.approvedReal)});
       } else if (request.method === 'GET' && pathname === '/api/state') {
         const active = deviceAccess ? deviceAccess.getStore(request) : store;
         reply(200, await active.view());
@@ -66,7 +66,7 @@ export function createSentenceBankPreview(store = createPilotStore(), {deviceAcc
         const body = await readBody(request);
         if (deviceAccess && pathname === '/api/sign-in') {
           const session = await deviceAccess.signIn(request, body);
-          reply(200, {message: 'Signed in to the shared synthetic bank.'}, {'Set-Cookie': session});
+          reply(200, {message: 'Signed in to the private pilot.'}, {'Set-Cookie': session});
         } else if (deviceAccess && pathname === '/api/sign-out') {
           reply(200, {message: 'Signed out.'}, {'Set-Cookie': deviceAccess.signOut(request)});
         } else {
@@ -102,6 +102,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const preview = createSentenceBankPreview(deviceAccess ? null : createPilotStore({file}), {deviceAccess});
   preview.listen(Number(port), host, () => {
     console.log(`Zin synthetic sentence-bank preview at http://${host}:${preview.address().port}/`);
-    console.log(deviceAccess ? 'Connected to the isolated synthetic Supabase pilot.' : `Synthetic state: ${file}`);
+    console.log(deviceAccess ? 'Connected to the isolated Supabase pilot.' : `Synthetic state: ${file}`);
   });
 }

@@ -73,3 +73,51 @@ test('hosted device preview requires a code, gives each device an Auth session, 
   assert.equal((await state(phone)).status, 401);
   assert.equal((await post('sign-in', {code: 'SYNTHETIC123'})).status, 403);
 });
+
+test('the approved real-card mode reads only the reviewed cohort and keeps exposures in the preview', async t => {
+  const cards = Array.from({length: 18}, (_, index) => ({
+    id: `trial-${index + 1}`, dutch: 'lopen', english: 'to walk', partofword: 'verb',
+  }));
+  const pairs = cards.map(card => ({
+    id: card.id + '-example', cardId: card.id, revision: 1, nl: 'Ik loop.', en: 'I walk.', approval: 'approved',
+  }));
+  const routes = [];
+  const deviceAccess = createDeviceAccess({
+    approvedReal: true, host: '127.0.0.1', publishableKey: 'sb_publishable_fixture',
+    email: 'real-preview@zin-pilot.example.invalid', password: 'test-password',
+    code: 'SYNTHETIC123', expiresAt: '2026-12-29T15:00:00Z',
+  }, {
+    now: () => Date.parse('2026-12-28T15:00:00Z'),
+    fetchImpl: async url => {
+      routes.push(url);
+      if (url.includes('/auth/v1/')) return Response.json({access_token: 'test-session', expires_in: 3600});
+      assert.ok(url.endsWith('/rpc/zin_sentence_trial_approved_snapshot'));
+      return Response.json({cards, pairs});
+    },
+  });
+  const server = createSentenceBankPreview(null, {deviceAccess});
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  async function post(route, value, cookie) {
+    return fetch(`${base}/api/${route}`, {
+      method: 'POST', headers: {origin: base, 'Content-Type': 'application/json', ...(cookie && {cookie})},
+      body: JSON.stringify(value),
+    });
+  }
+  const signIn = await post('sign-in', {code: 'SYNTHETIC123'});
+  const cookie = signIn.headers.get('set-cookie').split(';')[0];
+  assert.match(cookie, /^zin_real_pilot_device=/);
+  const other = (await post('sign-in', {code: 'SYNTHETIC123'})).headers.get('set-cookie').split(';')[0];
+  const state = async session => (await fetch(base + '/api/state', {headers: {cookie: session}})).json();
+  assert.equal((await state(cookie)).pairs.length, 18);
+  const presentationId = 'a'.repeat(32);
+  const event = {presentationId, sentenceId: pairs[0].id, revision: 1};
+  assert.equal((await post('exposure', event, cookie)).status, 200);
+  assert.equal((await post('exposure', event, other)).status, 200);
+  assert.equal((await state(other)).exposures.length, 1);
+  assert.equal((await post('exposure', {...event, sentenceId: 'not-approved'}, cookie)).status, 404);
+  for (const route of ['edit', 'generate', 'review']) assert.equal((await post(route, {}, cookie)).status, 404);
+  assert.ok(routes.every(url => /\/auth\/v1\/|\/rpc\/zin_sentence_trial_approved_snapshot$/.test(url)));
+});

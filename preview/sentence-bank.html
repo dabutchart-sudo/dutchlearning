@@ -18,14 +18,14 @@
     <form id="sign-in" hidden>
       <label for="test-code">Pilot test code</label>
       <input id="test-code" type="password" maxlength="12" autocomplete="off" autocapitalize="characters" required>
-      <button type="submit">Open synthetic pilot</button>
+      <button type="submit">Open private pilot</button>
     </form>
     <div id="study" hidden>
     <div class="actions" id="device-actions" hidden>
       <button type="button" id="offline" aria-pressed="false">Simulate offline</button>
       <button type="button" id="sign-out">Sign out</button>
     </div>
-    <label for="card">Synthetic flashcard</label>
+    <label for="card" id="card-label">Synthetic flashcard</label>
     <select id="card"></select>
     <div class="layout">
       <section aria-labelledby="review">

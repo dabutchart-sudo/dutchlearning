@@ -76,6 +76,14 @@ Start with the 16 [synthetic calibration pairs](../preview/private-supabase/revi
 
 ### Calibration and private review result
 
-With owner approval, GPT-6 Luna approved all four known-good calibration pairs and approved none of the twelve flawed or ambiguous cases. The runner then reviewed the 24 copied originals. The private review table records 18 approved, five uncertain and one rejected, bound to each exact staged revision with model, rubric, reasons and usage. These are automated decisions. The real-card pilot remains closed to both preview clients and production.
+With owner approval, GPT-6 Luna approved all four known-good calibration pairs and approved none of the twelve flawed or ambiguous cases. The runner then reviewed the 24 copied originals. The private review table records 18 approved, five uncertain and one rejected, bound to each exact staged revision with model, rubric, reasons and usage. These are automated decisions.
 
 The 40 model responses used an estimated US$0.004931 at standard rates, including a conservative allowance for the input-token preflight. No reservations remain open. The operator runner stored reservations and settlements in a private Windows ledger with one exclusive process lock and durable writes. This guard applies to the single manually launched trial runner. It does not enable paid calls from either browser or from production.
+
+### Approved real-card device preview
+
+At the owner's request, the separate LAN preview now opens the 18 approved cards through a time-limited account in the private Supabase project. The API returns only the exact approved revisions, word meanings and word types. The six held or rejected examples, reviewer notes and production IDs are outside that API. The preview has no edit, generation, review, rating or scheduling endpoints. The original synthetic preview keeps its separate identity and data.
+
+On both devices, connect to the Windows host's private Wi-Fi, open the approved preview and enter the same pilot code. Choose one word, such as **lopen**. On iPhone tap **Show hint**, then **Reveal answer**, and check that the Dutch sentence matches. Mac should show one shared preview exposure for that card. Choose a different card and repeat. To check fallback, tap **Simulate offline** and start a new review. The word meaning stays available and the optional sentence is omitted. Choose **Resume connection** and start a fresh review to see the approved pair again.
+
+There is one approved pair per card in this cohort. The preview can test example quality, consistency and exposure sharing. Rotation between several examples for one card awaits a later cohort with more than one approved example per card. Preview exposure counts are temporary, shared in the Windows process, and never stored in Supabase or in learner history. Closing the process or expiring/removing the preview membership closes access without affecting normal Flashcards.

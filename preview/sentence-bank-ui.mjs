@@ -6,6 +6,7 @@ let state, presentation, editing, retry;
 let pending = [];
 let busy = false;
 let hosted = false;
+let approvedReal = false;
 let simulatedOffline = false;
 let refreshVersion = 0;
 let signedIn = false;
@@ -73,7 +74,7 @@ function render() {
   if (!card) return;
   get('word').textContent = card.dutch;
   const count = state.exposures.filter(item => item.cardId === card.id).length;
-  get('exposures').textContent = `Shared sentence exposures: ${count}`;
+  get('exposures').textContent = `${approvedReal ? 'Shared preview exposures' : 'Shared sentence exposures'}: ${count}`;
   const b = state.budget;
   if (b) get('budget').textContent = `Mock credits · Today ${b.day}/${b.dayLimit} · This month ${b.month}/${b.monthLimit} · Generation ${b.generation}, review ${b.review} this month`;
   const entries = state.pairs.filter(pair => pair.cardId === card.id).map(pair => {
@@ -81,14 +82,16 @@ function render() {
     const title = document.createElement('h3');
     const decision = pair.review;
     const status = pair.approval ?? decision?.status ?? 'pending';
-    title.textContent = `${status[0].toUpperCase() + status.slice(1)} · revision ${pair.revision}`;
+    title.textContent = `${approvedReal ? 'AI-approved' : status[0].toUpperCase() + status.slice(1)} · revision ${pair.revision}`;
     article.append(title, paragraph(pair.nl, 'nl'), paragraph(pair.en, 'en'));
     if (decision?.reason) article.append(paragraph(decision.reason));
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    actions.append(button('Edit', () => openEditor(pair)));
-    if (!hosted) actions.append(button('Run mock review', () => runMock('review', pair)));
-    article.append(actions);
+    if (!approvedReal) {
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      actions.append(button('Edit', () => openEditor(pair)));
+      if (!hosted) actions.append(button('Run mock review', () => runMock('review', pair)));
+      article.append(actions);
+    }
     return article;
   });
   get('sentences').replaceChildren(...entries);
@@ -113,7 +116,7 @@ function lockPreview() {
   get('card').replaceChildren();
   get('study').hidden = true;
   get('sign-in').hidden = false;
-  get('connection').textContent = 'Private pilot · Synthetic data';
+  get('connection').textContent = approvedReal ? 'Private pilot · Approved examples' : 'Private pilot · Synthetic data';
 }
 
 async function refresh() {
@@ -135,7 +138,8 @@ async function refresh() {
     get('study').hidden = false;
     get('sign-in').hidden = true;
     if (changed) render();
-    get('connection').textContent = hosted ? 'Private pilot · Supabase connected' : 'Development · Synthetic data';
+    get('connection').textContent = approvedReal ? 'Private pilot · 18 approved examples'
+      : hosted ? 'Private pilot · Supabase connected' : 'Development · Synthetic data';
     return true;
   } catch (error) {
     if (version !== refreshVersion) return false;
@@ -281,9 +285,13 @@ get('offline').onclick = () => {
 
 async function start() {
   try {
-    ({hosted} = await api('mode'));
+    ({hosted, approvedReal} = await api('mode'));
     get('mock-controls').hidden = hosted;
     get('device-actions').hidden = !hosted;
+    if (approvedReal) {
+      get('card-label').textContent = 'Choose a flashcard';
+      get('bank').textContent = 'Approved example';
+    }
     await refresh();
   } catch (error) {
     note(error.message);
