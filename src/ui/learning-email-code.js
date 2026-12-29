@@ -8,7 +8,7 @@ export function createLearningEmailCode(auth) {
       if (error) throw error;
     },
     async verify(email, token) {
-      if (!/^\d{6}$/.test(token)) throw new Error('Enter the six digits from your email.');
+      if (!/^\d{6,10}$/.test(token)) throw new Error('Enter the code from your email.');
       const {data, error} = await auth.verifyOtp({email: email.trim(), token, type: 'email'});
       if (error) throw error;
       if (!data?.session) throw new Error('Sign-in did not complete. Please try again.');
@@ -27,8 +27,8 @@ export function mountLearningEmailCode(container, client, {
   </form>
   <form id="learning-code-entry" hidden>
     <p id="learning-code-address"></p>
-    <label for="learning-email-code">Six-digit code</label>
-    <input id="learning-email-code" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <label for="learning-email-code">Sign-in code</label>
+    <input id="learning-email-code" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required>
     <div class="spaced"><button class="primary" type="submit">Sign in</button>
       <button id="learning-code-resend" type="button" class="secondary">Send a new code</button>
       <button id="learning-code-change" type="button" class="secondary">Change email</button></div>

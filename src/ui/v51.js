@@ -1,6 +1,6 @@
 import { createClient, isAuthSessionMissingError } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {registerPacks} from '../content/registry.js';
-import {applyLearningSync,attemptMergeBase,mergeRemoteAttempts} from '../engine/learning-sync.js';
+import {applyLearningSync,attemptMergeBase,mergeRemoteAttempts,preserveSavedLearningAnswers} from '../engine/learning-sync.js';
 import {readLocalState,writeLocalState} from '../engine/recovery-storage.js';
 
 const SUPABASE_URL='https://dntitlrtvkgisxwqjxch.supabase.co';
@@ -92,25 +92,27 @@ async function syncNow(manual=false){
    let content=null;
    try{content=await course();}catch(e){console.warn('Trainer sync content:',e);}
    const result=applyLearningSync({user,local,remote,content});
-   let next=result.action==='download'?result.state:local;
-   try{
-    let tableAttempts=[];
-    try{tableAttempts=await pullAttempts(user);}catch(e){console.warn('Trainer attempt pull:',e);}
-    const extras=[...(Array.isArray(remote?.state?.attempts)?remote.state.attempts:[]),...tableAttempts];
-    const merged=mergeRemoteAttempts(attemptMergeBase(next,content),extras);
-    if(merged.added){next=merged.state;result.writeLocal=true;}
-   }catch(e){console.warn('Trainer history merge:',e);}
-   if(result.action==='download'||(result.writeLocal&&next)){
-     writeLocalState(localStorage,next);setStatus('Learning history updated — reloading…','syncing');setTimeout(()=>location.reload(),250);return;
-   }
-   if(result.action==='upload'){
-     const {error:e}=await supabase.from('trainer_state').upsert({user_id:user.id,state:next||local,updated_at:new Date().toISOString()});if(e)throw e;await pushAttempts(user,next||local);
-   }else if(result.pushAttempts){
-     await pushAttempts(user,next||local);
-   }else if(result.reason==='invalid-remote'||result.reason==='content-unavailable'){
+   if(result.reason==='invalid-remote'||result.reason==='content-unavailable'){
      setStatus('Learning saved locally · remote state needs checking','error');
      if(manual){const msg=document.querySelector('#sync-message');if(msg)msg.textContent='Remote Learning state was not applied because it could not be validated.';}
      return;
+   }
+   let tableAttempts=[];
+   try{tableAttempts=await pullAttempts(user);}catch(e){console.warn('Trainer attempt pull:',e);}
+   const base=attemptMergeBase(result.action==='download'?result.state:local,content);
+   const saved=preserveSavedLearningAnswers(base,local,remote?.state);
+   const merged=mergeRemoteAttempts(saved.state,tableAttempts);
+   const next=merged.state;
+   const knownOnline=new Set([...(Array.isArray(remote?.state?.attempts)?remote.state.attempts:[]),...tableAttempts].map(item=>item?.id));
+   const unsynced=(local?.attempts??[]).filter(item=>item?.id&&!knownOnline.has(item.id));
+   if((result.action==='download'||result.pushAttempts)&&unsynced.length)await pushAttempts(user,{attempts:unsynced});
+   if(result.action==='upload'){
+     const {error:e}=await supabase.from('trainer_state').upsert({user_id:user.id,state:next||local,updated_at:new Date().toISOString()});if(e)throw e;
+   }
+   // A learner answer saved while requests were in flight must win locally.
+   if(Number(localState()?.revision||0)!==Number(local?.revision||0))return;
+   if(result.action==='download'||((saved.added||merged.added)&&next)){
+     writeLocalState(localStorage,next);setStatus('Learning history updated — reloading…','syncing');setTimeout(()=>location.reload(),250);return;
    }
    lastRevision=Number(localState()?.revision||0);setStatus('Learning synced','synced');
    const msg=document.querySelector('#sync-message');if(msg)msg.textContent='Synced just now.';
