@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {freshState} from '../src/engine/learner.js';
-import {applyLearningSync,isPopulatedLearningState,mapTrainerAttempt,mergeRemoteAttempts} from '../src/engine/learning-sync.js';
+import {applyLearningSync,attemptMergeBase,isPopulatedLearningState,mapTrainerAttempt,mergeRemoteAttempts,preserveSavedLearningAnswers} from '../src/engine/learning-sync.js';
 
 function contentFixture(){
  const concept={id:'A1.TEST',level:'A1',title:'Test concept',rule:'A simple rule.',example:'Ik werk.',translation:'I work.',exampleId:'p1',prerequisites:[],minPractice:40};
@@ -135,6 +136,66 @@ test('a populated remote with a stale pending question still downloads',()=>{
  assert.equal(result.action,'download');
  assert.equal(result.state.pending,null);
  assert.equal(result.state.attempts.length,1);
+});
+
+function syncFixture({localRevision,remoteRevision,failUpload=false,answerDuringUpload=false}){
+ const before=populated(localRevision),online=populated(remoteRevision);
+ const phoneId='22222222-2222-4222-8222-222222222222';
+ before.attempts.push({id:phoneId,date:'2026-09-18',concept:'A1.TEST',answer:'Ik werk.',wordEvidence:{known:true}});
+ online.attempts[0]={...online.attempts[0],answer:'Ik lees.'};
+ online.attempts.push({id:'33333333-3333-4333-8333-333333333333',date:'2026-09-17',answer:'Ik schrijf.',kind:'typed'});
+ let local=before;
+ const calls=[];
+ const trainerState={
+  select:()=>({eq:()=>({maybeSingle:async()=>({data:{state:online},error:null})})}),
+  async upsert(payload){calls.push(['state',payload.state]);return {error:null};},
+ };
+ const context={
+  applyLearningSync,attemptMergeBase,mergeRemoteAttempts,preserveSavedLearningAnswers,
+  supabase:{auth:{getUser:async()=>({data:{user},error:null})},from:()=>trainerState},
+  course:async()=>content,pullAttempts:async()=>[online.attempts[0]],
+  localState:()=>local,writeLocalState:(_,next)=>{calls.push(['local',next]);local=next;},
+  async pushAttempts(_,state){
+   calls.push(['answers',state.attempts]);
+   if(failUpload)throw new Error('Network interrupted');
+   if(answerDuringUpload)local={...local,revision:local.revision+1};
+  },
+  localStorage:{},document:{querySelector:()=>null},navigator:{onLine:true},console:{warn(){}},
+  setTimeout(){},setStatus(){},syncing:false,lastRevision:-1,
+ };
+ const source=readFileSync(new URL('../src/ui/v51.js',import.meta.url),'utf8');
+ vm.createContext(context);
+ vm.runInContext(source.slice(source.indexOf('async function syncNow('),source.indexOf('\nfunction enhance(')),context);
+ return {run:()=>context.syncNow(),calls,phoneId,before,online};
+}
+
+test('sign-in with a newer online snapshot preserves unsynced phone answers before replacing local state',async()=>{
+ const f=syncFixture({localRevision:10,remoteRevision:40});
+ await f.run();
+ assert.deepEqual(f.calls.map(call=>call[0]),['answers','local']);
+ assert.equal(f.calls[0][1].length,1);
+ assert.equal(f.calls[0][1][0].id,f.phoneId);
+ const next=f.calls[1][1];
+ assert.equal(next.revision,40);
+ assert.equal(next.attempts.length,3);
+ assert.deepEqual(next.attempts.find(item=>item.id===f.phoneId).wordEvidence,{known:true});
+ assert.deepEqual(next.daily,f.online.daily);
+});
+
+test('a newer phone snapshot carries forward online-only history when uploaded',async()=>{
+ const f=syncFixture({localRevision:60,remoteRevision:40});
+ await f.run();
+ assert.deepEqual(f.calls.map(call=>call[0]),['answers','state','local']);
+ assert.equal(f.calls[1][1].attempts.length,3);
+ assert.deepEqual(f.calls[1][1].daily,f.before.daily);
+});
+
+test('an interrupted upload or a newer phone answer prevents replacing the saved phone snapshot',async()=>{
+ for(const condition of [{failUpload:true},{answerDuringUpload:true}]){
+  const f=syncFixture({localRevision:10,remoteRevision:40,...condition});
+  await f.run();
+  assert.deepEqual(f.calls.map(call=>call[0]),['answers']);
+ }
 });
 
 test('v51 uses the Learning sync safety policy and no longer returns before a download',()=>{

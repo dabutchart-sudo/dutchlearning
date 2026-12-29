@@ -102,6 +102,23 @@ export function mergeRemoteAttempts(local,rows=[]){
  return {state:{...base,attempts},added};
 }
 
+export function preserveSavedLearningAnswers(base,...snapshots){
+ if(base?.schemaVersion!==5||!Array.isArray(base.attempts))return {state:base,added:0};
+ const attempts=[...base.attempts];
+ const seen=new Set(attempts.map(attempt=>attempt?.id).filter(Boolean));
+ let added=0;
+ for(const snapshot of snapshots){
+  if(snapshot?.schemaVersion!==5||!Array.isArray(snapshot.attempts))continue;
+  for(const attempt of snapshot.attempts){
+   if(!attempt?.id||seen.has(attempt.id))continue;
+   attempts.push(attempt);
+   seen.add(attempt.id);
+   added++;
+  }
+ }
+ return {state:added?{...base,attempts}:base,added};
+}
+
 export function applyLearningSync({user,local,remote,content}={}){
  const decision=decideLearningSync({user,local,remote});
  if(decision.type==='download'){
