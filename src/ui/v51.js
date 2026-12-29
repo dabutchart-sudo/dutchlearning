@@ -6,8 +6,6 @@ import {readLocalState,writeLocalState} from '../engine/recovery-storage.js';
 const SUPABASE_URL='https://dntitlrtvkgisxwqjxch.supabase.co';
 const SUPABASE_KEY='sb_publishable_0QmYB4lwmjfJLkY3pH5dCQ_EVKC47Lb';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-// Turn on only after the production Auth email template includes the code.
-const LEARNING_EMAIL_CODE_ENABLED=false;
 let syncing=false,lastRevision=-1;
 
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,6 +22,8 @@ function injectSyncPanel(){
 }
 
 async function renderSyncPanel(){
+ // Turn on only after the production Auth email template includes the code.
+ const learningEmailCodeEnabled=false;
  const body=document.querySelector('#v51-sync-body');if(!body)return;
  const {data:{user},error}=await supabase.auth.getUser();
  if(document.querySelector('#v51-sync-body')!==body)return;
@@ -33,7 +33,7 @@ async function renderSyncPanel(){
    document.querySelector('#sync-now').onclick=()=>syncNow(true);
    document.querySelector('#sync-out').onclick=async()=>{await supabase.auth.signOut();location.reload()};
  }else{
-   if(LEARNING_EMAIL_CODE_ENABLED){
+   if(learningEmailCodeEnabled){
      const {createLearningEmailCode,mountLearningEmailCode}=await import('./learning-email-code.js');
      if(document.querySelector('#v51-sync-body')!==body)return;
      mountLearningEmailCode(body,createLearningEmailCode(supabase.auth),{storage:localStorage});
