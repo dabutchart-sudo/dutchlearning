@@ -6,7 +6,7 @@ ASSETS.push('./src/content/a1-proof-retry-buffer.js','./src/content/a1-capabilit
 ASSETS.push('./src/content/a1-vocabulary.js','./src/content/a1-fair-practice.js','./src/engine/proof-vocabulary.js');
 ASSETS.push('./src/content/a1-proof-capacity.js','./src/content/a1-proof-capacity-audit.js');
 ASSETS.push('./src/ui/learning-session-ui.js');
-ASSETS.push('./src/ui/learning-email-code.js');
+ASSETS.push('./src/ui/learning-email-code.js','./src/ui/learning-auth.js','./src/ui/flashcard-example-trial.js');
 ASSETS.push('./src/ui/teaching-support.js');
 ASSETS.push('./src/content/a1-teaching-practice.js');
 ASSETS.push('./src/engine/mastery-recovery.js');

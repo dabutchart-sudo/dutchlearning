@@ -1,12 +1,10 @@
-import { createClient, isAuthSessionMissingError } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {isAuthSessionMissingError} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {supabase} from './learning-auth.js';
 import {registerPacks} from '../content/registry.js';
 import {applyLearningSync,attemptMergeBase,mergeRemoteAttempts,preserveSavedLearningAnswers} from '../engine/learning-sync.js';
 import {readLocalState,writeLocalState} from '../engine/recovery-storage.js';
 import {createLearningEmailCode,mountLearningEmailCode} from './learning-email-code.js';
 
-const SUPABASE_URL='https://dntitlrtvkgisxwqjxch.supabase.co';
-const SUPABASE_KEY='sb_publishable_0QmYB4lwmjfJLkY3pH5dCQ_EVKC47Lb';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let syncing=false,lastRevision=-1;
 
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

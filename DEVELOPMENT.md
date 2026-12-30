@@ -17,7 +17,7 @@ Production is live learning software containing genuine learner history. Documen
 
 ## DAB-214 — Proposed reviewed-example production trial
 
-The owner accepted the private approved-example preview on iPhone and Mac. The [production proposal](docs/dab-214-production-proposal.md) specifies a 14-day owner-only trial with up to 18 exact-pair approvals in integrated Cards, no new paid calls, and separate approval for preparation, the production migration and activation. The proposal is awaiting a decision. The private acceptance evidence is recorded in [DAB-214](https://linear.app/dabutchart/issue/DAB-214).
+The owner accepted the private approved-example preview on iPhone and Mac and approved preparing a 14-day owner-only trial in integrated Cards. The [candidate and exact database proposal](docs/dab-214-production-proposal.md) reuse that evidence. A read-only digest check matched all 18 approved private examples against the current saved production pairs. The candidate is switched off and the two proposed SQL files are outside the migration directory. They require explicit approval before application and inactive seeding. Deployment and activation remain a subsequent decision. No new paid calls, rating or schedule changes are in scope. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214).
 
 ## DAB-285 — V6.0.5 Home Screen sign-in
 

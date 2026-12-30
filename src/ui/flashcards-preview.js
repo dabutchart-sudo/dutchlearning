@@ -7,8 +7,19 @@ import {courseNewCardPriority} from '../engine/course-flashcard-intake.js';
 import {shownReviewSentence} from '../engine/sentence-bank.js';
 import {loadFlashcardData,invalidateFlashcardData} from './flashcard-data.js';
 import {flashcardBatchSummary} from './flashcard-session-summary.js';
+import {createFlashcardExampleTrial} from './flashcard-example-trial.js';
 const tab=document.getElementById('flashcards-preview-tab'),contentEl=document.getElementById('content'),message=document.getElementById('system-message');
 let loaded=null,session=null,production=null,courseContent=null;
+// Release switch. Enable only after the separate database and deployment approvals.
+const REVIEWED_EXAMPLE_TRIAL_ENABLED=false;
+const trialEnabled=REVIEWED_EXAMPLE_TRIAL_ENABLED&&location.origin==='https://dabutchart-sudo.github.io'&&location.pathname.startsWith('/dutchlearning/');
+function createReviewTrial(){
+ return createFlashcardExampleTrial({online:()=>navigator.onLine,read:async signal=>{
+  const {readFlashcardExampleTrial}=await import('./learning-auth.js');
+  if(signal.aborted)throw signal.reason;
+  return readFlashcardExampleTrial(signal);
+ }});
+}
 // The course word list for DAB-182. If it cannot load, Flashcards keep card-ID order.
 async function loadCourseContent(){
  if(courseContent)return courseContent;
@@ -45,7 +56,23 @@ function hintSlots(e){return [...e.hint].map(ch=>`<span class="production-hint-s
 function resultBlock(feedback){if(!feedback)return'';return `<div class="production-result ${feedback.correct?'correct':'wrong'}"><div class="production-result-title">${feedback.correct?'Correct':'Not quite'}</div>${feedback.correct?`<div class="production-result-row"><span>Answer</span><strong lang="nl">${esc(feedback.expected)}</strong></div>`:`<div class="production-result-row"><span>Your answer</span><strong lang="nl">${esc(feedback.answer||'—')}</strong></div><div class="production-result-row"><span>Correct answer</span><strong lang="nl">${esc(feedback.expected)}</strong></div>`}</div><button id="next-production" class="primary production-next">${production.index+1===production.total?'Finish':'Next word'}</button>`;}
 function renderProduction(){const record=production.queue[production.index];if(!record){saveLearnerState(production.state);contentEl.innerHTML=`<section class="flashcard-session"><article class="card evidence-card complete"><div class="bigcheck">✓</div><h2>Active-recall practice complete</h2><p class="muted">${production.total} meaningful English → Dutch questions completed. Flashcard SRS was not changed.</p><button id="back-production" class="primary">Back to Flashcards</button></article></section>`;document.getElementById('back-production').onclick=()=>render(loaded);return;}production.exercise??=productionExercise(record,production.queue);const e=production.exercise,answer=production.selected.join(' '),stage=e.stage===PRODUCTION_STAGE.SUPPORTED?'Supported':'Guided',locked=Boolean(production.feedback),instruction=e.kind==='choice'?'Choose the Dutch answer.':e.kind==='guided-spelling'?'Complete the Dutch word.':'Build the Dutch phrase.';contentEl.innerHTML=`<section class="flashcard-session"><div class="session-head"><strong>${production.index+1} / ${production.total}</strong><span class="pill">${stage}</span></div><article class="card production-card"><div class="eyebrow">English → Dutch</div><div class="production-prompt">${esc(e.prompt)}</div><div class="mini muted">${instruction}</div>${e.kind==='choice'?`<div class="production-options">${e.options.map(o=>`<button class="secondary production-option" data-answer="${esc(o)}" ${locked?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:e.kind==='guided-spelling'?`<div class="production-spelling"><div class="production-hint-meta"><span class="production-letter-count">${[...e.answer].length} letters</span></div><div class="production-hint-slots">${hintSlots(e)}</div><input id="guided-production-input" class="production-input" type="text" lang="nl" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the Dutch word" value="${locked?esc(production.feedback.answer):''}" ${locked?'disabled':''}>${locked?'':`<button id="check-guided-production" class="primary">Check answer</button>`}</div>`:`<div class="production-answer">${answer?esc(answer):'Your answer will appear here'}</div><div class="production-tiles">${e.tiles.map((t,i)=>`<button class="secondary" data-tile="${i}" ${locked?'disabled':''}>${esc(t)}</button>`).join('')}</div>${locked?'':`<button id="clear-production" class="text-link">Clear</button><button id="check-production" class="primary" ${answer?'':'disabled'}>Check answer</button>`}`}${resultBlock(production.feedback)}</article><button id="leave-production" class="text-link">Pause</button></section>`;if(!locked){document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>finishProduction(b.dataset.answer));document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{production.selected.push(e.tiles[Number(b.dataset.tile)]);b.disabled=true;renderProduction();});document.getElementById('clear-production')?.addEventListener('click',()=>{production.selected=[];renderProduction();});document.getElementById('check-production')?.addEventListener('click',()=>finishProduction(answer));const input=document.getElementById('guided-production-input');document.getElementById('check-guided-production')?.addEventListener('click',()=>{if(input.value.trim())finishProduction(input.value)});input?.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&input.value.trim())finishProduction(input.value)});input?.focus();}document.getElementById('next-production')?.addEventListener('click',()=>{production.index++;production.exercise=null;production.selected=[];production.feedback=null;renderProduction();});document.getElementById('leave-production').onclick=()=>{saveLearnerState(production.state);render(loaded);};}
 function finishProduction(answer){if(production.feedback)return;const attempt=recordProductionAttempt(production.state,production.exercise,answer,{today:production.today});saveLearnerState(production.state);production.feedback={correct:attempt.correct,answer:String(answer??''),expected:production.exercise.answer};renderProduction();}
-function startSession(extra=false){const c=counts(loaded);if(extra!==true)extra=false;if(!extra&&c.complete||(!c.dueReview&&!c.dueNew))return;session={extra,day:c.today,queue:(()=>{const p=coursePriority(loaded,c.today);return buildFlashcardQueue(loaded.cards,{today:c.today,newLimit:extra?0:c.dueNew,priorityNewIds:p.cardIds,priorityLimit:p.share,reviewLimit:extra?20:c.budget.remaining});})(),total:Math.min(c.dueReview+c.dueNew,extra?20:c.budget.remaining),flipped:false,busy:false,completed:0,savedRatings:[]};renderCard();}
+async function startSession(extra=false){
+ const view=contentEl.firstElementChild;
+ if(session?.trialStartView&&session.trialStartView===view)return;
+ const c=counts(loaded);if(extra!==true)extra=false;if(!extra&&c.complete||(!c.dueReview&&!c.dueNew))return;
+ const priority=coursePriority(loaded,c.today);
+ const queue=buildFlashcardQueue(loaded.cards,{today:c.today,newLimit:extra?0:c.dueNew,priorityNewIds:priority.cardIds,priorityLimit:priority.share,reviewLimit:extra?20:c.budget.remaining});
+ const started={extra,day:c.today,queue,total:Math.min(c.dueReview+c.dueNew,extra?20:c.budget.remaining),flipped:false,busy:false,completed:0,savedRatings:[]};
+ session=started;
+ if(trialEnabled&&queue.length){
+   started.trialStartView=view;
+   started.trial=createReviewTrial();
+   await started.trial.refresh(loaded.cards);
+   delete started.trialStartView;
+   if(session!==started||contentEl.firstElementChild!==view)return;
+ }
+ renderCard();
+}
 function current(){return session?.queue?.[0]||null;}
 function speakDutch(){const c=current();if(!c)return;const u=new SpeechSynthesisUtterance(String(c.dutch||'').replace(/\s*\(.*?\)/g,'').trim());u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u);}
 function sentenceQueue(){try{return JSON.parse(localStorage.getItem(SENTENCE_QUEUE_KEY)||'[]').map(Number);}catch{return[];}}
@@ -54,8 +81,21 @@ function toggleSentenceFlag(card){const q=sentenceQueue(),id=Number(card.id),i=q
 function cardToolRow(flagged,suffix=''){return `<div class="flashcard-tool-row"><button id="speak-card${suffix}" class="secondary flashcard-listen" type="button">Listen</button><div class="flashcard-tool-end"><button id="flag-sentence${suffix}" class="text-link ${flagged?'flagged':''}" type="button">${flagged?'Sentence flagged':'Flag sentence'}</button><button id="edit-card${suffix}" class="text-link" type="button">Edit card</button></div></div>`;}
 function spokenDutch(c){return String(c.dutch||'').replace(/\s*\(.*?\)/g,'').trim();}
 function reviewPart(c){return c.partofword?`<span class="flashcard-part">${esc(c.partofword)}</span>`:'';}
-function reviewExample(c){const chosen=shownReviewSentence(c,localStorage);return chosen||{nl:c.dutch_sentence||'',en:c.english_sentence||''};}
-function answerSentences(c){const pair=reviewExample(c);return `${pair.nl?`<div class="flashcard-sentence" lang="nl">${esc(pair.nl)}</div>`:''}${pair.en?`<div class="flashcard-sentence">${esc(pair.en)}</div>`:''}`;}
+function reviewExample(c){
+ if(session?.trial){
+   // The queue advances after a saved rating, including an Again requeue. An edit starts a new presentation.
+   const savedPair=[c.dutch,c.english,c.partofword,c.dutch_sentence,c.english_sentence];
+   if(session.trialPresentation?.card!==c||session.trialPresentation.completed!==session.completed||
+      savedPair.some((value,index)=>value!==session.trialPresentation.savedPair[index])){
+     const pair=session.trial.select(c);
+     session.trialPresentation={card:c,completed:session.completed,pair,savedPair};
+     if(session.trial.needsRefresh(c))void session.trial.refresh(loaded.cards);
+   }
+   if(session.trialPresentation.pair)return session.trialPresentation.pair;
+ }
+ const chosen=shownReviewSentence(c,localStorage);return chosen||{nl:c.dutch_sentence||'',en:c.english_sentence||''};
+}
+function answerSentences(c){const pair=reviewExample(c);return `${pair.reviewed?'<span class="mini muted">AI-reviewed example</span>':''}${pair.nl?`<div class="flashcard-sentence" lang="nl">${esc(pair.nl)}</div>`:''}${pair.en?`<div class="flashcard-sentence">${esc(pair.en)}</div>`:''}`;}
 function dutchHint(c){const sentence=esc(reviewExample(c).nl||'');return `<button type="button" class="secondary flashcard-hint" aria-expanded="false"${sentence?'':' hidden'}>Show hint</button><div class="flashcard-hint-sentence" lang="nl" hidden>${sentence}</div>`;}
 function revealCardHint(button){const sentence=button.closest('.flashcard-face')?.querySelector('.flashcard-hint-sentence');if(!sentence?.textContent.trim())return;const open=sentence.hidden;sentence.hidden=!open;button.setAttribute('aria-expanded',open?'true':'false');button.textContent=open?'Hide hint':'Show hint';}
 function dutchFace(c,part,flagged){return `<div class="card flashcard-review-card flashcard-face flashcard-face-front"><div class="eyebrow">Dutch</div><div class="flashcard-word" lang="nl">${esc(c.dutch)}${part}</div>${dutchHint(c)}${cardToolRow(flagged)}</div>`;}
@@ -73,3 +113,23 @@ async function request(url,options){const ctrl=new AbortController(),timer=setTi
 async function saveRating(rating){if(session.busy||!session.flipped)return;if(session.day!==dayKey()){await openPreview();return;}session.busy=true;const previousMessage=message.innerHTML;flashcardsStatus('saving','Saving Flashcard rating');document.querySelectorAll('[data-rating]').forEach(b=>b.disabled=true);const original=current(),result=applyFlashcardRating(original,rating,{today:session.day,nowIso:new Date().toISOString()}),base=loaded.supabaseUrl,key=loaded.key,headers={apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json'};try{await request(`${base}/rest/v1/cards?id=eq.${encodeURIComponent(original.id)}`,{method:'PATCH',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({type:result.card.type,interval:result.card.interval,ease:result.card.ease,reps:result.card.reps,lapses:result.card.lapses,first_seen:result.card.first_seen,last_reviewed:result.card.last_reviewed,due_date:result.card.due_date})});await request(`${base}/rest/v1/reviewhistory`,{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify(result.history)});invalidateFlashcardData();Object.assign(original,result.card);const db=loaded.cards.find(x=>String(x.id)===String(original.id));if(db)Object.assign(db,result.card);loaded.history.push(result.history);(session.savedRatings ||= []).push(result.history);flashcardsStatus('saved','Flashcard rating and history saved');if(message.innerHTML===previousMessage)message.innerHTML='';session.queue.shift();session.completed++;if(result.requeue)session.queue.splice(Math.min(3,session.queue.length),0,original);session.flipped=false;renderCard();}catch(error){message.innerHTML=`<div class="error-message">${esc(error.message)}</div>`;flashcardsStatus('error','Flashcard rating was not fully saved; check before continuing');document.querySelectorAll('[data-rating]').forEach(b=>b.disabled=false);}finally{if(session)session.busy=false;}}
 async function openPreview(){document.body.classList.remove('session-active');document.querySelector('footer')?.removeAttribute('aria-hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===tab));message.innerHTML='';contentEl.innerHTML='<article class="card evidence-card"><h2>Reading your Flashcards data…</h2></article>';const loading=contentEl.firstElementChild;flashcardsStatus('checking','Checking the live Flashcards collection');try{[loaded]=await Promise.all([loadFlashcards(),loadCourseContent()]);if(contentEl.firstElementChild!==loading)return;flashcardsStatus('connected','Live Flashcards loaded');render(loaded);}catch(error){if(contentEl.firstElementChild!==loading)return;flashcardsStatus(navigator.onLine?'error':'offline',navigator.onLine?'Flashcards could not connect':'Flashcards need a connection');contentEl.innerHTML=`<article class="card evidence-card"><h2>Flashcards could not load</h2><p class="muted">${esc(error.message)}</p></article>`;}}
 if(tab){tab.addEventListener('click',openPreview);document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>tab.classList.remove('active')));}
+
+if(trialEnabled){
+ window.addEventListener('offline',()=>session?.trial?.invalidate());
+ window.addEventListener('online',()=>{
+   if(session?.trial&&tab?.classList.contains('active'))void session.trial.refresh(loaded.cards);
+ });
+ void import('./learning-auth.js').then(({supabase})=>{
+   let accountId=null;
+   supabase.auth.onAuthStateChange((event,authSession)=>{
+     const nextAccountId=authSession?.user?.id??null;
+     if(session?.trial&&(event==='SIGNED_OUT'||(accountId&&nextAccountId!==accountId))){
+       session.trial.invalidate();
+       delete session.trial;
+       delete session.trialPresentation;
+       if(document.getElementById('flashcard-stage'))settleReviewCard();
+     }
+     accountId=nextAccountId;
+   });
+ }).catch(()=>{});
+}
