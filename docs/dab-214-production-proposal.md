@@ -1,6 +1,6 @@
 # DAB-214 · Reviewed Flashcard examples in production
 
-**Database approval requested.** The owner approved preparation of the 14-day Cards trial for up to 18 reviewed examples. The candidate starts from live Zin V6.0.5 (`78c89b7`), with the trial switch off. Production database installation and rollout have their own approval gates.
+**Database installed and inactive.** The owner approved preparation and staging of the 14-day Cards trial for up to 18 reviewed examples. The candidate starts from live Zin V6.0.5 (`78c89b7`), with the trial switch off. Deployment and activation await separate approval.
 
 ## What the private trial established
 
@@ -23,14 +23,16 @@ The trial changes optional sentence presentation only. It adds no rating or lear
 ## Approval gates
 
 1. **Preparation approved.** The owner approved building and validating the owner-only 14-day Cards candidate, with up to 18 exact approved pairs and the optional example fallback.
-2. **Now — approve the two exact SQL files below for production.** This installs the restricted schema and seeds one inactive owner enrollment and up to 18 approval records. The read-only preflight matched all 18 approved private records to their current production card and exact wording. The seed repeats that check in its transaction and skips any intervening change. The existing `cards`, `reviewhistory` and auth user rows are outside the writes.
+2. **Database installation and inactive seed approved and complete.** The schema and transaction below installed one inactive owner enrollment and 18 approval records. The seed rechecked every exact pair against the current production card. The existing `cards`, `reviewhistory` and auth user rows were outside the writes.
 3. **Later — approve deployment and activation.** Prepare the version and offline-cache bump with the release. Once permission and seed checks pass, verify the live client, then set the enrollment start time only with release approval. Confirm the live owner lookup and expired/disabled fallback. Stop if permissions, matching, fallback or rating regressions fail.
 
-## Exact database change for approval
+## Production database change
 
 - [Schema and read operation](../supabase/proposals/dab-214-reviewed-flashcard-trial.sql) creates one unexposed schema, two RLS-enabled tables, two private functions and one authenticated public read entry point. The database enforces one enrolled owner and at most 18 slots. The read takes no user or card parameters. It returns expiry, enrolled card IDs and exact-match digests for the current owner. A mismatch or withdrawal returns a null digest for that card. Anonymous callers have no execute permission. Other signed-in accounts receive no trial data, and browser roles have no table grants.
 - [Inactive seed](../supabase/proposals/dab-214-reviewed-flashcard-seed.sql) takes the verified existing account UUID and the private approved snapshot as administrator inputs, with no real card IDs, approval digests or learner text committed. It stores a card ID, exact-pair digest, rubric digest, reviewer model and review date for each still-matching pair. The transaction rolls back if the cohort cannot be seeded. No text, ratings, schedule values or history rows are copied or updated.
 - Activation sets `starts_at = clock_timestamp()` on the singleton enrollment only while `starts_at is null and disabled_at is null`. Disabling sets `disabled_at = clock_timestamp()` on the singleton enrollment. Those administrative updates are separate from the schema and seed approval. Disabling leaves the metadata available for audit. Switch off the client and reload any open trial session for immediate return to normal presentation.
+
+The production migration is `20261230090930` (`dab_214_reviewed_flashcard_trial`). The seed used the same input validation, exact-pair filter and inactive inserts in an administrative transaction with the approval list held in memory. The database confirmed one intended owner, 18 current matches and one review rubric. Both tables have RLS enabled with no API role table grants. The anonymous public endpoint returned HTTP 401 with a permission-denied result. Read-only database role checks returned no approval data for a non-owner and no data for the enrolled account while inactive. The active owner response was verified in the isolated PostgreSQL fixture. Live active verification awaits activation. Full-table digests and row counts matched before and after for `cards`, `reviewhistory`, `trainer_state` and `trainer_attempts`. The app was not deployed or activated and no paid calls were made.
 
 ## Validation and rollback
 

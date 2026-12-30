@@ -15,9 +15,9 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
-## DAB-214 — Proposed reviewed-example production trial
+## DAB-214 — Inactive reviewed-example production trial
 
-The owner accepted the private approved-example preview on iPhone and Mac and approved preparing a 14-day owner-only trial in integrated Cards. The [candidate and exact database proposal](docs/dab-214-production-proposal.md) reuse that evidence. A read-only digest check matched all 18 approved private examples against the current saved production pairs. The candidate is switched off and the two proposed SQL files are outside the migration directory. They require explicit approval before application and inactive seeding. Deployment and activation remain a subsequent decision. No new paid calls, rating or schedule changes are in scope. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214).
+The owner accepted the private approved-example preview on iPhone and Mac, approved the 14-day owner-only trial design and then approved the database installation and inactive seed. The [candidate and database record](docs/dab-214-production-proposal.md) describe the verified production migration `20261230090930`. Production has one inactive owner enrollment and 18 exact-match approvals. The live anonymous read was denied and the database role checks showed an empty snapshot for the owner while inactive and for a non-owner. Before-and-after checks matched for cards, rating history and Learning records. The candidate is still switched off in its draft PR. Deployment and activation await separate approval. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214).
 
 ## DAB-285 — V6.0.5 Home Screen sign-in
 
