@@ -12,7 +12,7 @@ The preview serves the V6.0.6 UI with local fixtures containing 5,159 cards, 14,
 
 **Run check** collects 20 samples per path. Home → Learn → Home times warm navigation. Guarded rating times the scheduling snapshot, update and history request. Signed-in Learning sync reads the existing synthetic account, snapshot and two attempt pages, then uploads a slightly newer synthetic snapshot. The timings are input-to-visible update in the browser. Payload bytes exclude headers and transport overhead. Wait time merges overlapping request intervals. JSON parse time covers the synchronous parser, while other elapsed time includes browser work, render scheduling and test observation. Background sentence flags and separate Cards completion reads are excluded from the path request counts.
 
-Use the same private Wi-Fi as the Windows host. Open the benchmark in Safari on iPhone and Mac. Tap **Run check** and leave the page onscreen until **Done**. Copy the results or take a screenshot on each device. These two timed runs fill the remaining device evidence. Keep the existing Zin Home Screen app for study. No real rating, sign-in, test retake or repeated Cards/report load check is needed.
+Use the same private Wi-Fi as the Windows host. Open the benchmark in Safari on iPhone. Tap **Run check** and leave the page onscreen until **Done**. Copy the results or take a screenshot. The Ally run supplies the desktop timings. Keep the existing Zin Home Screen app for study. No real rating, sign-in or repeated Cards/report load check is needed.
 
 To reproduce the preview, run `node preview/performance/serve.mjs`. It binds to `127.0.0.1:8789` by default. On the private benchmark network, pass the Windows LAN IPv4 address and port as arguments. Do not expose the fixture port publicly.
 
@@ -26,4 +26,16 @@ Headless Chrome 159 at 1280 × 900, 20 samples per path, with the local 40 ms fi
 | Guarded rating | 223 / 587 ms | 3 | 363 / 281 | 174 ms | <1 ms |
 | Signed-in Learning sync | 443 / 467 ms | 5 | 1,232,752 / 557,468 | 360 ms | 3 ms |
 
-Navigation spent its measured time on client work and frame scheduling. The rating and sync medians spent most of the time waiting on requests in this fixture. These timings describe desktop Chrome and a controlled LAN fixture. iPhone and Mac Safari timing remains pending.
+Navigation spent its measured time on client work and frame scheduling. The rating and sync medians spent most of the time waiting on requests in this fixture. These timings describe desktop Chrome and a controlled LAN fixture.
+
+## Owner device timings
+
+Twenty samples per action on the Ally in Chrome and on iPhone in Chrome. Requests and payload sizes matched across devices.
+
+| Path | Ally p50 / p95 | iPhone Chrome p50 / p95 | Requests | Response / request body bytes | Median wait, Ally / iPhone | Median JSON parse, Ally / iPhone |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Home → Learn → Home | 150 / 151 ms | 167 / 167 ms | 0 | 0 / 0 | 0 / 0 ms | 0 / 0 ms |
+| Guarded rating | 175 / 187 ms | 242 / 346 ms | 3 | 363 / 281 | 147 / 193 ms | 0 / 0 ms |
+| Signed-in Learning sync | 283 / 315 ms | 491 / 525 ms | 5 | 1,232,752 / 557,468 | 257 / 363 ms | 1 / 4 ms |
+
+Use the owner’s Ally run as the desktop baseline. The iPhone Chrome run provides useful mobile evidence. One Safari run on iPhone remains for the Safari/PWA timing criterion. Existing functional PWA and Mac device passes remain recorded.
