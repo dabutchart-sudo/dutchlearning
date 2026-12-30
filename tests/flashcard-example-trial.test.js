@@ -76,7 +76,7 @@ test('actual Hint and Reveal markup use the same trial pair and preserve the unr
   context.session.completed++;
   context.session.trial.select=()=>undefined;
   assert.match(context.answerSentences(card),/Cachevoorbeeld\./);
-  assert.match(source,/const REVIEWED_EXAMPLE_TRIAL_ENABLED=false/);
+  assert.match(source,/const REVIEWED_EXAMPLE_TRIAL_ENABLED=true/);
 });
 
 test('starting Cards does not read approvals when disabled or redraw a destination left during lookup',async()=>{

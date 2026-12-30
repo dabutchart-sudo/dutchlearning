@@ -1,6 +1,6 @@
 # DAB-214 · Reviewed Flashcard examples in production
 
-**Database installed and inactive.** The owner approved preparation and staging of the 14-day Cards trial for up to 18 reviewed examples. The candidate starts from live Zin V6.0.5 (`78c89b7`), with the trial switch off. Deployment and activation await separate approval.
+**V6.0.6 rollout approved.** The owner approved deployment and activation of the 14-day Cards trial for up to 18 reviewed examples. The release enables the client and retains the database gate. Start the 336-hour window only after verifying the live app. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214) for the actual activation time and device acceptance.
 
 ## What the private trial established
 
@@ -24,7 +24,7 @@ The trial changes optional sentence presentation only. It adds no rating or lear
 
 1. **Preparation approved.** The owner approved building and validating the owner-only 14-day Cards candidate, with up to 18 exact approved pairs and the optional example fallback.
 2. **Database installation and inactive seed approved and complete.** The schema and transaction below installed one inactive owner enrollment and 18 approval records. The seed rechecked every exact pair against the current production card. The existing `cards`, `reviewhistory` and auth user rows were outside the writes.
-3. **Later — approve deployment and activation.** Prepare the version and offline-cache bump with the release. Once permission and seed checks pass, verify the live client, then set the enrollment start time only with release approval. Confirm the live owner lookup and expired/disabled fallback. Stop if permissions, matching, fallback or rating regressions fail.
+3. **Deployment and activation approved.** Verify the updated version and offline cache on the live origin before setting the start time. Confirm the active owner lookup and non-owner denial. Stop if permissions, matching, fallback or rating regressions fail.
 
 ## Production database change
 

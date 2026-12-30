@@ -10,8 +10,8 @@ import {flashcardBatchSummary} from './flashcard-session-summary.js';
 import {createFlashcardExampleTrial} from './flashcard-example-trial.js';
 const tab=document.getElementById('flashcards-preview-tab'),contentEl=document.getElementById('content'),message=document.getElementById('system-message');
 let loaded=null,session=null,production=null,courseContent=null;
-// Release switch. Enable only after the separate database and deployment approvals.
-const REVIEWED_EXAMPLE_TRIAL_ENABLED=false;
+// Switch off to roll back trial presentation. The server also gates enrollment and expiry.
+const REVIEWED_EXAMPLE_TRIAL_ENABLED=true;
 const trialEnabled=REVIEWED_EXAMPLE_TRIAL_ENABLED&&location.origin==='https://dabutchart-sudo.github.io'&&location.pathname.startsWith('/dutchlearning/');
 function createReviewTrial(){
  return createFlashcardExampleTrial({online:()=>navigator.onLine,read:async signal=>{

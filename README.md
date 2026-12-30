@@ -2,7 +2,9 @@
 
 Zin is a personal, mobile-first Dutch-learning PWA for one learner. Its long-term purpose is to make comfortable everyday Dutch conversation possible through a dependable daily routine, sentence-based learning, spaced review, listening, speaking, interaction, and honest evidence of progress.
 
-Zin V6.0.5 lets the learner sign in to Learning from the installed Home Screen app with an emailed one-time code. The email also includes the existing sign-in link.
+Zin V6.0.6 adds a time-limited, owner-only trial of approved Flashcard examples. The trial uses the existing Cards batch, rating controls and schedules.
+
+Zin V6.0.5 introduced Learning sign-in from the installed Home Screen app with an emailed one-time code. The email also includes the existing sign-in link.
 
 Zin V6.0.4 introduced an optional, ungraded sentence-variety trial in Learn. The five F2 prompts and fifteen optional A1.22 prompts let the learner compare a written answer with a model. Responses and self-checks are held only while the page is open and do not count towards daily Learning.
 
@@ -10,7 +12,7 @@ Zin V6.0.3 added incorrect answers and overall accuracy to Tests and clarified t
 
 ## Current production position
 
-Zin V6.0.5 on GitHub Pages:
+Zin V6.0.6 on GitHub Pages:
 
 - Home is the course-journey entry and shows the learner's current position and next study action; Learn retains the finite daily course session.
 - The app shell provides Home, Learn, Cards, Tests and Progress as primary destinations, with separate Settings, visible sync status and version.

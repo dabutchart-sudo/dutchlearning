@@ -3,7 +3,7 @@
 ## Current production state
 
 - Production source: `origin/main`.
-- Current documented release: **Zin V6.0.5**.
+- Current documented release: **Zin V6.0.6**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
 - Persistent signed-in state: Supabase.
@@ -15,9 +15,9 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
-## DAB-214 — Inactive reviewed-example production trial
+## DAB-214 — V6.0.6 reviewed-example production trial
 
-The owner accepted the private approved-example preview on iPhone and Mac, approved the 14-day owner-only trial design and then approved the database installation and inactive seed. The [candidate and database record](docs/dab-214-production-proposal.md) describe the verified production migration `20261230090930`. Production has one inactive owner enrollment and 18 exact-match approvals. The live anonymous read was denied and the database role checks showed an empty snapshot for the owner while inactive and for a non-owner. Before-and-after checks matched for cards, rating history and Learning records. The candidate is still switched off in its draft PR. Deployment and activation await separate approval. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214).
+The owner accepted the private iPhone and Mac preview and approved database preparation, deployment and activation. The [trial and database record](docs/dab-214-production-proposal.md) covers migration `20261230090930` and 18 exact-match approvals. V6.0.6 enables the client path in cache `dutch-v6.0.6-20261230-reviewed-examples`. Activation is a separate database action after live asset verification. The owner enrollment expires 336 hours from activation. The installed iPhone and Mac spot-check remains open. To stop the trial, disable the enrollment and reload Cards. V6.0.5 main at `78c89b7` is the app rollback source. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214) for live release and acceptance evidence.
 
 ## DAB-285 — V6.0.5 Home Screen sign-in
 
