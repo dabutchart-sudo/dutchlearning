@@ -12,7 +12,7 @@ The preview serves the V6.0.6 UI with local fixtures containing 5,159 cards, 14,
 
 **Run check** collects 20 samples per path. Home → Learn → Home times warm navigation. Guarded rating times the scheduling snapshot, update and history request. Signed-in Learning sync reads the existing synthetic account, snapshot and two attempt pages, then uploads a slightly newer synthetic snapshot. The timings are input-to-visible update in the browser. Payload bytes exclude headers and transport overhead. Wait time merges overlapping request intervals. JSON parse time covers the synchronous parser, while other elapsed time includes browser work, render scheduling and test observation. Background sentence flags and separate Cards completion reads are excluded from the path request counts.
 
-Use the same private Wi-Fi as the Windows host. Open the benchmark in Safari on iPhone. Tap **Run check** and leave the page onscreen until **Done**. Copy the results or take a screenshot. The Ally run supplies the desktop timings. Keep the existing Zin Home Screen app for study. No real rating, sign-in or repeated Cards/report load check is needed.
+To reproduce the device timing, use the same private Wi-Fi as the Windows host and open the benchmark in the browser being measured. Tap **Run check** and leave the page onscreen until **Done**. The owner has completed the desktop and iPhone Safari runs. No further device runs are needed for DAB-250.
 
 To reproduce the preview, run `node preview/performance/serve.mjs`. It binds to `127.0.0.1:8789` by default. On the private benchmark network, pass the Windows LAN IPv4 address and port as arguments. Do not expose the fixture port publicly.
 
@@ -30,7 +30,7 @@ Navigation spent its measured time on client work and frame scheduling. The rati
 
 ## Owner device timings
 
-Twenty samples per action on the Ally in Chrome and on iPhone in Chrome. Requests and payload sizes matched across devices.
+Twenty samples per action on the Ally in Chrome and on iPhone in Chrome and Safari. Requests and payload sizes matched across all three runs.
 
 | Path | Ally p50 / p95 | iPhone Chrome p50 / p95 | Requests | Response / request body bytes | Median wait, Ally / iPhone | Median JSON parse, Ally / iPhone |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -38,4 +38,12 @@ Twenty samples per action on the Ally in Chrome and on iPhone in Chrome. Request
 | Guarded rating | 175 / 187 ms | 242 / 346 ms | 3 | 363 / 281 | 147 / 193 ms | 0 / 0 ms |
 | Signed-in Learning sync | 283 / 315 ms | 491 / 525 ms | 5 | 1,232,752 / 557,468 | 257 / 363 ms | 1 / 4 ms |
 
-Use the owner’s Ally run as the desktop baseline. The iPhone Chrome run provides useful mobile evidence. One Safari run on iPhone remains for the Safari/PWA timing criterion. Existing functional PWA and Mac device passes remain recorded.
+The owner’s iPhone Safari run supplies the remaining mobile timing baseline.
+
+| Path | iPhone Safari p50 / p95 | Median request wait | Median JSON parse |
+| --- | ---: | ---: | ---: |
+| Home → Learn → Home | 166 / 167 ms | 0 ms | 0 ms |
+| Guarded rating | 243 / 322 ms | 190 ms | 0 ms |
+| Signed-in Learning sync | 508 / 904 ms | 373 ms | 4 ms |
+
+Safari sync had a similar median to iPhone Chrome and a higher 95th percentile, 904 ms versus 525 ms. Median request wait was the largest measured component of Safari sync. This run does not identify the cause of the slower samples or measure live Supabase latency. The Ally desktop and iPhone Safari baselines complete DAB-250 alongside the existing Cards/report timing and functional PWA passes. The owner-approved PWA-first decision stands.

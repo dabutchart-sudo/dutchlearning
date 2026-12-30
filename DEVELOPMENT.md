@@ -17,7 +17,7 @@ Production is live learning software containing genuine learner history. Documen
 
 ## DAB-250 — Zin performance baseline
 
-The [PWA-first decision](docs/zin-6-architecture-decision.md) remains the approved direction. The [performance baseline](docs/dab-250-performance-baseline.md) carries forward the owner’s Cards/report, iPhone sign-in and cross-device rating checks. An isolated V6.0.6 benchmark measures navigation, guarded rating and Learning sync with synthetic data. No production release or learner-data change is involved. See [DAB-250](https://linear.app/dabutchart/issue/DAB-250).
+The [PWA-first decision](docs/zin-6-architecture-decision.md) remains the approved direction. The [performance baseline](docs/dab-250-performance-baseline.md) combines the owner’s Cards/report acceptance with Ally desktop and iPhone Safari timings for navigation, guarded rating and Learning sync. In the synthetic Safari run, sync took 508 ms at the median and 904 ms at the 95th percentile. Existing iPhone sign-in and cross-device rating passes were reused. DAB-250 acceptance is complete. See [DAB-250](https://linear.app/dabutchart/issue/DAB-250).
 
 ## DAB-214 — V6.0.6 reviewed-example production trial
 
