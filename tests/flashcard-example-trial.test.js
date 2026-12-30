@@ -102,6 +102,27 @@ test('starting Cards does not read approvals when disabled or redraw a destinati
   assert.equal(renders,1);
 });
 
+test('a later cohort card gets one bounded approval refresh before its first render',async()=>{
+  const source=readFileSync(new URL('../src/ui/flashcards-preview.js',import.meta.url),'utf8');
+  let reads=0, renders=0, finish;
+  const trial={needsRefresh:c=>c===card,refresh:()=>{reads++;return new Promise(resolve=>{finish=resolve;});}};
+  const contentEl={firstElementChild:{},set innerHTML(value){this.firstElementChild={value};}};
+  const context={session:{trial,completed:4},contentEl,loaded:{cards:[card]},current:()=>card,renderCard:()=>renders++};
+  const wait=vm.runInNewContext(`(${source.slice(source.indexOf('function waitForReviewTrial('),source.indexOf('function speakDutch(')).trim()})`,context);
+  assert.equal(wait({...card,id:8}),false);
+  assert.equal(wait(card),true);
+  assert.match(contentEl.firstElementChild.value,/Checking/);
+  assert.equal(reads,1);
+  finish();await Promise.resolve();
+  assert.equal(renders,1);
+  assert.equal(wait(card),false);
+  context.session.completed++;
+  assert.equal(wait(card),true);
+  contentEl.firstElementChild={};
+  finish();await Promise.resolve();
+  assert.equal(renders,1);
+});
+
 test('the real Cards rating path sends the same scheduling and history writes with the trial active',async()=>{
   const source=readFileSync(new URL('../src/ui/flashcards-preview.js',import.meta.url),'utf8');
   async function rate(trial){
