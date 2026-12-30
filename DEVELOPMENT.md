@@ -15,6 +15,10 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## DAB-250 — Zin performance baseline
+
+The [PWA-first decision](docs/zin-6-architecture-decision.md) remains the approved direction. The [performance baseline](docs/dab-250-performance-baseline.md) carries forward the owner’s Cards/report, iPhone sign-in and cross-device rating checks. An isolated V6.0.6 benchmark measures navigation, guarded rating and Learning sync with synthetic data. No production release or learner-data change is involved. See [DAB-250](https://linear.app/dabutchart/issue/DAB-250).
+
 ## DAB-214 — V6.0.6 reviewed-example production trial
 
 The owner accepted the private iPhone and Mac preview and approved database preparation, deployment and activation. The [trial and database record](docs/dab-214-production-proposal.md) covers migration `20261230090930` and 18 exact-match approvals. V6.0.6 enables the client path in cache `dutch-v6.0.6-20261230-reviewed-examples`. Activation is a separate database action after live asset verification. The owner enrollment expires 336 hours from activation. The installed iPhone and Mac spot-check remains open. To stop the trial, disable the enrollment and reload Cards. V6.0.5 main at `78c89b7` is the app rollback source. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214) for live release and acceptance evidence.
