@@ -2,7 +2,7 @@
 
 ## Current production state
 
-- Production source: `origin/main`.
+- Production source: `origin/main` at `cf1f7cc`.
 - Current documented release: **Zin V6.0.6**.
 - Production study origin: `https://dabutchart-sudo.github.io/dutchlearning/`.
 - Delivery: GitHub Pages / installable PWA.
@@ -15,17 +15,26 @@
 
 Production is live learning software containing genuine learner history. Documentation changes do not themselves change application behaviour, learner data, deployment, or schema.
 
+## New chat handoff — 30 December 2026
+
+Start with `AGENTS.md`, `DESIGN.md` and the [Dutch Learning project in Linear](https://linear.app/dabutchart/project/dutch-learning-def4ff87bd4f). Windows is the active development environment in `C:\Users\bd528\Documents\dutchlearning-windows-dev`. The MacBook migration archive was accepted. Keep the archive, Mac worktrees and fallback installations until separate cleanup approval.
+
+- **DAB-214** is the active 14-day production trial. The owner passed the live iPhone and Mac spot-check. The trial expires automatically on 13 January 2027 at 09:26 UTC. A one-time, read-only closeout review is scheduled on the Windows device at 10:00 UTC on the same day. The device must be available for the follow-up. Recommend closure or propose a wider trial after expiry. Any extension or wider rollout needs approval. [DAB-214](https://linear.app/dabutchart/issue/DAB-214)
+- **DAB-250 and DAB-285** are Done. Ally and iPhone Safari timing acceptance and live iPhone Home Screen sign-in are on record. The benchmark and handoff docs are in draft PR #351 on `codex/dab-250-performance-baseline`. Production remains V6.0.6. [Draft PR #351](https://github.com/dabutchart-sudo/dutchlearning/pull/351)
+- **Older device confirmations** can be collected during normal study. DAB-212 covers proceeding from the vocabulary briefing. DAB-241 covers the choice before the first mastery answer and resume afterwards. DAB-242 covers the compact Course actions. DAB-249 covers the retained-topic Review action. Reuse the completed DAB-252 and DAB-254 checks for the Home resume label and Tests results. [DAB-212](https://linear.app/dabutchart/issue/DAB-212) · [DAB-241](https://linear.app/dabutchart/issue/DAB-241) · [DAB-242](https://linear.app/dabutchart/issue/DAB-242) · [DAB-249](https://linear.app/dabutchart/issue/DAB-249)
+- **Course roadmap.** A1.26 and A2.1 are published with their existing study gates. A2.2 is the next topic after A2.1 mastery and stays in the backlog until that gate is met. [DAB-196](https://linear.app/dabutchart/issue/DAB-196) · [DAB-198](https://linear.app/dabutchart/issue/DAB-198)
+
 ## DAB-250 — Zin performance baseline
 
 The [PWA-first decision](docs/zin-6-architecture-decision.md) remains the approved direction. The [performance baseline](docs/dab-250-performance-baseline.md) combines the owner’s Cards/report acceptance with Ally desktop and iPhone Safari timings for navigation, guarded rating and Learning sync. In the synthetic Safari run, sync took 508 ms at the median and 904 ms at the 95th percentile. Existing iPhone sign-in and cross-device rating passes were reused. DAB-250 acceptance is complete. See [DAB-250](https://linear.app/dabutchart/issue/DAB-250).
 
 ## DAB-214 — V6.0.6 reviewed-example production trial
 
-The owner accepted the private iPhone and Mac preview and approved database preparation, deployment and activation. The [trial and database record](docs/dab-214-production-proposal.md) covers migration `20261230090930` and 18 exact-match approvals. V6.0.6 enables the client path in cache `dutch-v6.0.6-20261230-reviewed-examples`. Activation is a separate database action after live asset verification. The owner enrollment expires 336 hours from activation. The installed iPhone and Mac spot-check remains open. To stop the trial, disable the enrollment and reload Cards. V6.0.5 main at `78c89b7` is the app rollback source. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214) for live release and acceptance evidence.
+The [trial and database record](docs/dab-214-production-proposal.md) covers migration `20261230090930`, 18 exact-match approvals and activation following live verification of V6.0.6. The owner confirmed the same Hint and Reveal example for **ophouden** on iPhone and Mac and that one rating synced once. Device acceptance is complete. The enrollment ends on 13 January 2027 at 09:26 UTC. To stop early, disable the enrollment and reload Cards. V6.0.5 main at `78c89b7` is the app rollback source. See [DAB-214](https://linear.app/dabutchart/issue/DAB-214) for the release and closeout evidence.
 
 ## DAB-285 — V6.0.5 Home Screen sign-in
 
-Settings → Account & sync accepts an emailed one-time code for the existing Learning account. The owner passed the isolated iPhone preview. The production sender delivered the rendered code and existing sign-in link at 23:28 UTC on 2026-12-29. The release reconciles phone and online Learning answers during sync and keeps the phone copy if saving fails. The final check is the owner's first sync from the existing Home Screen app. Release cache: `dutch-v6.0.5-20261229-learning-email-code`. The Settings switch and recorded email template provide rollback. See [the sign-in record](docs/iphone-email-code-preview.md) and [DAB-285](https://linear.app/dabutchart/issue/DAB-285).
+Settings → Account & sync accepts an emailed one-time code for the existing Learning account. The production sender delivered the code and existing sign-in link at 23:28 UTC on 29 December 2026 before the feature was enabled. The owner signed in from the existing Home Screen app and confirmed that recent iPhone answers and older online history were both present after sync. DAB-285 is Done. The Settings switch and recorded email template provide rollback. See [the sign-in record](docs/iphone-email-code-preview.md) and [DAB-285](https://linear.app/dabutchart/issue/DAB-285).
 
 ## DAB-255 — V6.0.4 optional sentence variety trial
 
