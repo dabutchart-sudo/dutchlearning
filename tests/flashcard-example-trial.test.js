@@ -24,9 +24,9 @@ test('the trial shows only a current exact match and leaves unenrolled cards on 
   ]) assert.deepEqual(trial.select({...card,[field]:value}),empty);
 });
 
-test('offline, stale, withdrawn and timed-out approvals never return a sentence for an active cohort card',async()=>{
+test('offline, stale, withdrawn and failed approvals never return a sentence for an active cohort card',async()=>{
   let online=true, now=Date.parse('2027-01-01'), snapshot=approved;
-  const trial=createFlashcardExampleTrial({read:async()=>snapshot,online:()=>online,now:()=>now,timeoutMs:15});
+  const trial=createFlashcardExampleTrial({read:async()=>snapshot,online:()=>online,now:()=>now});
   await trial.refresh([card]);
   online=false;trial.invalidate();
   assert.deepEqual(trial.select(card),empty);
@@ -38,20 +38,24 @@ test('offline, stale, withdrawn and timed-out approvals never return a sentence 
   snapshot={expires_at,approvals:[{card_id:'4',digest:null}]};
   await trial.refresh([card]);
   assert.deepEqual(trial.select(card),empty);
-  snapshot=new Promise(()=>{});
+  snapshot=Promise.reject(new Error('Simulated lookup failure'));
   await trial.refresh([card]);
   assert.deepEqual(trial.select(card),empty);
   now=Date.parse(expires_at);
   assert.equal(trial.select(card),undefined);
 });
 
-test('cold errors, sign-out and invalid payloads retain the normal path unless membership is already known',async()=>{
-  let snapshot=new Promise(()=>{}), signal;
-  const trial=createFlashcardExampleTrial({read:async nextSignal=>{signal=nextSignal;return snapshot;},online:()=>true,now:()=>Date.parse('2027-01-01'),timeoutMs:15});
+test('a timed-out cold lookup aborts without blocking the normal path',async()=>{
+  let signal;
+  const trial=createFlashcardExampleTrial({read:nextSignal=>{signal=nextSignal;return new Promise(()=>{});},online:()=>true,timeoutMs:15});
   await trial.refresh([card]);
   assert.equal(signal.aborted,true);
   assert.equal(trial.select(card),undefined);
-  snapshot=approved;
+});
+
+test('sign-out and invalid payloads retain the normal path unless membership is already known',async()=>{
+  let snapshot=approved;
+  const trial=createFlashcardExampleTrial({read:async()=>snapshot,online:()=>true,now:()=>Date.parse('2027-01-01')});
   await trial.refresh([card]);
   snapshot={expires_at,approvals:[{card_id:'4',digest},{card_id:'4',digest}]};
   await trial.refresh([card]);
